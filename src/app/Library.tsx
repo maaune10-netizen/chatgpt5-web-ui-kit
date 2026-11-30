@@ -166,7 +166,13 @@ export function Library({
           })}
         </div>
 
-        {items.length === 0 ? (
+        {!store.state.ready ? (
+          <div aria-busy="true" aria-label="Loading library" className="grid" style={{ marginTop: 20, gridTemplateColumns: 'repeat(auto-fill, minmax(188px, 1fr))', gap: 26 }}>
+            {[232, 250, 308, 300, 232, 190, 280, 210, 250].map((h, i) => (
+              <div key={i} style={{ height: h, borderRadius: 12, background: 'rgb(27,27,27)' }} />
+            ))}
+          </div>
+        ) : items.length === 0 ? (
           <div className="flex flex-col items-center" style={{ marginTop: 380 }}>
             {tab === 'favorites' ? (
               <p style={{ fontSize: 16, lineHeight: '26px', color: 'var(--c-muted)' }}>No favorites yet</p>

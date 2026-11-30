@@ -25,8 +25,8 @@ export function Button({ children, primary, onClick }: { children: ReactNode; pr
 
 export function Row({ title, hint, right, children }: { title: string; hint?: ReactNode; right?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
-      <div className="min-w-0 flex-1">
+    <div className="flex items-center gap-4" style={{ borderTop: '1px solid var(--c-line)', paddingBlock: 11.5 }}>
+      <div className="min-w-0 flex-1" style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingBlock: 2 }}>
         <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>{title}</p>
         {hint ? <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{hint}</p> : null}
         {children}
@@ -37,7 +37,7 @@ export function Row({ title, hint, right, children }: { title: string; hint?: Re
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{children}</h2>;
+  return <h2 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, marginBottom: 18 }}>{children}</h2>;
 }
 
 export function Link({ children }: { children: ReactNode }) {
