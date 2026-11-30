@@ -54,36 +54,36 @@ export function Scheduled() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="page-pad" style={{ paddingInline: '41px 60px', paddingTop: 28 }}>
+      <div className="page-pad" style={{ paddingInline: '21px 29px', paddingTop: 28 }}>
         <div className="flex items-center justify-between gap-3">
-          <h1 style={{ fontSize: 24, lineHeight: '28.8px', fontWeight: 500 }}>Scheduled</h1>
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Filter" onClick={() => setFilterOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
-              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M3 5h14M6 10h8M8.5 15h3" strokeLinecap="round" /></svg>
-            </button>
-            <label className="relative flex items-center" style={{ width: 238, height: 36, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.15)' }}>
-              <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 12, color: 'var(--c-muted)' }}>
-                <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
-              </svg>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search"
-                aria-label="Search scheduled tasks"
-                className="bg-transparent outline-none"
-                style={{ flex: 1, paddingInline: '8px 12px', fontSize: 14 }}
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => setAddOpen(true)}
-              className="flex items-center justify-center gap-1 rounded-full font-medium"
-              style={{ height: 36, paddingInline: 18, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14 }}
-            >
-              <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>+</span>
-              Add
-            </button>
-          </div>
+          <h1 style={{ fontSize: 24, lineHeight: '36px', fontWeight: 500 }}>Scheduled</h1>
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="flex items-center justify-center gap-1 rounded-full font-medium"
+            style={{ height: 36, minWidth: 83, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14 }}
+          >
+            <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>+</span>
+            Add
+          </button>
+        </div>
+        <div className="flex items-center" style={{ marginTop: 20, gap: 16 }}>
+          <button type="button" aria-label="Filter" onClick={() => setFilterOpen((v) => !v)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
+            <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M3 5h14M6 10h8M8.5 15h3" strokeLinecap="round" /></svg>
+          </button>
+          <label className="relative flex flex-1 items-center" style={{ height: 36, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.15)' }}>
+            <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 12, color: 'var(--c-muted)' }}>
+              <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
+            </svg>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search"
+              aria-label="Search scheduled tasks"
+              className="bg-transparent outline-none"
+              style={{ flex: 1, paddingInline: '8px 12px', fontSize: 14 }}
+            />
+          </label>
         </div>
         {filterOpen && (
           <>
@@ -100,7 +100,7 @@ export function Scheduled() {
         )}
 
         {!query && custom.length === 0 && (
-          <div className="flex flex-col items-center" style={{ marginTop: 28 }}>
+          <div className="flex flex-col items-center" style={{ marginTop: 40 }}>
             <svg width={48} height={48} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden style={{ color: 'var(--c-text)' }}>
               <rect x="9" y="11" width="30" height="29" rx="7" />
               <path d="M15 7v7M33 7v7M15 25l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
@@ -112,14 +112,13 @@ export function Scheduled() {
 
         <div
           style={{
-            marginTop: 43,
-            maxWidth: 738,
-            marginInline: 'auto',
-            position: 'relative',
-            left: -11,
+            marginTop: 40,
+            maxWidth: 650,
+            marginInlineStart: 11,
+            marginInlineEnd: 0,
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-            gap: 20,
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: 17,
           }}
         >
           {list.map((t) => (
@@ -128,7 +127,7 @@ export function Scheduled() {
               type="button"
               onClick={() => { setDraft(t.body); setAddOpen(true); }}
               className="text-start transition-colors hover:bg-white/[0.03]"
-              style={{ minHeight: 108, border: '1px dashed rgba(255,255,255,0.15)', borderRadius: 24, padding: 16, display: 'flex', gap: 12 }}
+              style={{ minHeight: 153, border: '1px dashed rgba(255,255,255,0.15)', borderRadius: 24, padding: 20, display: 'flex', gap: 12 }}
             >
               <span aria-hidden style={{ fontSize: 20, lineHeight: '24px', flex: 'none' }}>{t.emoji}</span>
               <span className="min-w-0">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Modal, ModalButton } from './settings/Modal';
+import { Icon } from './Icon';
 
 /*
  * `/plugins` — مقيسة من الالتقاط الحيّ:
@@ -66,24 +67,25 @@ export function PluginsPage() {
         </div>
         <div className="flex items-center gap-2" style={{ paddingInlineEnd: 0 }}>
           <button type="button" aria-label="Settings" onClick={() => setSettingsOpen(true)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
-            <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.4} aria-hidden><circle cx="10" cy="10" r="2.4" /><path d="M10 2.8v2M10 15.2v2M2.8 10h2M15.2 10h2M4.9 4.9l1.4 1.4M13.7 13.7l1.4 1.4M15.1 4.9l-1.4 1.4M6.3 13.7l-1.4 1.4" strokeLinecap="round" /></svg>
+            <Icon name="settings" size={20} />
           </button>
           <button type="button" onClick={() => setAddOpen(true)} className="rounded-full" style={{ height: 36, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>Add</button>
         </div>
       </div>
 
-      <div className="page-pad" style={{ paddingInline: '140px 160px', paddingTop: 32, paddingBottom: 80 }}>
-        <h1 style={{ fontSize: 28, lineHeight: '34px', fontWeight: 600 }}>Plugins</h1>
+      <div className="page-pad" style={{ paddingInline: '18px 29px', paddingTop: 36, paddingBottom: 80 }}>
+        <h1 style={{ fontSize: 24, lineHeight: '32px', fontWeight: 600 }}>Plugins</h1>
         <p style={{ marginTop: 2, fontSize: 16, lineHeight: '26px', color: 'var(--c-text)' }}>Connect plugins to let ChatGPT work across your tools</p>
-        <label className="plugins-search absolute flex items-center" style={{ right: 160, top: 88, width: 236, height: 44, borderRadius: 22, background: 'rgb(27,27,27)', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <label className="plugins-search flex items-center" style={{ marginTop: 4, marginInline: 18, width: 'calc(100% - 36px)', height: 36, borderRadius: 9999, background: 'rgb(27,27,27)', border: '1px solid rgba(255,255,255,0.08)' }}>
           <svg width={18} height={18} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 14, color: 'var(--c-muted)' }}>
             <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
           </svg>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plugins" aria-label="Search plugins" className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '10px 14px', fontSize: 16 }} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plugins" aria-label="Search plugins" className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '10px 14px', fontSize: 14 }} />
         </label>
 
-        <div className="flex items-center gap-1" style={{ marginTop: 20 }}>
+        <div className="flex items-center gap-1" style={{ marginTop: 24 }}>
           <button type="button" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.1)', fontSize: 14, fontWeight: 500 }}>Public</button>
+          <button type="button" style={{ height: 36, paddingInline: 16, borderRadius: 9999, fontSize: 14, fontWeight: 500, color: 'var(--c-muted)' }}>Personal</button>
         </div>
 
         {[

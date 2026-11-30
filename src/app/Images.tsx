@@ -64,8 +64,8 @@ export function Images() {
 
   return (
     <div className="h-full overflow-y-auto" style={{ paddingBottom: 96 }}>
-      <div className="page-pad" style={{ paddingInline: 41, paddingTop: 28 }}>
-        <h1 style={{ fontSize: 28, lineHeight: '34px', fontWeight: 600 }}>Images</h1>
+      <div className="page-pad" style={{ paddingInline: 22, paddingTop: 28 }}>
+        <h1 style={{ fontSize: 28, lineHeight: '36px', fontWeight: 600 }}>Images</h1>
         <div className="flex items-center gap-1" style={{ marginTop: 18 }}>
           <Tab label="Trending" active={tab === 'trending'} onClick={() => setTab('trending')} />
           <Tab label="Templates" active={tab === 'templates'} onClick={() => setTab('templates')} />
@@ -82,7 +82,7 @@ export function Images() {
             style={{
               marginTop: 12,
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
               gap: 8,
             }}
           >

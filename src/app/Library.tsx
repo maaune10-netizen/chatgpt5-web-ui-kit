@@ -76,31 +76,11 @@ export function Library({
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="page-pad" style={{ paddingInline: '41px 60px', paddingTop: 28 }}>
+      <div className="page-pad" style={{ paddingInline: '48px 31px', paddingTop: 28 }}>
         <div className="flex items-center justify-between gap-3">
           <h1 style={{ fontSize: 24, lineHeight: '28.8px', fontWeight: 500 }}>Library</h1>
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Filter" onClick={() => setFilterOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
-              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M3 5h14M6 10h8M8.5 15h3" strokeLinecap="round" /></svg>
-            </button>
-            <div className="flex items-center" style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 9999, padding: 2 }}>
-              {(['grid', 'list'] as const).map((v) => (
-                <button key={v} type="button" aria-label={v === 'grid' ? 'Grid view' : 'List view'} onClick={() => setView(v)}
-                  className="grid h-7 w-8 place-items-center rounded-full" style={{ background: view === v ? 'rgba(255,255,255,0.12)' : 'transparent', color: 'var(--c-text)' }}>
-                  {v === 'grid'
-                    ? <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" /><rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" /></svg>
-                    : <svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M4 5h12M4 10h12M4 15h12" strokeLinecap="round" /></svg>}
-                </button>
-              ))}
-            </div>
-            <label className="relative flex items-center" style={{ width: 238, height: 36, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.15)' }}>
-              <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 12, color: 'var(--c-muted)' }}>
-                <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
-              </svg>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search library" aria-label="Search library"
-                className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '8px 12px', fontSize: 14 }} />
-            </label>
-            <button type="button" onClick={() => setNewOpen((v) => !v)} className="flex items-center gap-1 rounded-full font-medium" style={{ height: 36, paddingInline: 14, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14 }}>
+            <button type="button" onClick={() => setNewOpen((v) => !v)} className="flex items-center gap-1 rounded-full font-medium" style={{ height: 36, minWidth: 83, paddingInline: 14, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14 }}>
               New
               <svg width={14} height={14} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M6 8l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
@@ -109,7 +89,28 @@ export function Library({
             </button>
           </div>
         </div>
-
+        <div className="flex items-center" style={{ marginTop: 20, gap: 8 }}>
+          <button type="button" aria-label="Filter" onClick={() => setFilterOpen((v) => !v)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
+            <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M3 5h14M6 10h8M8.5 15h3" strokeLinecap="round" /></svg>
+          </button>
+          <div className="flex shrink-0 items-center" style={{ background: 'rgba(255,255,255,0.06)', borderRadius: 9999, padding: 2 }}>
+            {(['grid', 'list'] as const).map((v) => (
+              <button key={v} type="button" aria-label={v === 'grid' ? 'Grid view' : 'List view'} onClick={() => setView(v)}
+                className="grid h-8 w-9 place-items-center rounded-full" style={{ background: view === v ? 'rgba(255,255,255,0.16)' : 'transparent', color: 'var(--c-text)' }}>
+                {v === 'grid'
+                  ? <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" /><rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" /></svg>
+                  : <svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M4 5h12M4 10h12M4 15h12" strokeLinecap="round" /></svg>}
+              </button>
+            ))}
+          </div>
+          <label className="relative flex flex-1 items-center" style={{ height: 36, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.15)' }}>
+            <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 12, color: 'var(--c-muted)' }}>
+              <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
+            </svg>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search library" aria-label="Search library"
+              className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '8px 12px', fontSize: 14 }} />
+          </label>
+        </div>
         <input ref={fileRef} type="file" style={{ display: 'none' }} onChange={async (e) => {
           const f = e.target.files?.[0];
           if (f) { await store.uploadFile(f, f.name, uploadKind); setTab(uploadKind === 'image' ? 'images' : 'all'); }
@@ -152,7 +153,7 @@ export function Library({
           </>
         )}
 
-        <div className="flex items-center gap-1" style={{ marginTop: 20 }}>
+        <div className="flex items-center gap-1" style={{ marginTop: 22 }}>
           {TABS.map((t) => {
             const key = t.toLowerCase() as typeof tab;
             return (
@@ -198,7 +199,7 @@ export function Library({
             )}
           </div>
         ) : view === 'grid' ? (
-          <div className="grid" style={{ marginTop: 20, gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
+          <div className="grid" style={{ marginTop: 20, gridTemplateColumns: 'repeat(auto-fill, minmax(188px, 1fr))', gap: 26 }}>
             {items.map((it) => it.kind === 'image' ? (
               <button key={it.id} type="button" onClick={() => onOpenImage(it.url, it.name)} className="group relative overflow-hidden" style={{ aspectRatio: '1 / 1', borderRadius: 12, background: 'var(--c-pill)' }} title={it.name}>
                 <img src={it.url} alt={it.name} className="h-full w-full object-cover" />

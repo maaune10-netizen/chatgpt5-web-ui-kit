@@ -97,20 +97,6 @@ export function ChatApp({
   useEffect(() => {
     if (narrow) setCollapsed(true);
   }, [state.view, narrow]);
-  const autoCollapsed = useRef(false);
-  const prevView = useRef(state.view);
-  useEffect(() => {
-    const gallery = ['images', 'scheduled', 'library', 'plugins', 'explore'].includes(state.view) || voiceOpen;
-    const wasGallery = ['images', 'scheduled', 'library', 'plugins', 'explore'].includes(prevView.current) || false;
-    if (gallery && !wasGallery && !narrow && !collapsed) {
-      autoCollapsed.current = true;
-      setCollapsed(true);
-    } else if (!gallery && autoCollapsed.current) {
-      autoCollapsed.current = false;
-      setCollapsed(false);
-    }
-    prevView.current = state.view;
-  }, [state.view, narrow, collapsed, voiceOpen]);
   /*
    * عرض الشريط — يُسحب ويُحفظ.
    * منفصل عن الطيّ: الطيّ يخفيه كاملًا، والسحب يضيّقه أو يوسّعه.
