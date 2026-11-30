@@ -31,6 +31,7 @@ Reference captures: 2026-11-30 · Chromium/CDP · 950×955 · dark theme
 | Library title/search/tabs rows | PASS |
 | Plugins heading/search/padding | PASS |
 | Plugins settings gear icon | PASS |
+| Plugin categories | PASS — 19 sections, 114 rows |
 | Search modal keyboard navigation | PASS |
 | Search modal no first-row preselection | PASS |
 

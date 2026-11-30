@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal, ModalButton } from './settings/Modal';
 import { Icon } from './Icon';
+import { PLUGIN_CATEGORIES } from './plugin-categories';
 
 /*
  * `/plugins` — مقيسة من الالتقاط الحيّ:
@@ -99,6 +100,19 @@ export function PluginsPage() {
             </button>
             <div className="plugins-grid" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 24, rowGap: 8 }}>
               {filt([...(list as Plugin[]), ...(title === 'Popular' ? customPlugins : [])]).map((p) => <Row key={p.name} p={p} connected={!!connected[p.name]} onClick={() => setSelected(p)} />)}
+            </div>
+          </section>
+        ))}
+        {PLUGIN_CATEGORIES.map((cat) => (
+          <section key={cat.title} style={{ marginTop: 61, paddingInline: 12 }}>
+            <button type="button" className="flex items-center gap-1" style={{ fontSize: 18, lineHeight: '28px', fontWeight: 500 }}>
+              {cat.title}
+              <span aria-hidden style={{ color: 'var(--c-muted)' }}>›</span>
+            </button>
+            <div className="plugins-grid" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 24, rowGap: 8 }}>
+              {filt(cat.items.map(({ name, desc }) => ({ name, desc, bg: '#303030', fg: '#fff', mark: name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'P' }))).map((p) => (
+                <Row key={`${cat.title}-${p.name}`} p={p} connected={!!connected[p.name]} onClick={() => setSelected(p)} />
+              ))}
             </div>
           </section>
         ))}
