@@ -28,6 +28,7 @@ export default function Pets() {
 
   return (
     <div>
+      <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)', paddingBlock: 8 }}>Pet options</p>
       <button type="button" onClick={() => setCreateOpen(true)} className="flex w-full items-center gap-4 text-left" style={{ paddingBlock: 16 }}>
         <span style={{ width: 40, height: 40, display: 'grid', placeItems: 'center', flex: 'none' }}>
           <span style={{ width: 30, height: 30, borderRadius: 9999, border: '2px solid var(--c-text)', display: 'grid', placeItems: 'center', fontSize: 20 }}>+</span>

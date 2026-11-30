@@ -76,8 +76,9 @@ export default function Voice() {
 
       <div style={{ marginTop: 64 }}>
         <SectionTitle>Recent recordings</SectionTitle>
+        <p style={{ marginTop: 2, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Last 20 recordings on this device</p>
       </div>
-      <p style={{ marginTop: 2, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>No recordings yet</p>
+      <p style={{ marginTop: 12, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>No recordings yet</p>
 
       <div style={{ marginTop: 48 }}>
         <Row title="Voice dictionary" hint="Words or phrases dictation should recognize" right={<Button onClick={() => setDictOpen(true)}>Manage</Button>} />

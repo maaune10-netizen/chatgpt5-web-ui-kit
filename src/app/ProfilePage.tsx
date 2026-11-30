@@ -108,20 +108,20 @@ export function ProfilePage({ onEdit }: { onEdit: () => void }) {
           {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'].map((m) => <span key={m}>{m}</span>)}
         </div>
 
-        <div className="flex items-center justify-between" style={{ marginTop: 32 }}>
-          <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Top plugins</h2>
-        </div>
-        <div className="grid" style={{ marginTop: 20, gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
-          {Array.from({ length: 4 }, (_, i) => (
-            <div key={i} className="flex items-center gap-3" style={{ height: 72, borderRadius: 12, border: '1px solid var(--c-line)', padding: 12 }}>
-              <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--c-line)', opacity: 0.55 }} />
-              <span className="flex-1">
-                <span style={{ display: 'block', height: 10, width: '70%', borderRadius: 9999, background: 'var(--c-line)', opacity: 0.55 }} />
-                <span style={{ display: 'block', marginTop: 6, height: 8, width: '45%', borderRadius: 9999, background: 'var(--c-line)', opacity: 0.4 }} />
-              </span>
+        <h2 style={{ marginTop: 36, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Insights</h2>
+        <div style={{ marginTop: 16 }}>
+          {[['Fast Mode', 'Not used'], ['Most used reasoning', 'Not used'], ['Skills explored', 'None'], ['Total skills used', 'None']].map(([label, value]) => (
+            <div key={label} className="flex items-center justify-between" style={{ paddingBlock: 12, borderTop: '1px solid var(--c-line)', fontSize: 14 }}>
+              <span>{label}</span>
+              <span style={{ color: 'var(--c-muted)' }}>{value}</span>
             </div>
           ))}
         </div>
+
+        <h2 style={{ marginTop: 32, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Top plugins</h2>
+        <p style={{ marginTop: 12, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
+          No plugins used yet · <a href="/settings/plugins" style={{ color: 'var(--c-blue)' }}>Browse</a>
+        </p>
       </div>
     </div>
   );
