@@ -24,6 +24,7 @@ import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
 import { GenUIContext, GenUIPanel, preloadGenUI } from './genui-shared';
 import { NotBuilt } from './NotBuilt';
 import { useStore, type Citation, type LibraryItem, type Message } from './store';
+import { useAccount } from '../lib/accountStore';
 import { C, L } from '../lib/tokens';
 import { ChatStream, loadConfig, saveConfig, isConfigured, type Config, type ChatMessage } from '../lib/llm';
 import { exhaustedByThinking, type Usage } from '../lib/models';
@@ -65,6 +66,8 @@ export function ChatApp({
   onTheme?: (t: 'dark' | 'light' | 'auto') => void;
 } = {}) {
   const store = useStore();
+  const account = useAccount();
+  const handle = account.username.replace('@', '');
   const { state } = store;
   const signedIn = state.signedIn;
 
@@ -126,7 +129,7 @@ export function ChatApp({
   const [streaming, setStreaming] = useState(false);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
-  const [profileOpen, setProfileOpen] = useState(() => typeof location !== 'undefined' && location.pathname === '/profile');
+  const [profileOpen, setProfileOpen] = useState(() => typeof location !== 'undefined' && /^\/(?:u\/|profile)/.test(location.pathname));
   const [searchOpen, setSearchOpen] = useState(false);
 
   const openSettings = useCallback((slug = 'account') => {
@@ -141,16 +144,19 @@ export function ChatApp({
   useEffect(() => {
     const onPop = () => {
       setSettingsSection(settingsSectionFromPath());
-      setProfileOpen(location.pathname === '/profile');
+      setProfileOpen(/^\/(?:u\/|profile)/.test(location.pathname));
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   const openProfile = useCallback(() => {
-    window.history.pushState({}, '', '/profile');
+    window.history.pushState({}, '', `/u/${handle}`);
     setSettingsSection(null);
     setProfileOpen(true);
-  }, []);
+  }, [handle]);
+  useEffect(() => {
+    if (profileOpen && location.pathname === '/profile') window.history.replaceState({}, '', `/u/${handle}`);
+  }, [profileOpen, handle]);
   /* أي تنقّل من الشريط يغادر البروفايل — كما يفعل الموقع. */
   useEffect(() => {
     if (!profileOpen) return;
@@ -159,7 +165,7 @@ export function ChatApp({
       if (!t || !t.closest('aside')) return;
       if (t.closest('[aria-label="Open profile menu"]')) return;
       setProfileOpen(false);
-      if (location.pathname === '/profile') window.history.pushState({}, '', '/');
+      if (/^\/(?:u\/|profile)/.test(location.pathname)) window.history.pushState({}, '', '/');
     };
     document.addEventListener('mousedown', onDown, true);
     return () => document.removeEventListener('mousedown', onDown, true);

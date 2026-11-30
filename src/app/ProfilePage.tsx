@@ -12,12 +12,13 @@ export function ProfilePage({ onEdit }: { onEdit: () => void }) {
   const account = useAccount();
   const [copied, setCopied] = useState(false);
   const [isPrivate, setIsPrivate] = useState(true);
+  const [activityTab, setActivityTab] = useState<'daily' | 'weekly' | 'cumulative'>('daily');
   /* الموقع يعرض المقبض نفسه كاسم افتراضي في هذه الصفحة. */
   const name = account.username.replace('@', '');
   const initials = name.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || 'AS';
 
   const share = () => {
-    void navigator.clipboard?.writeText(`${location.origin}/profile`).catch(() => {});
+    void navigator.clipboard?.writeText(`${location.origin}/u/${name}`).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   };
@@ -51,7 +52,7 @@ export function ProfilePage({ onEdit }: { onEdit: () => void }) {
 
         <div
           className="grid"
-          style={{ marginTop: 30, gridTemplateColumns: '1fr 1fr', border: '1px solid var(--c-line)', borderRadius: 16 }}
+          style={{ marginTop: 44, gridTemplateColumns: '1fr 1fr', border: '1px solid var(--c-line)', borderRadius: 16 }}
         >
           {[
             ['0', 'Lifetime tokens'],
@@ -74,10 +75,10 @@ export function ProfilePage({ onEdit }: { onEdit: () => void }) {
           ))}
         </div>
 
-        <h2 style={{ marginTop: 36, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Showcase</h2>
+        <h2 style={{ marginTop: 39, fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Showcase</h2>
         <div
           className="flex flex-col items-center justify-center"
-          style={{ marginTop: 24, height: 240, borderRadius: 16, background: 'var(--c-raised)' }}
+          style={{ marginTop: 16, height: 240, borderRadius: 16, background: 'var(--c-raised)' }}
         >
           <BrowserArt />
           <p style={{ marginTop: 12, fontSize: 16, lineHeight: '24px', color: 'var(--c-muted)' }}>Feature sites on your profile</p>
@@ -91,37 +92,46 @@ export function ProfilePage({ onEdit }: { onEdit: () => void }) {
           </button>
         </div>
 
-        <div className="flex items-center justify-between" style={{ marginTop: 36 }}>
-          <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Token activity</h2>
+        <div className="flex items-center justify-between" style={{ marginTop: 56 }}>
+          <h2 style={{ fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Token activity</h2>
           <div className="flex items-center gap-4" style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
-            <span style={{ color: 'var(--c-text)', borderBottom: '1px solid currentColor', paddingBottom: 2 }}>Daily</span>
-            <span>Weekly</span>
-            <span>Cumulative</span>
+            {(['daily', 'weekly', 'cumulative'] as const).map((t) => (
+              <button key={t} type="button" onClick={() => setActivityTab(t)} aria-pressed={activityTab === t}
+                style={{ color: activityTab === t ? 'var(--c-text)' : 'var(--c-muted)', borderBottom: activityTab === t ? '1px solid currentColor' : '1px solid transparent', paddingBottom: 2, textTransform: 'capitalize' }}>
+                {t}
+              </button>
+            ))}
           </div>
         </div>
-        <div className="grid" style={{ marginTop: 24, gridTemplateColumns: 'repeat(33, 1fr)', gap: 6 }} aria-hidden="true">
-          {Array.from({ length: 33 * 6 }, (_, i) => (
-            <span key={i} style={{ aspectRatio: '1', borderRadius: 9999, background: 'var(--c-line)', opacity: i % 9 === 0 ? 0.8 : 0.45 }} />
-          ))}
+        <div className="grid" style={{ marginTop: 6, gridTemplateColumns: 'repeat(53, 1fr)', gap: 4 }} aria-hidden="true">
+          {Array.from({ length: 53 * 7 }, (_, i) => {
+            const col = i % 53, row = Math.floor(i / 53);
+            const opacity = activityTab === 'daily'
+              ? ((i * 7) % 11 === 0 ? 0.75 : 0.28)
+              : activityTab === 'weekly'
+                ? (col % 4 === 0 ? 0.65 : row === 2 ? 0.5 : 0.2)
+                : Math.min(0.85, 0.16 + col * 0.022);
+            return <span key={`${activityTab}-${i}`} style={{ aspectRatio: '1', borderRadius: 9999, background: 'var(--c-line)', opacity }} />;
+          })}
         </div>
-        <div className="flex justify-between" style={{ marginTop: 6, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
-          {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'].map((m) => <span key={m}>{m}</span>)}
+        <div className="flex justify-between" style={{ marginTop: 20, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
+          {(activityTab === 'weekly' ? ['W1', 'W4', 'W8', 'W12', 'W16', 'W20', 'W26'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']).map((m) => <span key={m}>{m}</span>)}
         </div>
 
-        <h2 style={{ marginTop: 36, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Insights</h2>
-        <div style={{ marginTop: 16 }}>
+        <h2 style={{ marginTop: 40, fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Top plugins</h2>
+        <div className="flex items-center justify-center" style={{ marginTop: 16, height: 90, borderRadius: 12, background: 'var(--c-raised)', fontSize: 14, color: 'var(--c-muted)' }}>
+          No plugins used yet ·&nbsp;<a href="/settings/plugins" style={{ color: 'var(--c-blue)' }}>Browse</a>
+        </div>
+
+        <h2 style={{ marginTop: 40, fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Insights</h2>
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {[['Fast Mode', 'Not used'], ['Most used reasoning', 'Not used'], ['Skills explored', 'None'], ['Total skills used', 'None']].map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between" style={{ paddingBlock: 12, borderTop: '1px solid var(--c-line)', fontSize: 14 }}>
-              <span>{label}</span>
-              <span style={{ color: 'var(--c-muted)' }}>{value}</span>
+            <div key={label} className="flex items-center justify-between" style={{ height: 24, fontSize: 14 }}>
+              <span style={{ color: 'var(--c-muted)' }}>{label}</span>
+              <span>{value}</span>
             </div>
           ))}
         </div>
-
-        <h2 style={{ marginTop: 32, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Top plugins</h2>
-        <p style={{ marginTop: 12, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
-          No plugins used yet · <a href="/settings/plugins" style={{ color: 'var(--c-blue)' }}>Browse</a>
-        </p>
       </div>
     </div>
   );

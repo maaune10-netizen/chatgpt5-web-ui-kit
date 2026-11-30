@@ -246,7 +246,7 @@ export function SettingsPage({
                 <button
                   key={item.slug}
                   type="button"
-                  onClick={() => { if (item.slug === 'profile') { window.open('/profile', '_blank', 'noopener'); return; } onSection(item.slug); window.dispatchEvent(new Event('settings:view')); }}
+                  onClick={() => { if (item.slug === 'profile') { window.open(`/u/${account.username.replace('@', '')}`, '_blank', 'noopener'); return; } onSection(item.slug); window.dispatchEvent(new Event('settings:view')); }}
                   aria-current={on ? 'page' : undefined}
                   className="settings-hover flex w-full items-center gap-2.5 rounded-lg px-2.5 text-start"
                   style={{ height: 35, fontSize: 14, background: on ? 'var(--c-active)' : undefined }}
