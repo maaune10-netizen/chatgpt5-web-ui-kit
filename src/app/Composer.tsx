@@ -143,6 +143,8 @@ export function Composer({
   const dictRef = useRef<{ stop: () => void } | null>(null);
   const valueRef = useRef(value);
   valueRef.current = value;
+  const dictatingRef = useRef(false);
+  dictatingRef.current = dictating;
   /*
    * النصّ الطويل الملصوق لا يدخل الصندوق بل يصير «مرفقًا» فوقه.
    *
@@ -166,22 +168,37 @@ export function Composer({
     }
     const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!SR) return;
-    const base = valueRef.current;
-    const rec = new SR();
-    rec.lang = navigator.language || 'en-US';
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.onresult = (e: any) => {
-      let text = '';
-      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
-      onChange(base ? `${base} ${text}` : text);
+    if (!SR) {
+      setDictating(false);
+      return;
+    }
+    let alive = true;
+    let rec: any = null;
+    let restart: number | null = null;
+    const start = () => {
+      if (!alive) return;
+      const base = valueRef.current;
+      rec = new SR();
+      rec.lang = navigator.language || 'en-US';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (e: any) => {
+        let text = '';
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        onChange(base ? `${base} ${text}` : text);
+      };
+      rec.onerror = (e: any) => {
+        if (!alive) return;
+        if (e?.error === 'not-allowed' || e?.error === 'service-not-allowed' || e?.error === 'audio-capture') setDictating(false);
+      };
+      rec.onend = () => {
+        if (alive && dictatingRef.current) restart = window.setTimeout(start, 250);
+      };
+      try { rec.start(); } catch { if (alive) setDictating(false); }
     };
-    rec.onerror = () => setDictating(false);
-    rec.onend = () => setDictating(false);
-    try { rec.start(); } catch { setDictating(false); }
-    dictRef.current = { stop: () => { try { rec.stop(); } catch {} } };
-    return () => { try { rec.stop(); } catch {} };
+    start();
+    dictRef.current = { stop: () => { alive = false; if (restart) window.clearTimeout(restart); try { rec?.stop(); } catch {} } };
+    return () => { alive = false; if (restart) window.clearTimeout(restart); try { rec?.stop(); } catch {} };
   }, [dictating]);
 
   /* اختصار الإملاء المختار من الإعدادات — يعمل داخل صندوق الكتابة. */
