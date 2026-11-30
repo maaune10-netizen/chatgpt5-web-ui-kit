@@ -281,7 +281,7 @@ function CollapsedRail({ store, onToggle, active, onOpenAccount, onOpenSearch }:
     { key: 'library', icon: 'book', label: 'Library', run: () => store.go('library') },
   ];
   return (
-    <div className="flex h-full flex-col items-center" style={{ width: 63, paddingTop: 8, gap: 0 }}>
+    <div className="flex h-full flex-col items-center" style={{ width: 52, paddingTop: 8, gap: 0 }}>
       {/*
         الأصل: **شعار OpenAI** في الأعلى، ويتحوّل إلى أيقونة الطيّ عند التحويم.
         ومقيس: الزرّ 36×36 عند (8,8)، والشعار 24×24 داخلَه.
@@ -507,7 +507,7 @@ export function Sidebar({
          * مقيس من capture: المطويّ **٥٢ بكسل** لا صفرًا — شريط أيقونات رفيع.
          * وأقلّ من ٦٣٧ يُخفى كليًّا (`overlay`).
          */
-        width: overlay ? drawerW : collapsed ? 63 : width,
+        width: overlay ? drawerW : collapsed ? 52 : width,
         background: C.sidebar,
         borderRight: !overlay && !collapsed ? `1px solid ${C.line}` : 'none',
         /*

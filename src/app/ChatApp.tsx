@@ -108,7 +108,7 @@ export function ChatApp({
   });
   /* عرض الشريط في متغيّر — تقرأه العناصر الثابتة كي تتوسّط المحتوى لا الشاشة */
   useEffect(() => {
-    document.documentElement.style.setProperty('--gpt5-sidebar-w', `${collapsed ? 63 : sidebarW}px`);
+    document.documentElement.style.setProperty('--gpt5-sidebar-w', `${collapsed ? 52 : sidebarW}px`);
     try { localStorage.setItem('gpt5.sidebar.collapsed', collapsed ? '1' : '0'); } catch {}
   }, [sidebarW, collapsed]);
 

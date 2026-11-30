@@ -74,7 +74,7 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
   };
 
   return (
-    <div className="fixed inset-0 z-[180] flex flex-col" style={{ background: '#000', color: 'var(--c-text)', left: 'var(--gpt5-sidebar-w, 63px)' }}>
+    <div className="fixed inset-0 z-[180] flex flex-col" style={{ background: '#000', color: 'var(--c-text)', left: 'var(--gpt5-sidebar-w, 52px)' }}>
       <div className="flex items-center justify-between" style={{ height: 52, paddingInline: 16 }}>
         <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>Voice</p>
         <div className="flex items-center gap-2">
