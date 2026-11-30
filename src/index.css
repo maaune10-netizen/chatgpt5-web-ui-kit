@@ -296,12 +296,15 @@ aside[data-collapsed='true'] .side-section {
 @media (max-width: 899px) {
   .composer-think { display: none !important; }
   .composer-orb { display: none !important; }
-  .composer-model { display: flex !important; }
+  .composer-model { display: flex !important; margin-inline-start: auto; }
+  .composer-model > button { min-width: 84px; justify-content: space-between; }
   .composer-send-empty { display: grid !important; }
 }
 
 @media (max-width: 767px) {
-  .composer-width { max-width: calc(100vw - 42px); }
+  .composer-width { max-width: calc(100vw - 32px); }
+  .home-composer .composer-width { max-width: calc(100vw - 42px); margin-inline: 0 auto !important; }
+  .composer-box { padding-inline: 8px !important; }
   .thread-width { max-width: calc(100vw - 32px); }
   .thread-scroll { padding-inline: 16px !important; }
   .thread-composer { padding-inline: 16px !important; }
@@ -342,7 +345,7 @@ aside[data-collapsed='true'] .side-section {
   }
   /* `+` يسارًا، وصوتيّاتهم يمينًا — مقيس: 24 · 289 · 333 */
   .composer-voice {
-    margin-inline-start: auto;
+    margin-inline-start: 0 !important;
   }
   .composer-mic {
     margin-inline-start: 0;

@@ -245,7 +245,7 @@ export function Composer({
         </div>
       ) : null}
       <div
-        className="flex flex-col px-3 transition-shadow"
+        className="composer-box flex flex-col px-3 transition-shadow"
         style={{
           background: C.input,
           borderRadius: L.inputRadius,
