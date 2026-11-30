@@ -11,7 +11,9 @@ Reference: `https://chatgpt.com/` · Captured 2026-11-30 · Chromium/CDP · dark
 | Composer surface | 640×52 at (276,452) | 640×52 at (275,453) | 1px |
 | Textarea | 402×26 | 385×26 | width differs by side controls |
 | Think default | active (blue 10%) | active (blue 10%) | 0 |
+| Suggestions with Think on | hidden | hidden | 0 |
 | Voice button | 36×36 blue | 36×36 blue | 0 |
+| Account menu | 224×316 at (7,529) | 224×316 at (7,529) | 0 |
 
 ## Mobile 390×844
 
@@ -29,12 +31,13 @@ Reference: `https://chatgpt.com/` · Captured 2026-11-30 · Chromium/CDP · dark
 |---|---|
 | Sidebar collapse | PASS |
 | Account menu opens | PASS |
-| Think toggle/menu | PASS |
+| Think on/off toggle | PASS |
 | Dictation button | PASS |
 | Voice mode entry | PASS |
 | Arabic assistant alignment | PASS (RTL, code block LTR) |
 | Code language labels | PASS (JavaScript/TypeScript/Python/Bash/HTML/CSS/JSON/SQL/C/C++/C#/Go/Rust/Java) |
 | Mobile suggestions above composer | PASS |
+| Mobile profile sidebar access | PASS |
 | Send-message setting | PASS (Enter vs Ctrl+Enter read at keydown) |
 
 ## Remaining

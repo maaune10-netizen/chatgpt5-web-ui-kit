@@ -21,8 +21,10 @@ function applyAppearance(a: { accent: string; background: string; foreground: st
   const root = document.documentElement;
   root.style.setProperty('--c-accent', a.accent);
   root.style.setProperty('--c-blue', a.accent);
-  root.style.setProperty('--c-body', a.background);
-  root.style.setProperty('--c-text', a.foreground);
+  if (root.dataset.theme === 'dark') {
+    root.style.setProperty('--c-body', a.background);
+    root.style.setProperty('--c-text', a.foreground);
+  }
 }
 
 function SwatchPill({ color, label }: { color: string; label: string }) {

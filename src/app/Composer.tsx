@@ -129,7 +129,6 @@ export function Composer({
   const fileRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [dictating, setDictating] = useState(false);
-  const [thinkOpen, setThinkOpen] = useState(false);
   const [plusQuery, setPlusQuery] = useState('');
   const [plusOpen, setPlusOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -482,41 +481,24 @@ export function Composer({
           disabled={disabled}
         />
 
-        {/* Think — قائمة جهد التفكير كما في الموقع. */}
+        {/* Think — مفتاح تشغيل/إيقاف كما في الموقع الحيّ. */}
         {onThinking && (
-          <div className="composer-think" style={{ position: 'relative' }}>
-            <button
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={thinkOpen}
-              aria-pressed={thinking !== 'off'}
-              onClick={() => setThinkOpen((v) => !v)}
-              className="flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
-              style={{
-                height: 36,
-                fontSize: 16,
-                lineHeight: '26px',
-                color: thinking !== 'off' ? 'rgb(44, 103, 197)' : C.muted,
-                background: thinking !== 'off' ? 'rgba(44, 103, 197, 0.1)' : 'transparent',
-              }}
-            >
-              <LiveIcon name="brain" size={20} />
-              <span className="think-text">Think</span>
-            </button>
-            {thinkOpen ? (
-              <>
-                <div className="fixed inset-0 z-[70]" onClick={() => setThinkOpen(false)} />
-                <div role="menu" className="absolute z-[71] overflow-hidden" style={{ bottom: 'calc(100% + 8px)', insetInlineEnd: 0, width: 190, background: 'var(--c-menu-solid)', borderRadius: 14, padding: 4, boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
-                  {([['auto', 'Auto'], ['off', 'Off'], ['low', 'Low'], ['high', 'High'], ['max', 'Max']] as const).map(([v, label]) => (
-                    <button key={v} type="button" role="menuitemradio" aria-checked={thinking === v} onClick={() => { onThinking(v); setThinkOpen(false); }}
-                      className="flex w-full items-center justify-between rounded-lg px-3 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }}>
-                      <span>{label}</span>{thinking === v ? <span style={{ color: 'var(--c-muted)' }}>✓</span> : null}
-                    </button>
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </div>
+          <button
+            type="button"
+            aria-pressed={thinking !== 'off'}
+            onClick={() => onThinking(thinking === 'off' ? 'high' : 'off')}
+            className="composer-think flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
+            style={{
+              height: 36,
+              fontSize: 16,
+              lineHeight: '26px',
+              color: thinking !== 'off' ? 'rgb(44, 103, 197)' : C.muted,
+              background: thinking !== 'off' ? 'rgba(44, 103, 197, 0.1)' : 'transparent',
+            }}
+          >
+            <LiveIcon name="brain" size={20} />
+            <span className="think-text">Think</span>
+          </button>
         )}
 
         <Tip label={dictating ? 'Cancel dictation' : 'Dictate'}

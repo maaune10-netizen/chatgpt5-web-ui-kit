@@ -63,6 +63,21 @@ export default function App() {
     const apply = () => {
       const resolved = theme === 'auto' ? (mq.matches ? 'light' : 'dark') : theme;
       document.documentElement.dataset.theme = resolved;
+      try {
+        const accent = localStorage.getItem('settings:appearance:accent');
+        const bg = localStorage.getItem('settings:appearance:background');
+        const fg = localStorage.getItem('settings:appearance:foreground');
+        const root = document.documentElement;
+        if (accent) { root.style.setProperty('--c-accent', accent); root.style.setProperty('--c-blue', accent); }
+        /* ألوان الخلفية/النص محفوظة للوضع الداكن فقط؛ لا تلوّث الوضع الفاتح. */
+        if (resolved === 'dark') {
+          if (bg) root.style.setProperty('--c-body', bg); else root.style.removeProperty('--c-body');
+          if (fg) root.style.setProperty('--c-text', fg); else root.style.removeProperty('--c-text');
+        } else {
+          root.style.removeProperty('--c-body');
+          root.style.removeProperty('--c-text');
+        }
+      } catch {}
       try { localStorage.setItem('gpt5.theme', theme); } catch {}
     };
     apply();
@@ -71,19 +86,6 @@ export default function App() {
   }, [theme]);
 
   const [mode, setMode] = useState<Mode>(() => modeFromHash(typeof location !== 'undefined' ? location.hash.replace('#', '') : ''));
-
-  /* ألوان Appearance المخصّصة تُطبَّق قبل الرسم. */
-  useEffect(() => {
-    try {
-      const accent = localStorage.getItem('settings:appearance:accent');
-      const bg = localStorage.getItem('settings:appearance:background');
-      const fg = localStorage.getItem('settings:appearance:foreground');
-      const root = document.documentElement;
-      if (accent) { root.style.setProperty('--c-accent', accent); root.style.setProperty('--c-blue', accent); }
-      if (bg) root.style.setProperty('--c-body', bg);
-      if (fg) root.style.setProperty('--c-text', fg);
-    } catch {}
-  }, []);
 
   useEffect(() => {
     preloadIcons();

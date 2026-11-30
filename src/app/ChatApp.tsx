@@ -549,7 +549,7 @@ export function ChatApp({
             {!isEmpty && conv ? (
               <div className="min-w-0 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
             ) : null}
-            {signedIn && narrow && (
+            {signedIn && narrow && !profileOpen && (
               <button
                 type="button"
                 onClick={() => setCollapsed(false)}
@@ -673,7 +673,7 @@ export function ChatApp({
          * الجانبي معه — وهو ثابت في الموقع.
          */}
         {profileOpen ? (
-          <ProfilePage onEdit={() => openSettings('profile')} />
+          <ProfilePage onEdit={() => openSettings('profile')} onOpenSidebar={() => setCollapsed(false)} />
         ) : state.view === 'images' ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
             <Images />

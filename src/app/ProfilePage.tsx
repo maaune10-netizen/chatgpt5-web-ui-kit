@@ -8,7 +8,7 @@ import { useAccount } from '../lib/accountStore';
  * العرض 660، وبطاقة Showcase 660×240.
  * الحساب الحالي بلا بيانات عرض، فالأرقام أصفار كما في الموقع.
  */
-export function ProfilePage({ onEdit }: { onEdit: () => void }) {
+export function ProfilePage({ onEdit, onOpenSidebar }: { onEdit: () => void; onOpenSidebar?: () => void }) {
   const account = useAccount();
   const [copied, setCopied] = useState(false);
   const [isPrivate, setIsPrivate] = useState(true);
@@ -25,15 +25,18 @@ export function ProfilePage({ onEdit }: { onEdit: () => void }) {
 
   return (
     <div className="relative min-h-0 flex-1 overflow-y-auto" style={{ color: 'var(--c-text)' }}>
+      <button type="button" onClick={onOpenSidebar} aria-label="Open sidebar" className="profile-mobile-menu absolute start-4 top-[14px] z-10 grid h-9 w-9 place-items-center rounded-lg hover:bg-white/[0.07]">
+        <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><rect x="2.5" y="3.5" width="15" height="13" rx="3" /><path d="M7 4v12" /></svg>
+      </button>
       <div className="absolute end-7 top-[18px] z-10 flex items-center gap-1">
         <button type="button" onClick={onEdit} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-white/[0.07]" aria-label="Edit profile">
-          <Pencil size={16} /> Edit
+          <Pencil size={16} /> <span className="profile-action-label">Edit</span>
         </button>
         <button type="button" onClick={() => setIsPrivate((v) => !v)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-white/[0.07]" aria-pressed={isPrivate}>
           <Lock size={16} /> {isPrivate ? 'Private' : 'Public'}
         </button>
         <button type="button" onClick={share} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-white/[0.07]" aria-label="Share profile">
-          <Upload size={16} /> {copied ? 'Copied' : 'Share'}
+          <Upload size={16} /> <span className="profile-action-label">{copied ? 'Copied' : 'Share'}</span>
         </button>
       </div>
 

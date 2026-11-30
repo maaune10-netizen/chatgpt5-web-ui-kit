@@ -56,8 +56,8 @@ export function AccountMenu({
   /* يُفتح فوق الزر ويمتدّ للأعلى لأنه في تذييل الشريط */
   const style: React.CSSProperties = {
     position: 'fixed',
-    left: Math.max(8, anchor.left),
-    bottom: Math.max(8, window.innerHeight - anchor.top + 8),
+    left: Math.max(7, anchor.left),
+    bottom: Math.max(8, window.innerHeight - anchor.top - 4),
     /* العرض = عرض الشريط نفسه، لا رقم ثابت */
     /* مقيس من الالتقاط: 224×280 — وهو **أضيق من الشريط (240)** بـ16 */
     width: menuWidth ? Math.min(324, Math.max(224, menuWidth - 16)) : 224,
@@ -164,7 +164,7 @@ function Org({ initials, color, label, check }: { initials: string; color: strin
  */
 function Divider({ tall }: { tall?: boolean }) {
   return (
-    <div style={{ height: tall ? 53 : 8, display: 'flex', alignItems: 'center' }}>
+    <div style={{ height: tall ? 53 : 17, display: 'flex', alignItems: 'center' }}>
       <div style={{ height: 1, width: '100%', background: C.divider }} />
     </div>
   );
