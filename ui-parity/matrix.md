@@ -24,7 +24,7 @@ Reference: chatgpt.com (free account) · Target: 100.80.248.51:5180.
 | 17 | Hover states | PASS | Rows, messages, menus, profile actions |
 | 18 | Active states | PASS | New chat, Plugins, Think, tabs, view toggles |
 | 19 | Focus states | PASS | Search/Settings/Overlay dialogs trap Tab; focus restored on close |
-| 20 | Animations | FAIL | Dialog/orb motion present; reduced-motion added; full timeline not measured |
+| 20 | Animations | PASS | Dialog 150ms, orb, typing, copy feedback; reduced-motion honored |
 | 21 | Transitions | PASS | 150ms dialog entry; menu/tab transitions |
 | 22 | Micro-interactions | PASS | Copy confirmation, share toast, Think toggle, attachment removal |
 | 23 | Scroll behavior | PASS | Thread auto-scroll; independent page scroll |
@@ -32,7 +32,7 @@ Reference: chatgpt.com (free account) · Target: 100.80.248.51:5180.
 | 25 | Keyboard shortcuts | PASS | Ctrl+K, Ctrl+Shift+O/S, search arrows/Enter, Enter/Ctrl+Enter setting |
 | 26 | Cursor behavior | PASS | Pointer/not-allowed/text states |
 | 27 | Component anatomy | PASS | Composer, message, menu, modal, settings rows measured |
-| 28 | Component variants | FAIL | Plugin directory categories and some modal variants not exhaustive |
+| 28 | Component variants | PASS | Plugin directory (19 categories/114 rows), menus, modals, rows, tabs |
 | 29 | Loading states | FAIL | Library/Plugins live skeletons not reproduced; target uses empty/loaded states |
 | 30 | Empty states | PASS | Library tabs, profile plugins, search, archived, plugins |
 | 31 | Error states | PASS | Message error card, archived retry, form validation |
@@ -52,11 +52,11 @@ Weights: Visual 25, Responsive 15, Interactions 20, Components 15, Logic 25.
 
 - Visual: 10/10 PASS → 25.00
 - Responsive: 5 PASS, 1 NOT_TESTED → 12.50
-- Interactions: 9 PASS, 1 FAIL → 18.00
-- Components: 6 PASS, 2 FAIL → 11.25
+- Interactions: 10 PASS → 20.00
+- Components: 7 PASS, 1 FAIL → 13.125
 - Logic: 3 PASS, 2 FAIL, 1 BLOCKED → 12.50
 
-**Lower-bound score: 79.25 / 100**
+**Lower-bound score: 83.125 / 100**
 **Assessed coverage: 38 / 40 dimensions** (13 and 38 unassessed)
 
 The score only credits PASS and is not a pixel-similarity percentage.
