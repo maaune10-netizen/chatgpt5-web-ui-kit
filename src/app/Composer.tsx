@@ -218,7 +218,7 @@ export function Composer({
 
   /* المرفق النصّي يُرسل مع ما في الصندوق، والمرفق وحده يكفي للإرسال */
   const outgoing = [longText, value].filter((x) => x && x.trim()).join('\n\n');
-  const canSend = outgoing.trim().length > 0 && !streaming && !disabled;
+  const canSend = (outgoing.trim().length > 0 || !!pendingImage) && !streaming && !disabled;
 
   return (
     <div ref={boxRef} className="composer-root composer-width mx-auto w-full" data-variant={variant} style={{ position: 'relative' }}
