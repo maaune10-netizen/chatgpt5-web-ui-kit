@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Lock } from 'lucide-react';
 import { Icon } from './Icon';
 import { LiveIcon } from './LiveIcon';
 import { Tip, SiteIcon } from './ui';
@@ -42,6 +43,8 @@ function Row({
   compact,
   height,
   live,
+  chatId,
+  iconColor,
 }: {
   icon?: string;
   /** اسم أيقونة منقولة من الموقع */
@@ -64,6 +67,8 @@ function Row({
   compact?: boolean;
   /** ارتفاع مخصّص — صفّ المحادثة ٣٧ لا ٣٥، مقيسًا من الموقع */
   height?: number;
+  chatId?: string;
+  iconColor?: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -104,7 +109,7 @@ function Row({
   }
 
   return (
-    <div className="group/row relative">
+    <div className="group/row relative" data-chat-id={chatId}>
       <button
         ref={ref}
         type="button"
@@ -126,7 +131,7 @@ function Row({
         }}
       >
         {/* صفّ المحادثة في الموقع بلا أيقونة **وبلا حجز مكانها** — فالنصّ يبدأ عند الحشو */}
-        {live ? <LiveIcon name={live} size={ITEM.icon} /> : icon ? <Icon name={icon} size={ITEM.icon} /> : null}
+        {live ? <LiveIcon name={live} size={ITEM.icon} /> : icon ? <Icon name={icon} size={ITEM.icon} style={iconColor ? { color: iconColor } : undefined} /> : null}
         {/*
          * `dir="auto"` يترك المتصفّح يختار الاتجاه من أوّل حرف.
          * بلا هذا كان العنوان العربيّ في حاوية LTR يُقطع من **أوّله** فيظهر
@@ -154,7 +159,7 @@ function Row({
       </button>
 
       {/* الإجراءات تظهر عند المرور — فلا يزدحم الشريط */}
-      <div className="absolute end-1 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 group-hover/row:flex">
+      <div className="row-actions absolute end-1 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 group-hover/row:flex">
         {onTogglePin && (
           <button
             type="button"
@@ -164,25 +169,25 @@ function Row({
               e.stopPropagation();
               onTogglePin();
             }}
-            className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/15"
+            className="grid h-5 w-5 place-items-center rounded-md hover:bg-white/15"
             style={{ color: pinned ? '#fff' : C.muted }}
           >
-            <Icon name={pinned ? 'pinFilled' : 'pin'} size={16} />
+            <Icon name={pinned ? 'pinFilled' : 'pin'} size={14} />
           </button>
         )}
         {onMenu && (
           <button
             type="button"
-            title="More"
-            aria-label={`More options for ${label}`}
+            title="Chat actions"
+            aria-label="Chat actions"
             onClick={(e) => {
               e.stopPropagation();
               const r = ref.current?.getBoundingClientRect();
               if (r) onMenu(r);
             }}
-            className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/15"
+            className="grid h-5 w-5 place-items-center rounded-md hover:bg-white/15"
           >
-            <Icon name="overflow" size={16} />
+            <Icon name="overflow" size={14} />
           </button>
         )}
       </div>
@@ -236,7 +241,7 @@ function SectionLabel({
         بلوحة المفاتيح — وهو خطأ ارتكبناه في صفوف المحادثة سابقًا.
       */}
       {action && (
-        <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/sec:opacity-100 group-focus-within/sec:opacity-100">
+        <div className="sec-actions flex items-center gap-0.5 opacity-0 transition-opacity group-hover/sec:opacity-100 group-focus-within/sec:opacity-100">
           {action}
         </div>
       )}
@@ -257,11 +262,11 @@ function SectionLabel({
  *
  *  وهو **شريط آخر**، لا الشريط الكبير مقصوصًا: كانت هذه غلطتنا.
  */
-function CollapsedRail({ store, onToggle, active, onOpenAccount }: { store: Store; onToggle: () => void; active?: string; onOpenAccount: (r: DOMRect) => void }) {
+function CollapsedRail({ store, onToggle, active, onOpenAccount, onOpenSearch }: { store: Store; onToggle: () => void; active?: string; onOpenAccount: (r: DOMRect) => void; onOpenSearch: () => void }) {
   const items = [
     { key: 'new', icon: 'create', site: 'square-and-pencil-light-20', label: 'New chat', run: () => void store.newChat() },
-    { key: 'search', icon: 'search', label: 'Search', run: () => {} },
-    { key: 'recents', icon: 'cc-recents', label: 'Recents', run: () => {} },
+    { key: 'search', icon: 'search', label: 'Search', run: onOpenSearch },
+    { key: 'recents', icon: 'cc-recents', label: 'Recents', run: onToggle },
     { key: 'library', icon: 'book', label: 'Library', run: () => store.go('library') },
   ];
   return (
@@ -348,6 +353,7 @@ export function Sidebar({
 }) {
   const account = useAccount();
   const { state } = store;
+  const drawerW = typeof window === 'undefined' ? 259 : Math.min(259, window.innerWidth);
   /*
    * عرض أقل من ٢٩٠ لا يكفي للاسم والاختصار معًا.
    * وكان الاختصار يبقى فينكمش «New Chat» إلى حرف واحد — وهو أسوأ من إخفائه.
@@ -460,6 +466,7 @@ export function Sidebar({
    * صفّ المحادثة في الموقع **بلا أيقونة**، ونصّه يبدأ عند x=16 (لا 42)،
    * وارتفاعه ٣٧ لا ٣٥. فمرّرنا `icon` غير معرّف وارتفاعًا مختلفًا.
    */
+  const projectMeta = (id: string): { icon?: string; color?: string } => { try { return JSON.parse(localStorage.getItem('gpt5.projectMeta') || '{}')[id] || {}; } catch { return {}; } };
   const chatRow = (c: Conversation, inPinned = false) => (
     <Row
       key={c.id}
@@ -477,18 +484,19 @@ export function Sidebar({
       onTogglePin={() => store.togglePin(c.id)}
       onMenu={(at) => setMenuFor({ id: c.id, at })}
       height={ITEM.chatH}
+      chatId={c.id}
     />
   );
 
   return (
     <aside
-      className={'flex h-full flex-col ' + (overlay ? 'fixed inset-y-0 start-0 z-[90] transition-transform duration-200' : 'relative shrink-0')}
+      className={'flex h-full flex-col ' + (overlay ? 'fixed start-0 z-[90] transition-transform duration-200' : 'relative shrink-0')}
       style={{
         /*
          * مقيس من capture: المطويّ **٥٢ بكسل** لا صفرًا — شريط أيقونات رفيع.
          * وأقلّ من ٦٣٧ يُخفى كليًّا (`overlay`).
          */
-        width: overlay ? Math.min(width, 320) : collapsed ? 63 : width,
+        width: overlay ? drawerW : collapsed ? 63 : width,
         background: C.sidebar,
         borderRight: !overlay && !collapsed ? `1px solid ${C.line}` : 'none',
         /*
@@ -498,15 +506,18 @@ export function Sidebar({
         overflow: collapsed && !overlay ? 'visible' : 'hidden',
         boxShadow: overlay ? '0 12px 40px rgba(0,0,0,0.6)' : undefined,
         transform: overlay ? `translateX(${collapsed ? '-100%' : '0'})` : undefined,
+        top: overlay ? 52 : undefined,
+        bottom: overlay ? 0 : undefined,
+        height: overlay ? 'calc(100vh - 52px)' : undefined,
       }}
       aria-hidden={collapsed}
       data-collapsed={collapsed ? 'true' : 'false'}
     >
       {collapsed && !overlay ? (
-        <CollapsedRail store={store} onToggle={onToggleCollapsed} active={newChatActive ? 'new' : undefined} onOpenAccount={onOpenAccount} />
+        <CollapsedRail store={store} onToggle={onToggleCollapsed} active={newChatActive ? 'new' : undefined} onOpenAccount={onOpenAccount} onOpenSearch={onOpenSearch} />
       ) : (
       <>
-      <div className="flex h-full flex-col" style={{ width: overlay ? Math.min(width, 320) : width }}>
+      <div className="flex h-full flex-col" style={{ width: overlay ? drawerW : width }}>
         {/* الترويسة */}
         {/*
           الترويسة — مقيسة: كلمة ChatGPT عند (15, 25.5) بخطّ 18/26 w600،
@@ -543,7 +554,7 @@ export function Sidebar({
               className="grid place-items-center rounded-lg hover:bg-white/10"
               style={{ color: C.muted, width: 36, height: 36, marginTop: 0 }}
             >
-              <Icon name="search" size={18} />
+              <Icon name="search" size={20} />
             </button></Tip>
             <Tip label="Toggle sidebar" shortcut="Ctrl+Shift+S"><button
               type="button"
@@ -651,12 +662,12 @@ export function Sidebar({
             Projects
           </SectionLabel>
           {isOpen('projects') && state.projects.length === 0 && (
-            <div style={{ height: 36, display: 'flex', alignItems: 'center', paddingInlineStart: 10, fontSize: 14, lineHeight: '20px', color: C.muted }}>No projects</div>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('gpt5:newproject'))} className="w-full rounded-lg text-start hover:bg-white/[0.07]" style={{ height: 36, paddingInlineStart: 10, fontSize: 14, lineHeight: '20px', color: C.muted }}>No projects</button>
           )}
           {isOpen('projects') &&
             state.projects.map((p) => (
               <div key={p.id}>
-                <Row icon="folder" label={p.name} onClick={() => store.go('project', p.id)} />
+                <Row icon={projectMeta(p.id).icon || 'folder'} iconColor={projectMeta(p.id).color} label={p.name} onClick={() => store.go('project', p.id)} />
                 {state.conversations
                   .filter((c) => c.projectId === p.id)
                   .map((c) => (
@@ -878,7 +889,7 @@ export function Sidebar({
 }
 
 /* ————— قائمة المحادثة ————— */
-function ChatMenu({
+export function ChatMenu({
   store,
   id,
   at,
@@ -920,19 +931,19 @@ function ChatMenu({
 
   if (!conv) return null;
 
-  const item = 'flex w-full items-center gap-2.5 rounded-[8px] px-2.5 text-start hover:bg-white/10';
+  const item = 'flex w-full items-center gap-2 rounded-[8px] px-2.5 text-start hover:bg-white/10';
   const style = { fontSize: 14, height: 36 } as const;
 
   /* يبقى داخل الشاشة */
-  const top = Math.min(at.bottom + 14, window.innerHeight - 300);
-  const left = Math.min(at.right - 10, window.innerWidth - 190);
+  const top = Math.min(at.bottom + 7, window.innerHeight - 300);
+  const left = Math.min(at.right - 14, window.innerWidth - 191);
 
   return (
     <div
       ref={ref}
       role="menu"
-      className="fixed z-[200] w-[166px] overflow-hidden rounded-xl p-0"
-      style={{ background: C.menu, boxShadow: '0 12px 32px rgba(0,0,0,0.55)', border: `1px solid ${C.line}`, top, left }}
+      className="fixed z-[200] w-[167px] overflow-hidden rounded-xl p-0"
+      style={{ background: C.menu, boxShadow: '0 12px 32px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.10)', top, left }}
     >
       {sub === null ? (
         <>
@@ -955,12 +966,12 @@ function ChatMenu({
             setLocked(next);
             try { if (next) localStorage.setItem('gpt5.lock.' + id, '1'); else localStorage.removeItem('gpt5.lock.' + id); } catch {}
           }}>
-            <Icon name="lock" size={16} />
-            <span className="flex-1">{locked ? 'Unlock' : 'Lock'}</span>
+            <Lock size={16} strokeWidth={1.6} />
+            <span className="flex-1" style={{ whiteSpace: 'nowrap' }}>{locked ? 'Unlock' : 'Lock'}</span>
           </button>
           <button type="button" className={item} style={style} onClick={() => setSub('project')}>
             <Icon name="move" size={16} />
-            <span className="flex-1">{conv.projectId ? 'Move to another project' : 'Move to project'}</span>
+            <span className="flex-1" style={{ whiteSpace: 'nowrap' }}>{conv.projectId ? 'Move to another project' : 'Move to project'}</span>
             <Icon name="chevronRight" size={14} />
           </button>
           <button type="button" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; void store.archiveChat(id, true); onClose(); }}>
@@ -1005,9 +1016,8 @@ function ChatMenu({
             type="button"
             className={item}
             style={style}
-            onClick={async () => {
-              const pid = await store.newProject('New project');
-              void store.moveToProject(id, pid);
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent('gpt5:newproject', { detail: { moveChatId: id } }));
               onClose();
             }}
           >

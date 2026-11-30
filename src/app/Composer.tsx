@@ -135,6 +135,8 @@ export function Composer({
   const [dictating, setDictating] = useState(false);
   const [plusQuery, setPlusQuery] = useState('');
   const [plusOpen, setPlusOpen] = useState(false);
+  const [model, setModel] = useState('Auto');
+  const [modelOpen, setModelOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dictRef = useRef<{ stop: () => void } | null>(null);
   const valueRef = useRef(value);
@@ -495,6 +497,31 @@ export function Composer({
           disabled={disabled}
         />
 
+        <div className="composer-model relative shrink-0 items-center">
+          <button type="button" aria-label="Select ChatGPT model" aria-haspopup="listbox" aria-expanded={modelOpen}
+            onClick={() => setModelOpen((v) => !v)}
+            className="flex h-9 items-center gap-1 rounded-full px-2 transition-colors hover:bg-white/10"
+            style={{ fontSize: 16, lineHeight: '26px', color: C.text }}>
+            {model}
+            <Icon name="chevronDown" size={14} style={{ color: C.muted }} />
+          </button>
+          {modelOpen ? (
+            <>
+              <div className="fixed inset-0 z-[70]" onClick={() => setModelOpen(false)} />
+              <div role="listbox" aria-label="Model" className="absolute bottom-11 end-0 z-[71] w-40 rounded-xl p-1"
+                style={{ background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)', border: '1px solid var(--c-line)' }}>
+                {['Auto', 'Instant', 'Thinking'].map((m) => (
+                  <button key={m} type="button" role="option" aria-selected={model === m}
+                    onClick={() => { setModel(m); setModelOpen(false); if (m === 'Thinking') onThinking?.('high'); else if (m === 'Instant') onThinking?.('off'); else onThinking?.('auto'); }}
+                    className="flex w-full items-center rounded-lg px-2 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }}>
+                    <span style={{ width: 16 }}>{model === m ? '✓' : ''}</span>{m}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+        </div>
+
         {/* Think — مفتاح تشغيل/إيقاف كما في الموقع الحيّ. */}
         {onThinking && (
           <button
@@ -559,11 +586,23 @@ export function Composer({
             type="button"
             title="Start Voice"
             aria-label="Start Voice"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+            className="composer-orb grid h-9 w-9 shrink-0 place-items-center rounded-full"
             style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
             onClick={() => window.dispatchEvent(new Event('gpt5:voice'))}
           >
             <LiveIcon name="voice" size={20} />
+          </button>
+        )}
+        {!streaming && !canSend && (
+          <button
+            type="button"
+            title="Send"
+            aria-label="Send"
+            disabled
+            className="composer-send-empty h-9 w-9 shrink-0 place-items-center rounded-full opacity-40"
+            style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
+          >
+            <Icon name="arrowUp" size={20} />
           </button>
         )}
         </div>

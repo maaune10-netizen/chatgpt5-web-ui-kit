@@ -33,8 +33,9 @@ export function LiveIcon({
   return (
     <span
       aria-hidden
-      className={className}
+      className={'live-icon ' + className}
       style={{ width: size, height: size, flex: 'none', display: 'grid', placeItems: 'center', ...style }}
+      data-size={size}
       dangerouslySetInnerHTML={{
         __html: raw || `<svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="currentColor"><use href="/home-icons.svg#${symbol}"></use></svg>`,
       }}

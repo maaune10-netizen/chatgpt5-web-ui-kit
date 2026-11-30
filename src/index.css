@@ -289,7 +289,18 @@ aside[data-collapsed='true'] .side-section {
 .composer-width, .thread-width { max-width: min(768px, calc(100vw - 310px)); }
 @media (min-width: 900px) { .home-suggestions.think-on { display: none; } .profile-mobile-menu { display: none; } }
 @media (max-width: 899px) { .profile-action-label { display: none; } .account-age-row { display: none; } }
+
+/* لوح: منتقي النموذج + إرسال بدل Think/الوضع الصوتي */
+.composer-model { display: none; }
+.composer-send-empty { display: none; }
 @media (max-width: 899px) {
+  .composer-think { display: none !important; }
+  .composer-orb { display: none !important; }
+  .composer-model { display: flex !important; }
+  .composer-send-empty { display: grid !important; }
+}
+
+@media (max-width: 767px) {
   .composer-width { max-width: calc(100vw - 42px); }
   .thread-width { max-width: calc(100vw - 32px); }
   .thread-scroll { padding-inline: 16px !important; }
@@ -411,6 +422,12 @@ aside[data-collapsed='true'] .side-section {
   --c-hover: rgba(255, 255, 255, 0.1);
   color-scheme: dark;
 }
+
+@media (hover: none) {
+  .row-actions, .sec-actions { display: flex !important; opacity: 1 !important; }
+}
+
+.live-icon > svg { width: 100% !important; height: 100% !important; display: block; }
 
 .settings-root .settings-pill:hover { background: rgba(255, 255, 255, 0.1) !important; }
 .settings-content { padding: 20px 0 72px; }

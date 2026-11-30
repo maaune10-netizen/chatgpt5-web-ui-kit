@@ -6,10 +6,10 @@ import { VoiceMode } from './VoiceMode';
 
 const draftKey = (id?: string | null) => `gpt5.draft.${id || 'new'}`;
 import { TempChatModal } from './TempChatModal';
-import { NewProjectModal } from './NewProjectModal';
+import { NewProjectModal, type ProjectMeta } from './NewProjectModal';
 import { Icon } from './Icon';
 import { LiveIcon } from './LiveIcon';
-import { Sidebar } from './Sidebar';
+import { Sidebar, ChatMenu } from './Sidebar';
 import { Composer } from './Composer';
 import { NewChat } from './NewChat';
 import { Tip } from './ui';
@@ -75,15 +75,16 @@ export function ChatApp({
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [tempPromptOpen, setTempPromptOpen] = useState(false);
   const [projectOpen, setProjectOpen] = useState(false);
+  const [projectMoveId, setProjectMoveId] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
   /*
    * الشاشات الضيّقة: الشريط يصير درجًا منسدلًا لا عمودًا.
    * وكان يبقى 260 مثبّتًا فيضغط المحتوى ويُظهر تمريرًا أفقيًا.
    */
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 900);
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 899px)');
+    const mq = window.matchMedia('(max-width: 767px)');
     const on = () => setNarrow(mq.matches);
     on();
     mq.addEventListener('change', on);
@@ -96,7 +97,7 @@ export function ChatApp({
   }, [narrow]);
   useEffect(() => {
     if (narrow) setCollapsed(true);
-  }, [state.view, narrow]);
+  }, [state.view, state.activeId, narrow]);
   /*
    * عرض الشريط — يُسحب ويُحفظ.
    * منفصل عن الطيّ: الطيّ يخفيه كاملًا، والسحب يضيّقه أو يوسّعه.
@@ -159,7 +160,7 @@ export function ChatApp({
   }, [profileOpen]);
   const [shareFor, setShareFor] = useState<string | null>(null);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [headerMenu, setHeaderMenu] = useState(false);
+  const [headerMenuAt, setHeaderMenuAt] = useState<DOMRect | null>(null);
   useEffect(() => {
     const openFromPath = () => {
       const m = /^\/c\/([^/?#]+)/.exec(window.location.pathname);
@@ -389,14 +390,19 @@ export function ChatApp({
 
   useEffect(() => {
     const openVoice = () => setVoiceOpen(true);
-    const openProject = () => setProjectOpen(true);
+    const openProject = (e: Event) => {
+      const id = (e as CustomEvent<{ moveChatId?: string }>).detail?.moveChatId ?? null;
+      setProjectMoveId(id);
+      if (narrow) setCollapsed(true);
+      setProjectOpen(true);
+    };
     const onDraft = (e: Event) => { const t = String((e as CustomEvent).detail || ''); store.go('chat'); window.setTimeout(() => { setInput(t); try { localStorage.setItem(draftKey(store.active?.id ?? null), t); } catch {} }, 30); };
     window.addEventListener('gpt5:draft', onDraft as EventListener);
     window.addEventListener('gpt5:voice', openVoice);
     try { if (new URLSearchParams(location.search).get('voice') === '1') setVoiceOpen(true); } catch {}
-    window.addEventListener('gpt5:newproject', openProject);
-    return () => { window.removeEventListener('gpt5:voice', openVoice); window.removeEventListener('gpt5:newproject', openProject); window.removeEventListener('gpt5:draft', onDraft as EventListener); };
-  }, []);
+    window.addEventListener('gpt5:newproject', openProject as EventListener);
+    return () => { window.removeEventListener('gpt5:voice', openVoice); window.removeEventListener('gpt5:newproject', openProject as EventListener); window.removeEventListener('gpt5:draft', onDraft as EventListener); };
+  }, [narrow]);
   useEffect(() => {
     const onPrompt = (e: Event) => {
       const t = String((e as CustomEvent).detail || '').trim();
@@ -537,9 +543,6 @@ export function ChatApp({
               يظهر هنا أيضًا فيصير اثنين. ويبقى هنا للجوال وحده، لأنّ الشريط
               يصير درجًا مخفيًّا.
             */}
-            {!isEmpty && conv ? (
-              <div className="min-w-0 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
-            ) : null}
             {signedIn && narrow && !profileOpen && (
               <button
                 type="button"
@@ -550,6 +553,9 @@ export function ChatApp({
                 <Icon name="sidebar" size={20} />
               </button>
             )}
+            {!isEmpty && conv ? (
+              <div className="min-w-0 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
+            ) : null}
             {/*
               لا شعار ولا منتقي نموذج في ترويسة المحتوى: الموقع يضع الشعار في
               الشريط الجانبي فقط. ومنتقي النموذج باقٍ في الإعدادات.
@@ -559,7 +565,7 @@ export function ChatApp({
           <div className="flex items-center gap-2">
             {signedIn ? (
               <>
-                <button
+                {narrow && !(conv && !isEmpty) && <button
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
                   className="flex items-center justify-center gap-1 rounded-lg transition-colors hover:bg-white/10"
@@ -567,13 +573,13 @@ export function ChatApp({
                 >
                   <LiveIcon name="gift" size={20} style={{ color: 'rgb(74, 158, 247)' }} />
                   Free offer
-                </button>
+                </button>}
                 {!isEmpty && conv ? (
                   <>
                     <button
                       type="button"
-                      aria-label="More"
-                      onClick={() => setHeaderMenu((v) => !v)}
+                      aria-label="Chat actions"
+                      onClick={(e) => { const row = narrow ? null : document.querySelector<HTMLElement>(`[data-chat-id="${conv.id}"]`); setHeaderMenuAt(row ? row.getBoundingClientRect() : e.currentTarget.getBoundingClientRect()); }}
                       className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
                       style={{ color: C.text }}
                     >
@@ -598,7 +604,7 @@ export function ChatApp({
                       className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
                       style={{ color: C.muted }}
                     >
-                      <LiveIcon name="incognito" size={20} />
+                      <LiveIcon name="incognito" size={16} />
                     </button>
                   </Tip>
                 )}
@@ -631,32 +637,22 @@ export function ChatApp({
           </div>
 
         </header>
-        {headerMenu && conv && (
-          <>
-            <div className="fixed inset-0 z-[90]" onClick={() => setHeaderMenu(false)} />
-            <div
-              className="absolute end-3 z-[91] w-44 overflow-hidden rounded-xl py-1"
-              style={{ top: 48, background: C.menu, border: `1px solid ${C.line}`, boxShadow: 'var(--c-shadow-menu)' }}
-              role="menu"
-            >
-              {[
-                ['Share', () => setShareFor(conv.id)],
-                ['Rename', () => { const t = window.prompt('Rename chat', conv.title); if (t) void store.renameChat(conv.id, t); }],
-                ['Delete', () => { if (window.confirm('Delete this chat?')) void store.deleteChat(conv.id); }],
-              ].map(([label, run]) => (
-                <button
-                  key={label as string}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { setHeaderMenu(false); (run as () => void)(); }}
-                  className="flex w-full items-center px-3 py-2 text-start hover:bg-white/10"
-                  style={{ fontSize: 14, color: C.text }}
-                >
-                  {label as string}
-                </button>
-              ))}
-            </div>
-          </>
+        {headerMenuAt && conv && (
+          <ChatMenu
+            store={store}
+            id={conv.id}
+            at={headerMenuAt}
+            onClose={() => setHeaderMenuAt(null)}
+            onRename={() => {
+              setHeaderMenuAt(null);
+              const t = window.prompt('Rename chat', conv.title);
+              if (t) void store.renameChat(conv.id, t);
+            }}
+            onShare={() => {
+              setHeaderMenuAt(null);
+              setShareFor(conv.id);
+            }}
+          />
         )}
 
         {/*
@@ -876,7 +872,7 @@ export function ChatApp({
       )}
       {workOpen && <WorkDialog onClose={() => setWorkOpen(false)} />}
       {voiceOpen && <VoiceMode onClose={() => setVoiceOpen(false)} onSend={(t) => void send(t)} onAttach={(files) => void onAttach(files)} />}
-      {projectOpen && <NewProjectModal onClose={() => setProjectOpen(false)} onCreate={(n) => void store.newProject(n)} />}
+      {projectOpen && <NewProjectModal onClose={() => { setProjectOpen(false); setProjectMoveId(null); }} onCreate={(n, meta: ProjectMeta) => { void store.newProject(n).then((id) => { try { const all = JSON.parse(localStorage.getItem('gpt5.projectMeta') || '{}'); all[id] = meta; localStorage.setItem('gpt5.projectMeta', JSON.stringify(all)); } catch {} if (projectMoveId) void store.moveToProject(projectMoveId, id); else store.go('project', id); }); }} />}
       {tempPromptOpen && (
         <TempChatModal
           onClose={() => setTempPromptOpen(false)}

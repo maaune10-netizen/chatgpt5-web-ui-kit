@@ -456,6 +456,8 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
   const project = store.state.projects.find((p) => p.id === projectId);
   const chats = store.state.conversations.filter((c) => c.projectId === projectId);
   const [name, setName] = useState(project?.name ?? '');
+  let meta: { icon?: string; color?: string } = {};
+  try { meta = JSON.parse(localStorage.getItem('gpt5.projectMeta') || '{}')[projectId] || {}; } catch {}
 
   if (!project) {
     return (
@@ -469,8 +471,8 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
     <div className="h-full overflow-y-auto px-10 py-8">
       <div className="mx-auto" style={{ maxWidth: 768 }}>
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: C.raised }}>
-            <Icon name="folder" size={22} />
+          <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: meta.color || C.raised, color: meta.color ? '#fff' : undefined }}>
+            <Icon name={meta.icon || 'folder'} size={22} />
           </span>
           <input
             value={name}
