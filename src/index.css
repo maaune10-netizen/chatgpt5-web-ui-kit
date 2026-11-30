@@ -286,7 +286,7 @@ aside[data-collapsed='true'] .side-section {
  * وتثبيت الحدّ الأعلى صحيح للشاشات الواسعة وحدها.
  */
 /* عرض الكومبوزر: داخل المحتوى الواسع، وكامل الشاشة على الجوال. */
-.composer-width, .thread-width { max-width: min(768px, calc(100vw - 310px)); }
+.composer-width, .thread-width { max-width: min(768px, calc(100vw - var(--gpt5-sidebar-w, 240px) - 70px)); }
 @media (min-width: 900px) { .home-suggestions.think-on { display: none; } .profile-mobile-menu { display: none; } }
 @media (max-width: 899px) { .profile-action-label { display: none; } .account-age-row { display: none; } }
 

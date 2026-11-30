@@ -530,7 +530,7 @@ export function Composer({
             type="button"
             aria-pressed={thinking !== 'off'}
             onClick={() => onThinking(thinking === 'off' ? 'high' : 'off')}
-            className="composer-think flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
+            className="composer-think flex shrink-0 items-center gap-1.5 rounded-full ps-3 pe-3.5 transition-colors"
             style={{
               height: 36,
               fontSize: 16,
