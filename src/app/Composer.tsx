@@ -366,6 +366,12 @@ export function Composer({
           }}
         />
 
+        {dictating && (
+          <button type="button" title="Cancel dictation" aria-label="Cancel dictation" onClick={cancelDictation}
+            className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>
+            <Icon name="close" size={20} />
+          </button>
+        )}
         <textarea
           ref={ref}
           value={value}
@@ -537,10 +543,6 @@ export function Composer({
           </button>
         )}
         <div className="composer-dict-controls">
-          <button type="button" title="Cancel dictation" aria-label="Cancel dictation" onClick={cancelDictation}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>
-            <Icon name="close" size={20} />
-          </button>
           <button type="button" title="Show live transcription" aria-label="Show live transcription" aria-pressed={showLive}
             onClick={() => setShowLive((v) => !v)}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10"
