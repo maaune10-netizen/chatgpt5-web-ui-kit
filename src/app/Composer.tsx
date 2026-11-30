@@ -145,11 +145,15 @@ export function Composer({
       let sc = 'Off';
       try { sc = localStorage.getItem('settings:dictateShortcut') || 'Off'; } catch {}
       if (e.key === 'Escape' && dictating) { setDictating(false); return; }
+      const toggleFromShortcut = () => {
+        if (!dictating) dictationBaseRef.current = valueRef.current;
+        setDictating((v) => !v);
+      };
       if (sc === 'Ctrl+Shift+D' && (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
-        setDictating((v) => !v);
+        toggleFromShortcut();
       } else if (sc === 'Caps Lock' && e.key === 'CapsLock') {
-        setDictating((v) => !v);
+        toggleFromShortcut();
       }
     };
     window.addEventListener('keydown', onKey);
