@@ -432,7 +432,7 @@ function AccountDetails() {
         <button
           type="button"
           onClick={() => { setDelText(''); setDelOpen(true); }}
-          style={{ height: 36, paddingInline: 16, borderRadius: 18, border: 'none', background: 'rgb(237,237,237)', color: 'rgb(13,13,13)', fontSize: 14 }}
+          style={{ height: 36, paddingInline: 16, borderRadius: 18, border: 'none', background: 'color(srgb 0.980392 0.258824 0.243137 / 0.16)', color: 'rgb(255,69,58)', fontSize: 14 }}
         >
           Delete
         </button>

@@ -285,12 +285,17 @@ aside[data-collapsed='true'] .side-section {
  * مقيس: 393×852 ← الصندوق عند 736 من 852، أي 116 من الأسفل.
  * وتثبيت الحدّ الأعلى صحيح للشاشات الواسعة وحدها.
  */
+/* عرض الكومبوزر: داخل المحتوى الواسع، وكامل الشاشة على الجوال. */
+.composer-width { max-width: min(768px, calc(100vw - 310px)); }
 @media (max-width: 899px) {
+  .composer-width { max-width: calc(100vw - 42px); }
+
   /*
    * الجوال: `Think` غير موجود إطلاقًا — مقيس عند ٣٩٣: أزرار الصندوق ثلاثة
    * فقط (`+` · `Dictate` · `Start Voice`). ووجوده كان يخنق الحقل إلى ٩٢.
    */
   .think-text { display: none; }
+  .composer-think { display: none !important; }
   .app-header > header button[aria-label="Open sidebar"] { margin-inline-start: -8px; }
   .composer-row button[aria-pressed] { padding-inline: 8px !important; }
 
@@ -329,19 +334,25 @@ aside[data-collapsed='true'] .side-section {
   /* حشو المحتوى ١٦ على الجوال — مقيس: زرّ `+` عند 24 (16 + 8) */
   .home-pad { padding-inline: 20px !important; }
 
-  /* الجوال بلا اقتراحات — مقيس: لا صفوف عند ٣٩٣ */
-  .home-suggestions { display: none; }
+  /* الجوال: الاقتراحات فوق الصندوق — مقيس: 16×348، 52 صفًّا. */
+  .home-suggestions {
+    display: flex;
+    order: 2;
+    width: calc(100vw - 42px);
+    margin-inline: -4px;
+    margin-top: auto !important;
+  }
 
   .home-block {
     margin-top: 0 !important;
     padding-bottom: 0;
     align-self: stretch;
-    height: 100%;
+    min-height: calc(100dvh - 52px);
     display: flex;
     flex-direction: column;
   }
-  .home-title { margin-top: 37vh; }
-  .home-composer { margin-top: auto !important; margin-inline: -4px; padding-bottom: 24px; }
+  .home-title { margin-top: 26vh; }
+  .home-composer { order: 3; margin-top: 30px !important; margin-inline: -4px; margin-bottom: 24px; padding-bottom: 0; }
 }
 
 

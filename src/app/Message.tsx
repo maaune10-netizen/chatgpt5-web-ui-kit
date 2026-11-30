@@ -17,6 +17,7 @@ export function MessageRow({
   onRetry,
   onBranch,
   onOpenImage,
+  onEdit,
 }: {
   m: Message;
   onCopy: () => void;
@@ -24,6 +25,7 @@ export function MessageRow({
   onRetry?: () => void;
   onBranch?: () => void;
   onOpenImage?: (src: string) => void;
+  onEdit?: () => void;
 }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const [copied, setCopied] = useState(false);
@@ -31,10 +33,13 @@ export function MessageRow({
   const [fbOpen, setFbOpen] = useState(false);
   const [fbPos, setFbPos] = useState<{ left: number; top: number } | null>(null);
   const [morePos, setMorePos] = useState<{ left: number; top: number } | null>(null);
+  const arabic = (m.content.match(/[\u0600-\u06FF]/g) || []).length;
+  const latin = (m.content.match(/[A-Za-z]/g) || []).length;
+  const rtl = arabic > 0 && arabic >= latin * 0.5;
 
   if (m.role === 'user') {
     return (
-      <div className="group/row flex justify-end py-2">
+      <div data-message-author-role="user" data-message-id={m.id} className="group/row flex justify-end py-2">
         <div className="max-w-[75%]">
           {m.image && (
             <button type="button" onClick={() => onOpenImage?.(m.image!)} className="mb-2 block overflow-hidden rounded-2xl">
@@ -43,9 +48,16 @@ export function MessageRow({
           )}
           <div
             className="px-4"
+            dir="auto"
             style={{ background: 'var(--c-user-bubble)', borderRadius: 22, paddingBlock: 10, fontSize: 16, lineHeight: '26px', color: 'var(--c-bubble-text)', whiteSpace: 'pre-wrap' }}
           >
             {m.content}
+          </div>
+          <div className="mt-1 flex justify-end gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
+            <button type="button" aria-label="Copy message" onClick={() => { void navigator.clipboard.writeText(m.content); setCopied(true); window.setTimeout(() => setCopied(false), 1400); }} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: copied ? 'rgb(74,222,128)' : C.muted }}>
+              <Icon name="copy" size={16} />
+            </button>
+            {onEdit ? <button type="button" aria-label="Edit message" onClick={onEdit} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: C.muted }}><Icon name="edit" size={16} /></button> : null}
           </div>
         </div>
       </div>
@@ -53,7 +65,7 @@ export function MessageRow({
   }
 
   return (
-    <div className="group/row py-5" style={{ color: C.text }}>
+    <div data-message-author-role="assistant" data-message-id={m.id} className="group/row py-5" style={{ color: C.text }}>
       {/* التفكير — مطويّ، فالتفكير ليس جوابًا */}
       {m.reasoning ? <Reasoning text={m.reasoning} live={m.streaming} /> : null}
 
@@ -65,7 +77,7 @@ export function MessageRow({
       ) : m.streaming && !m.content ? (
         <Typing />
       ) : (
-        <Markdown text={m.content} />
+        <div dir={rtl ? 'rtl' : 'auto'} style={{ textAlign: rtl ? 'right' : undefined }}><Markdown text={m.content} /></div>
       )}
 
       {m.citations && m.citations.length > 0 && (

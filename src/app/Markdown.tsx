@@ -210,21 +210,21 @@ function highlightLine(line: string, lang: string, key: number) {
   return <span key={key}>{out.length ? out : ' '}</span>;
 }
 
-function CodeBlock({ text, lang, complete = true }: { text: string; lang?: string; complete?: boolean }) {
+function CodeBlock({ text, lang }: { text: string; lang?: string }) {
   const [copied, setCopied] = useState(false);
   const [wrap, setWrap] = useState(false);
-  const [runOpen, setRunOpen] = useState(false);
   const language = (lang || '').toLowerCase();
+  const labels: Record<string, string> = { js: 'JavaScript', javascript: 'JavaScript', jsx: 'JSX', ts: 'TypeScript', typescript: 'TypeScript', tsx: 'TSX', py: 'Python', python: 'Python', sh: 'Bash', bash: 'Bash', shell: 'Shell', html: 'HTML', css: 'CSS', json: 'JSON', sql: 'SQL', c: 'C', cpp: 'C++', 'c++': 'C++', cs: 'C#', 'c#': 'C#', go: 'Go', rust: 'Rust', java: 'Java', md: 'Markdown', yaml: 'YAML' };
   const lines = text.split('\n');
   return (
-    <div className="relative overflow-hidden" style={{ background: 'var(--c-code)', borderRadius: 24, border: '1px solid var(--c-code-border)', margin: '28px 0 20px' }}>
+    <div dir="ltr" className="relative overflow-hidden" style={{ textAlign: 'left', background: 'var(--c-code)', borderRadius: 24, border: '1px solid var(--c-code-border)', margin: '28px 0 20px' }}>
       <div className="flex items-center justify-between" style={{ height: 52, paddingInline: 16 }}>
         <div className="flex min-w-0 items-center gap-2">
           <svg width={20} height={20} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ color: 'var(--c-text)' }}>
             <use href="/home-icons.svg#codex-icon-code-light-20" />
           </svg>
           <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {lang ? lang[0].toUpperCase() + lang.slice(1) : 'Code'}
+            {labels[language] || (lang ? lang[0].toUpperCase() + lang.slice(1) : 'Code')}
           </span>
         </div>
         <div className="flex items-center gap-1">
@@ -259,18 +259,6 @@ function CodeBlock({ text, lang, complete = true }: { text: string; lang?: strin
               </svg>
             )}
           </button>
-          {complete && (
-            <button
-              type="button"
-              aria-label="Run code"
-              onClick={() => setRunOpen((v) => !v)}
-              className="flex items-center justify-center gap-1 rounded-full hover:bg-white/10"
-              style={{ height: 36, minWidth: 89, paddingInline: 16, border: '1px solid rgba(255,255,255,0.15)', fontSize: 14, lineHeight: '20px', fontWeight: 500, color: 'var(--c-text)' }}
-            >
-              <svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><circle cx="10" cy="10" r="8" /><path d="M8 6.8l5 3.2-5 3.2z" fill="currentColor" stroke="none" /></svg>
-              Run
-            </button>
-          )}
         </div>
       </div>
       <pre className="overflow-x-auto" style={{ margin: 0, padding: '8px 16px 38px' }}>
@@ -278,13 +266,6 @@ function CodeBlock({ text, lang, complete = true }: { text: string; lang?: strin
           {lines.map((line, i) => <div key={i}>{highlightLine(line, language, i)}</div>)}
         </code>
       </pre>
-      {runOpen && (
-        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', padding: '10px 16px', fontSize: 12, lineHeight: '18px', color: 'var(--c-muted)' }}>
-          {language.startsWith('py') || language === 'python'
-            ? 'Python execution needs a local runtime; copy the code to run it.'
-            : 'Code execution is not available in this offline clone; copy the code to run it.'}
-        </div>
-      )}
     </div>
   );
 }
@@ -328,7 +309,7 @@ export function Markdown({ text, mono }: { text: string; mono?: boolean }) {
                 <GenUIBlock code={b.text || ''} complete={b.closed} />
               </Suspense>
             ) : (
-              <CodeBlock key={i} text={b.text || ''} lang={b.lang} complete={b.closed} />
+              <CodeBlock key={i} text={b.text || ''} lang={b.lang} />
             );
           case 'quote':
             return (
@@ -357,7 +338,7 @@ export function Markdown({ text, mono }: { text: string; mono?: boolean }) {
                   <thead>
                     <tr>
                       {(head || []).map((c, k) => (
-                        <th key={k} style={{ textAlign: 'start', padding: '8px 12px', borderBottom: `1px solid ${C.line}`, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                        <th key={k} dir="auto" style={{ textAlign: 'start', padding: '8px 12px', borderBottom: `1px solid ${C.line}`, fontWeight: 600, whiteSpace: 'nowrap' }}>
                           <Inline text={c} />
                         </th>
                       ))}

@@ -96,7 +96,7 @@ export function NewChat({
         */}
         <div
           className="home-block fade-in w-full"
-          style={{ maxWidth: 'min(768px, calc(100vw - 310px))', /*
+          style={{ /*
            * معادلة من ثلاث نقاط مقيسة في الملفّ:
            *   1912×922 → العنوان 321   1738×838 → 286   1275×615 → 192
            * والخطّ المستقيم المارّ بها: h1 = 0.4167·H − 63

@@ -91,7 +91,7 @@ export const DEFAULT_CONFIG: Config = {
   temperature: DEFAULT_PARAMS.temperature,
   maxTokens: DEFAULT_PARAMS.maxTokens,
   topP: DEFAULT_PARAMS.topP,
-  reasoningEffort: 'auto',
+  reasoningEffort: 'high',
   genui: false,
 };
 

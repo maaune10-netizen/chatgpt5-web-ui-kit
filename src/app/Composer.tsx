@@ -214,7 +214,7 @@ export function Composer({
   const canSend = outgoing.trim().length > 0 && !streaming && !disabled;
 
   return (
-    <div ref={boxRef} className="mx-auto w-full" style={{ maxWidth: 'min(768px, calc(100vw - 310px))', position: 'relative' }}
+    <div ref={boxRef} className="composer-width mx-auto w-full" style={{ position: 'relative' }}
       onDragOver={(e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={() => setDragging(false)}
       onDrop={(e) => { e.preventDefault(); setDragging(false); const files = Array.from(e.dataTransfer?.files || []); if (files.length) onAttach?.(files); }}
@@ -429,12 +429,16 @@ export function Composer({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              if (canSend) {
-                onSend(outgoing);
-                setLongText(null);
-              }
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            let mode = 'Enter';
+            try { mode = localStorage.getItem('settings:select:Send message') || 'Enter'; } catch {}
+            const useCtrl = mode.startsWith('^');
+            const wantsSend = useCtrl ? (e.ctrlKey || e.metaKey) : !e.shiftKey;
+            if (!wantsSend) return;
+            e.preventDefault();
+            if (canSend) {
+              onSend(outgoing);
+              setLongText(null);
             }
           }}
           onPaste={(e) => {
@@ -480,20 +484,20 @@ export function Composer({
 
         {/* Think — قائمة جهد التفكير كما في الموقع. */}
         {onThinking && (
-          <div style={{ position: 'relative' }}>
+          <div className="composer-think" style={{ position: 'relative' }}>
             <button
               type="button"
               aria-haspopup="menu"
               aria-expanded={thinkOpen}
-              aria-pressed={thinking !== 'auto' && thinking !== 'off'}
+              aria-pressed={thinking !== 'off'}
               onClick={() => setThinkOpen((v) => !v)}
               className="flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
               style={{
                 height: 36,
                 fontSize: 16,
                 lineHeight: '26px',
-                color: thinking !== 'auto' && thinking !== 'off' ? 'rgb(44, 103, 197)' : C.muted,
-                background: thinking !== 'auto' && thinking !== 'off' ? 'rgba(44, 103, 197, 0.15)' : 'transparent',
+                color: thinking !== 'off' ? 'rgb(44, 103, 197)' : C.muted,
+                background: thinking !== 'off' ? 'rgba(44, 103, 197, 0.1)' : 'transparent',
               }}
             >
               <LiveIcon name="brain" size={20} />

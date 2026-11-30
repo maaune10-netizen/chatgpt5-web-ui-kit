@@ -770,6 +770,7 @@ export function ChatApp({
                       })();
                     }}
                     onOpenImage={(src) => setViewer({ src, title: 'Image' })}
+                    onEdit={() => { updateInput(m.content); store.removeMessagesFrom(conv!.id, m.id); }}
                   />
                 ))}
                 <div ref={bottomRef} style={{ height: 24 }} />
@@ -791,7 +792,7 @@ export function ChatApp({
               </div>
             )}
 
-            <div className="shrink-0 px-6 pb-4" style={{ paddingTop: 8 }}>
+            <div className="shrink-0 px-6 pb-6" style={{ paddingTop: 8 }}>
               {composer}
             </div>
           </>
