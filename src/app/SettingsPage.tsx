@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowUpRight, ChevronRight, Lock, Upload, X, Pencil, Trash2, Bell, Baby, Cloud, Code2, Contact, CreditCard, Database, HardDrive, KeyRound, Keyboard, Mic, PawPrint, Plug, ShieldCheck, UserRound } from 'lucide-react';
 
 const LUCIDE: Record<string, typeof UserRound> = {
@@ -246,7 +246,7 @@ export function SettingsPage({
                 <button
                   key={item.slug}
                   type="button"
-                  onClick={() => { onSection(item.slug); window.dispatchEvent(new Event('settings:view')); }}
+                  onClick={() => { if (item.slug === 'profile') { window.open('/profile', '_blank', 'noopener'); return; } onSection(item.slug); window.dispatchEvent(new Event('settings:view')); }}
                   aria-current={on ? 'page' : undefined}
                   className="settings-hover flex w-full items-center gap-2.5 rounded-lg px-2.5 text-start"
                   style={{ height: 35, fontSize: 14, background: on ? 'var(--c-active)' : undefined }}
@@ -262,7 +262,7 @@ export function SettingsPage({
                   ) : (
                     <span style={{ width: 20, flex: 'none' }} />
                   )}
-                  {!collapsed && <span className="truncate">{item.slug === 'profile' ? account.name : item.label}</span>}
+                  {!collapsed && <span className="truncate">{item.slug === 'profile' ? account.username.replace('@', '') : item.label}</span>}
                   {g.label === 'Profile' && !collapsed ? (
                     <span className="ms-auto" style={{ color: 'var(--c-dim)' }}>
                       <ArrowUpRight size={16} />
@@ -586,6 +586,7 @@ function ProfilePage() {
   const [shareOpen, setShareOpen] = useState(false);
   const [shareLoaded, setShareLoaded] = useState(false);
   const [publicProfile, setPublicProfile] = useState(false);
+  const [privateOn, setPrivateOn] = useState(true);
   const [photo, setPhoto] = useState<string>(() => { try { return localStorage.getItem('settings:profilePhoto') || ''; } catch { return ''; } });
   const [editOpen, setEditOpen] = useState(false);
   const [tab, setTab] = useState<'daily' | 'weekly' | 'cumulative'>('daily');
@@ -594,7 +595,7 @@ function ProfilePage() {
   return (
     <section>
       <div className="flex justify-end gap-5" style={{ height: 28, fontSize: 14 }}>
-        <button type="button" className="flex items-center gap-1.5"><Lock size={14} /> Private</button>
+        <button type="button" onClick={() => setPrivateOn((v) => !v)} className="flex items-center gap-1.5"><Lock size={14} /> {privateOn ? 'Private' : 'Public'}</button>
         <button type="button" aria-label="Share profile" onClick={() => { setShareOpen(true); setShareLoaded(false); setTimeout(() => setShareLoaded(true), 700); }} className="flex items-center gap-1.5"><Upload size={14} /> Share</button>
         <button type="button" aria-label="Edit profile" onClick={() => setEditOpen(true)} className="flex items-center gap-1.5"><Pencil size={14} /> Edit</button>
       </div>
@@ -618,7 +619,7 @@ function ProfilePage() {
       <div className="flex flex-col items-center justify-center" style={{ marginTop: 12, background: 'rgb(48,48,48)', borderRadius: 16, height: 236, maxWidth: 660, marginInline: 'auto' }}>
         <img src="/profile-showcase.png" alt="" width={200} height={100} style={{ objectFit: 'contain' }} />
         <p style={{ marginTop: 8, fontSize: 14, color: 'var(--c-muted)' }}>Feature sites on your profile</p>
-        <button type="button" style={{ marginTop: 10, height: 36, paddingInline: 16, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.2)', fontSize: 14 }}>Upgrade to edit your showcase</button>
+        <button type="button" onClick={() => window.open('https://chatgpt.com/pricing', '_blank', 'noopener')} style={{ marginTop: 10, height: 36, paddingInline: 16, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.2)', fontSize: 14 }}>Upgrade to edit your showcase</button>
       </div>
 
       <div className="mt-8 flex items-center justify-between">
@@ -783,12 +784,12 @@ function PasskeysView({ onBack }: { onBack: () => void }) {
       <BackLink onBack={onBack} />
       <div className="flex items-center justify-between">
         <h2 style={{ fontSize: 16, fontWeight: 500 }}>Passkeys &amp; security keys</h2>
-        <button type="button" style={{ fontSize: 14, padding: '6px 14px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)' }}>Add</button>
+        <button type="button" onClick={() => window.open('https://chatgpt.com/settings/security?view=passkeys', '_blank', 'noopener')} style={{ fontSize: 14, padding: '6px 14px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)' }}>Add</button>
       </div>
       <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>See all the active security keys and passkeys</p>
       <h2 style={{ marginTop: 28, fontSize: 16, fontWeight: 500 }}>Get a YubiKey bundle</h2>
       <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Hardware security keys offer the strongest protection</p>
-      <button type="button" style={{ marginTop: 12, height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Order a YubiKey</button>
+      <button type="button" onClick={() => window.open('https://www.yubico.com/', '_blank', 'noopener')} style={{ marginTop: 12, height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Order a YubiKey</button>
     </section>
   );
 }
@@ -801,7 +802,7 @@ function PinView({ onBack }: { onBack: () => void }) {
       <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Use your account PIN to protect your locked chats across devices.</p>
       <h2 style={{ marginTop: 28, fontSize: 16, fontWeight: 500 }}>Create account PIN</h2>
       <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Create a PIN to lock and hide the chats you choose. Once locked, new messages in that chat won’t contribute to memory.</p>
-      <button type="button" style={{ marginTop: 12, height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Create a PIN</button>
+      <button type="button" onClick={() => window.open('https://chatgpt.com/settings/security', '_blank', 'noopener')} style={{ marginTop: 12, height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Create a PIN</button>
     </section>
   );
 }
@@ -861,6 +862,18 @@ function ValuePill({ label, initial, options }: { label: string; initial: string
 
 function PersonalizationPage() {
   const [memOpen, setMemOpen] = useState(false);
+  const [ciOpen, setCiOpen] = useState(false);
+  const [ciText, setCiText] = useState(() => { try { return localStorage.getItem('settings:customInstructions') || ''; } catch { return ''; } });
+  const [refPhoto, setRefPhoto] = useState(() => { try { return localStorage.getItem('settings:refPhoto') || ''; } catch { return ''; } });
+  const [fullPhoto, setFullPhoto] = useState(() => { try { return localStorage.getItem('settings:fullPhoto') || ''; } catch { return ''; } });
+  const refInput = useRef<HTMLInputElement>(null);
+  const fullInput = useRef<HTMLInputElement>(null);
+  const pickPhoto = (file: File | undefined, key: string, set: (v: string) => void) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { const v = String(reader.result || ''); set(v); try { localStorage.setItem(key, v); } catch {} };
+    reader.readAsDataURL(file);
+  };
   useEffect(() => {
     document.body.style.overflow = memOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -888,18 +901,20 @@ function PersonalizationPage() {
           <p style={{ fontSize: 14, fontWeight: 500 }}>Memory summary</p>
           <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>View an overview of what ChatGPT has learned about you. Use <button type="button" onClick={() => document.getElementById('custom-instructions')?.scrollIntoView({ behavior: 'smooth' })} style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>custom instructions</button> for information you’d like it to always keep in mind. You can still manage your old <button type="button" onClick={() => setMemOpen(true)} style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>saved memories</button>.</p>
         </div>
-        <button type="button" className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Manage</button>
+        <button type="button" onClick={() => setMemOpen(true)} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Manage</button>
       </div>
       <p style={{ fontSize: 14, color: 'var(--c-muted)', marginTop: 8 }}>ChatGPT may use Memory to personalize queries to search providers, such as Bing. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p>
 
       <h2 style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Reference photos</h2>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
         <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>Reference photo</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>This is the photo that ChatGPT refers to when you create an image of yourself</p></div>
-        <button type="button" className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Add</button>
+        <input ref={refInput} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0], 'settings:refPhoto', setRefPhoto); e.target.value = ''; }} />
+        <button type="button" onClick={() => refInput.current?.click()} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>{refPhoto ? 'Change' : 'Add'}</button>
       </div>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
         <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>Full-body reference photo</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Used to show how clothing and accessories look on you</p></div>
-        <button type="button" className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Add</button>
+        <input ref={fullInput} type="file" accept="image/*" hidden onChange={(e) => { pickPhoto(e.target.files?.[0], 'settings:fullPhoto', setFullPhoto); e.target.value = ''; }} />
+        <button type="button" onClick={() => fullInput.current?.click()} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>{fullPhoto ? 'Change' : 'Add'}</button>
       </div>
 
       <h2 style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Base style and tone</h2>
@@ -913,7 +928,7 @@ function PersonalizationPage() {
       <h2 id="custom-instructions" style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Custom instructions</h2>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
         <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>ChatGPT</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Give ChatGPT extra instructions and context for all chats. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p></div>
-        <button type="button" className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Edit</button>
+        <button type="button" onClick={() => setCiOpen(true)} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Edit</button>
       </div>
 
       <h2 style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Additional ChatGPT settings</h2>
@@ -926,6 +941,13 @@ function PersonalizationPage() {
           <Toggle label={'Enable ' + f} initial={['Fast answers', 'Suggested prompts', 'Reference record history', 'Web search', 'ChatGPT Voice'].includes(f)} />
         </div>
       ))}
+      {ciOpen ? (
+        <Modal title="Custom instructions" width={560} height={320} onClose={() => setCiOpen(false)}
+          footer={<><ModalButton onClick={() => setCiOpen(false)}>Cancel</ModalButton><ModalButton primary onClick={() => { try { localStorage.setItem('settings:customInstructions', ciText); } catch {} setCiOpen(false); }}>Save</ModalButton></>}>
+          <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>What should ChatGPT know about you and how should it respond?</p>
+          <textarea value={ciText} onChange={(e) => setCiText(e.target.value)} aria-label="Custom instructions" style={{ marginTop: 10, width: '100%', height: 170, borderRadius: 12, background: 'rgb(48,48,48)', color: 'var(--c-text)', padding: 12, fontSize: 14, resize: 'none' }} />
+        </Modal>
+      ) : null}
       {memOpen ? (
         <Modal title="Saved memories" width={520} onClose={() => setMemOpen(false)}>
           <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>No saved memories yet</p>

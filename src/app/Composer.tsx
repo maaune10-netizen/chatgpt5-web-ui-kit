@@ -129,6 +129,8 @@ export function Composer({
   const fileRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [dictating, setDictating] = useState(false);
+  const [thinkOpen, setThinkOpen] = useState(false);
+  const [plusQuery, setPlusQuery] = useState('');
   const [plusOpen, setPlusOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dictRef = useRef<{ stop: () => void } | null>(null);
@@ -378,20 +380,20 @@ export function Composer({
             >
               {[
                 ['photo', 'Add photos & files', 'Upload from computer', () => fileRef.current?.click()],
-                ['folder', 'Add from library', 'Browse and search your files', () => {}],
+                ['folder', 'Add from library', 'Browse and search your files', () => window.dispatchEvent(new CustomEvent('gpt5:library'))],
                 ['image', 'Create image', 'Visualize anything', () => onChange('Create an image of ')],
                 ['globe', 'Web search', 'Find real-time news and info', () => onChange('Search the web for ')],
-                ['folderOpen', 'Work in a project', 'Start a chat in a project', () => {}],
+                ['folderOpen', 'Work in a project', 'Start a chat in a project', () => window.dispatchEvent(new CustomEvent('gpt5:project'))],
                 ['research', 'Deep research', 'Get a detailed report', () => onChange('Do deep research on ')],
                 ['sketch', 'Sketch', 'Draw and attach an image', () => onChange('Draw ')],
                 ['brain2', 'Thinking', thinking === 'high' || thinking === 'max' ? 'Selected' : 'Get a smarter answer', () => onThinking?.(thinking === 'high' || thinking === 'max' ? 'auto' : 'high')],
                 ['plugins', 'OpenAI Platform', 'Manage OpenAI API keys and view organization billing and API usage.', () => window.open('https://platform.openai.com', '_blank', 'noopener')],
-              ].map(([icon, title, desc, run]) => (
+              ].filter(([, title, desc]) => !plusQuery.trim() || `${title} ${desc}`.toLowerCase().includes(plusQuery.trim().toLowerCase())).map(([icon, title, desc, run]) => (
                 <button
                   key={title as string}
                   type="button"
                   role="menuitem"
-                  onClick={() => { setPlusOpen(false); (run as () => void)(); }}
+                  onClick={() => { setPlusOpen(false); setPlusQuery(''); (run as () => void)(); }}
                   className="flex w-full items-center gap-2 rounded-xl px-2 text-start transition-colors hover:bg-white/10"
                   style={{ height: 36, fontSize: 14, lineHeight: '20px', color: C.text }}
                 >
@@ -403,7 +405,7 @@ export function Composer({
                 </button>
               ))}
               <div className="px-2 pb-2 pt-1">
-                <input placeholder="Type to search plugins" aria-label="Type to search plugins" style={{ width: '100%', height: 36, borderRadius: 12, background: 'rgb(48,48,48)', border: '1px solid rgba(255,255,255,0.08)', paddingInline: 12, fontSize: 14, outline: 'none' }} />
+                <input value={plusQuery} onChange={(e) => setPlusQuery(e.target.value)} placeholder="Type to search plugins" aria-label="Type to search plugins" style={{ width: '100%', height: 36, borderRadius: 12, background: 'rgb(48,48,48)', border: '1px solid rgba(255,255,255,0.08)', paddingInline: 12, fontSize: 14, outline: 'none' }} />
               </div>
             </div>
           </>
@@ -476,24 +478,41 @@ export function Composer({
           disabled={disabled}
         />
 
-        {/* Think — مفتاح تفعيل، لا قائمة. المقيس: 90×36 · 16/26 */}
+        {/* Think — قائمة جهد التفكير كما في الموقع. */}
         {onThinking && (
-          <button
-            type="button"
-            aria-pressed={thinking === 'high' || thinking === 'max'}
-            onClick={() => onThinking(thinking === 'high' || thinking === 'max' ? 'auto' : 'high')}
-            className="flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
-            style={{
-              height: 36,
-              fontSize: 16,
-              lineHeight: '26px',
-              color: thinking === 'high' || thinking === 'max' ? 'rgb(44, 103, 197)' : C.muted,
-              background: thinking === 'high' || thinking === 'max' ? 'rgba(44, 103, 197, 0.15)' : 'transparent',
-            }}
-          >
-            <LiveIcon name="brain" size={20} />
-            <span className="think-text">Think</span>
-          </button>
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              aria-haspopup="menu"
+              aria-expanded={thinkOpen}
+              aria-pressed={thinking !== 'auto' && thinking !== 'off'}
+              onClick={() => setThinkOpen((v) => !v)}
+              className="flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
+              style={{
+                height: 36,
+                fontSize: 16,
+                lineHeight: '26px',
+                color: thinking !== 'auto' && thinking !== 'off' ? 'rgb(44, 103, 197)' : C.muted,
+                background: thinking !== 'auto' && thinking !== 'off' ? 'rgba(44, 103, 197, 0.15)' : 'transparent',
+              }}
+            >
+              <LiveIcon name="brain" size={20} />
+              <span className="think-text">Think</span>
+            </button>
+            {thinkOpen ? (
+              <>
+                <div className="fixed inset-0 z-[70]" onClick={() => setThinkOpen(false)} />
+                <div role="menu" className="absolute z-[71] overflow-hidden" style={{ bottom: 'calc(100% + 8px)', insetInlineEnd: 0, width: 190, background: 'var(--c-menu-solid)', borderRadius: 14, padding: 4, boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+                  {([['auto', 'Auto'], ['off', 'Off'], ['low', 'Low'], ['high', 'High'], ['max', 'Max']] as const).map(([v, label]) => (
+                    <button key={v} type="button" role="menuitemradio" aria-checked={thinking === v} onClick={() => { onThinking(v); setThinkOpen(false); }}
+                      className="flex w-full items-center justify-between rounded-lg px-3 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }}>
+                      <span>{label}</span>{thinking === v ? <span style={{ color: 'var(--c-muted)' }}>✓</span> : null}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </div>
         )}
 
         <Tip label={dictating ? 'Cancel dictation' : 'Dictate'}

@@ -410,7 +410,21 @@ export function ChatApp({
       window.setTimeout(() => void send(t), 30);
     };
     window.addEventListener('gpt5:prompt', onPrompt as EventListener);
-    return () => window.removeEventListener('gpt5:prompt', onPrompt as EventListener);
+    const onLibrary = () => store.go('library');
+    const onProject = () => setProjectOpen(true);
+    const onArchiveAll = () => { void Promise.all(store.state.conversations.map((c) => store.archiveChat(c.id, true))); };
+    const onDeleteAll = () => { void Promise.all(store.state.conversations.map((c) => store.deleteChat(c.id))); };
+    window.addEventListener('gpt5:archive-all', onArchiveAll);
+    window.addEventListener('gpt5:delete-all', onDeleteAll);
+    window.addEventListener('gpt5:library', onLibrary);
+    window.addEventListener('gpt5:project', onProject);
+    return () => {
+      window.removeEventListener('gpt5:prompt', onPrompt as EventListener);
+      window.removeEventListener('gpt5:library', onLibrary);
+      window.removeEventListener('gpt5:project', onProject);
+      window.removeEventListener('gpt5:archive-all', onArchiveAll);
+      window.removeEventListener('gpt5:delete-all', onDeleteAll);
+    };
   }, [send, store]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

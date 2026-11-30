@@ -88,7 +88,7 @@ export default function DataControls({ view = null, onView }: { view?: string | 
               <button type="button" onClick={() => window.open('https://chatgpt.com/pricing', '_blank', 'noopener')} style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Change plan</button>
             </div>
             {adsDelete ? (
-              <Modal title="Delete all ads data?" width={520} height={167} onClose={() => setAdsDelete(false)} footer={<><ModalButton onClick={() => setAdsDelete(false)}>Cancel</ModalButton><ModalButton primary onClick={() => setAdsDelete(false)}>Delete</ModalButton></>}>
+              <Modal title="Delete all ads data?" width={520} height={167} onClose={() => setAdsDelete(false)} footer={<><ModalButton onClick={() => setAdsDelete(false)}>Cancel</ModalButton><ModalButton primary onClick={() => { try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && (k.startsWith('settings:cookie:') || k.startsWith('settings:ads'))) localStorage.removeItem(k); } } catch {} setAdsDelete(false); }}>Delete</ModalButton></>}>
                 <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>This will permanently delete your ads history and ads topics data. This action cannot be undone.</p>
               </Modal>
             ) : null}
@@ -157,13 +157,13 @@ export default function DataControls({ view = null, onView }: { view?: string | 
       {modal === 'shared' ? (
         <Modal title="Shared links" width={680} height={800} onClose={() => setModal(null)}>
           <p style={{ fontSize: 14, lineHeight: '20px' }}>Anyone with a shared link can view the shared image, message, chat, or scheduled task. Deleting a shared link stops others from viewing that shared content. It does not delete your original content. <Link>Learn more</Link></p>
-          <p style={{ marginTop: 16, fontSize: 14, color: 'var(--c-muted)' }}>Loading shared links…</p>
+          <p style={{ marginTop: 16, fontSize: 14, color: 'var(--c-muted)' }}>You haven’t created any shared links yet.</p>
         </Modal>
       ) : null}
       {modal === 'archive' ? (
         <Modal title="Archive all chats?" width={520} height={140} onClose={() => setModal(null)}>
           <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>You can manage archived chats from Data controls.</p>
-          <div className="flex justify-end gap-2" style={{ marginTop: 8 }}><ModalButton onClick={() => setModal(null)}>Cancel</ModalButton><ModalButton primary onClick={() => setModal(null)}>Archive all</ModalButton></div>
+          <div className="flex justify-end gap-2" style={{ marginTop: 8 }}><ModalButton onClick={() => setModal(null)}>Cancel</ModalButton><ModalButton primary onClick={() => { window.dispatchEvent(new CustomEvent('gpt5:archive-all')); setModal(null); }}>Archive all</ModalButton></div>
         </Modal>
       ) : null}
       {modal === 'cookie' ? (
@@ -188,7 +188,7 @@ export default function DataControls({ view = null, onView }: { view?: string | 
       {modal === 'delete' ? (
         <Modal title="Delete all chats?" width={520} height={140} onClose={() => setModal(null)}>
           <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>This action cannot be undone.</p>
-          <div className="flex justify-end gap-2" style={{ marginTop: 8 }}><ModalButton onClick={() => setModal(null)}>Cancel</ModalButton><ModalButton primary onClick={() => setModal(null)}>Delete all</ModalButton></div>
+          <div className="flex justify-end gap-2" style={{ marginTop: 8 }}><ModalButton onClick={() => setModal(null)}>Cancel</ModalButton><ModalButton primary onClick={() => { window.dispatchEvent(new CustomEvent('gpt5:delete-all')); setModal(null); }}>Delete all</ModalButton></div>
         </Modal>
       ) : null}
     </div>
