@@ -430,7 +430,7 @@ aside[data-collapsed='true'] .side-section {
 }
 
 @media (hover: none) {
-  .row-actions, .sec-actions { display: flex !important; opacity: 1 !important; }
+  .sec-actions { display: flex !important; opacity: 1 !important; }
 }
 
 .live-icon > svg { width: 100% !important; height: 100% !important; display: block; }

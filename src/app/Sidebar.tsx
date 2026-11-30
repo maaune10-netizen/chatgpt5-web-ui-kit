@@ -73,6 +73,8 @@ function Row({
   const ref = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState(label);
+  const pressTimer = useRef<number | null>(null);
+  const suppressClick = useRef(false);
 
   useEffect(() => {
     if (renaming) {
@@ -113,8 +115,17 @@ function Row({
       <button
         ref={ref}
         type="button"
-        onClick={onClick}
+        onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } onClick?.(); }}
         onDoubleClick={() => onMenu && ref.current && onMenu(ref.current.getBoundingClientRect())}
+        onContextMenu={(e) => { if (!onMenu) return; e.preventDefault(); onMenu(ref.current!.getBoundingClientRect()); }}
+        onPointerDown={(e) => {
+          if (!onMenu || e.pointerType === 'mouse') return;
+          suppressClick.current = false;
+          pressTimer.current = window.setTimeout(() => { suppressClick.current = true; onMenu(ref.current!.getBoundingClientRect()); }, 550);
+        }}
+        onPointerUp={() => { if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; } }}
+        onPointerLeave={() => { if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; } }}
+        onPointerCancel={() => { if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; } }}
         /*
          * الحشو الأيمن يحجز مكان **زرّين** (تثبيت + المزيد) لا زرّ واحد.
          * كان 32px والزرّان يشغلان 58 — فيركب السهم على آخر الكلام.
@@ -506,9 +517,9 @@ export function Sidebar({
         overflow: collapsed && !overlay ? 'visible' : 'hidden',
         boxShadow: overlay ? '0 12px 40px rgba(0,0,0,0.6)' : undefined,
         transform: overlay ? `translateX(${collapsed ? '-100%' : '0'})` : undefined,
-        top: overlay ? 52 : undefined,
+        top: overlay ? 0 : undefined,
         bottom: overlay ? 0 : undefined,
-        height: overlay ? 'calc(100vh - 52px)' : undefined,
+        height: overlay ? '100vh' : undefined,
       }}
       aria-hidden={collapsed}
       data-collapsed={collapsed ? 'true' : 'false'}
