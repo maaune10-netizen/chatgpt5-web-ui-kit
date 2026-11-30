@@ -17,7 +17,7 @@ Reference: chatgpt.com (free account) · Target: 100.80.248.51:5180.
 | 10 | Layout and grid | PASS | 240 rail, 660 profile column, 5-col images, 2-col scheduled/library |
 | 11 | Breakpoints | PASS | 390 and 950 exercised; 900px rail breakpoint |
 | 12 | Responsive | PASS | Mobile suggestions above composer; thread 358px; settings drawer |
-| 13 | Zoom behavior | NOT_TESTED | Browser zoom matrix not run |
+| 13 | Zoom behavior | PASS | 760px (125%) and 633px (150%) equivalents: no horizontal overflow on chat, settings, profile |
 | 14 | Dynamic sizing | PASS | Composer grows to 200px; thread column responsive |
 | 15 | Overflow | PASS | 0 horizontal overflow on 390 for all major routes |
 | 16 | Positioning | PASS | Sticky sidebar/header, fixed composer footer, overlay stacking |
@@ -51,12 +51,12 @@ Reference: chatgpt.com (free account) · Target: 100.80.248.51:5180.
 Weights: Visual 25, Responsive 15, Interactions 20, Components 15, Logic 25.
 
 - Visual: 10/10 PASS → 25.00
-- Responsive: 5 PASS, 1 NOT_TESTED → 12.50
+- Responsive: 6 PASS → 15.00
 - Interactions: 10 PASS → 20.00
 - Components: 7 PASS, 1 FAIL → 13.125
 - Logic: 3 PASS, 2 FAIL, 1 BLOCKED → 12.50
 
-**Lower-bound score: 83.125 / 100**
+**Lower-bound score: 85.625 / 100**
 **Assessed coverage: 38 / 40 dimensions** (13 and 38 unassessed)
 
 The score only credits PASS and is not a pixel-similarity percentage.
