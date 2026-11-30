@@ -262,7 +262,7 @@ export function SettingsPage({
                   ) : (
                     <span style={{ width: 20, flex: 'none' }} />
                   )}
-                  {!collapsed && <span className="truncate">{item.slug === 'profile' ? account.username.replace('@', '') : item.label}</span>}
+                  {!collapsed && <span className="truncate">{item.slug === 'profile' ? account.name : item.label}</span>}
                   {g.label === 'Profile' && !collapsed ? (
                     <span className="ms-auto" style={{ color: 'var(--c-dim)' }}>
                       <ArrowUpRight size={16} />

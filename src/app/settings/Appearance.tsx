@@ -5,7 +5,7 @@ import PREVIEWS from './colorPreviews';
 
 const pillStyle = {
   display: 'flex', alignItems: 'center', gap: 8, height: 36, paddingInline: 12,
-  borderRadius: 9999, background: 'rgb(48,48,48)', fontSize: 14, whiteSpace: 'nowrap',
+  borderRadius: 9999, background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', fontSize: 14, whiteSpace: 'nowrap',
 } as const;
 
 const MODES = [['light', 'Light'], ['system', 'System'], ['dark', 'Dark']] as const;
@@ -162,7 +162,7 @@ export default function Appearance({
         } />
       <Row title="Background" hint="Set the color behind app content" right={
         <div data-appearance-menu style={{ position: 'relative' }}>
-          <button type="button" aria-label="Background" aria-haspopup="menu" aria-expanded={menu === 'background'} onClick={() => setMenu(menu === 'background' ? null : 'background')} style={{ background: 'none', padding: 0 }}><SwatchPill color={background} label="Dark background color" /></button>
+          <button type="button" aria-label="Background" aria-haspopup="menu" aria-expanded={menu === 'background'} onClick={() => setMenu(menu === 'background' ? null : 'background')} style={{ background: 'none', padding: 0 }}><SwatchPill color={background} label={background} /></button>
           {menu === 'background' ? (
             <div role="menu" style={{ position: 'absolute', insetInlineEnd: 0, top: 40, zIndex: 30, background: 'var(--c-raised)', border: '1px solid var(--c-line)', borderRadius: 10, padding: 6, minWidth: 150 }}>
               {BACKGROUNDS.map((color) => (
@@ -176,7 +176,7 @@ export default function Appearance({
       } />
       <Row title="Foreground" hint="Choose the main text color" right={
         <div data-appearance-menu style={{ position: 'relative' }}>
-          <button type="button" aria-label="Foreground" aria-haspopup="menu" aria-expanded={menu === 'foreground'} onClick={() => setMenu(menu === 'foreground' ? null : 'foreground')} style={{ background: 'none', padding: 0 }}><SwatchPill color={foreground} label="Dark ink color" /></button>
+          <button type="button" aria-label="Foreground" aria-haspopup="menu" aria-expanded={menu === 'foreground'} onClick={() => setMenu(menu === 'foreground' ? null : 'foreground')} style={{ background: 'none', padding: 0 }}><SwatchPill color={foreground} label={foreground} /></button>
           {menu === 'foreground' ? (
             <div role="menu" style={{ position: 'absolute', insetInlineEnd: 0, top: 40, zIndex: 30, background: 'var(--c-raised)', border: '1px solid var(--c-line)', borderRadius: 10, padding: 6, minWidth: 150 }}>
               {FOREGROUNDS.map((color) => (
