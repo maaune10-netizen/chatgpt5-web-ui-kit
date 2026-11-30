@@ -293,6 +293,15 @@ aside[data-collapsed='true'] .side-section {
 /* اللوح فقط: منتقي النموذج + إرسال بدل Think/الوضع الصوتي */
 .composer-model { display: none; }
 .composer-send-empty { display: none; }
+.composer-dict-controls { display: none; }
+.composer-root[data-dictating='true'] .composer-plus,
+.composer-root[data-dictating='true'] .composer-model,
+.composer-root[data-dictating='true'] .composer-think,
+.composer-root[data-dictating='true'] .composer-mic,
+.composer-root[data-dictating='true'] .composer-orb,
+.composer-root[data-dictating='true'] .composer-send,
+.composer-root[data-dictating='true'] .composer-send-empty { display: none !important; }
+.composer-root[data-dictating='true'] .composer-dict-controls { display: flex; align-items: center; gap: 8px; }
 @media (min-width: 768px) and (max-width: 899px) {
   .composer-root[data-variant='home'] .composer-think { display: none !important; }
   .composer-root[data-variant='home'] .composer-orb { display: none !important; }
@@ -377,7 +386,7 @@ aside[data-collapsed='true'] .side-section {
     flex-direction: column;
   }
   .home-title { margin-top: 26vh; }
-  .home-composer { order: 3; margin-top: 30px !important; margin-inline: -4px; margin-bottom: 24px; padding-bottom: 0; }
+  .home-composer { order: 3; margin-top: 30px !important; margin-inline: -4px; margin-bottom: 20px; padding-bottom: 0; }
 }
 
 

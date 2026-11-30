@@ -18,75 +18,6 @@ const LONG_PASTE = 1000;
  * ويكبر مع النص بدل أن يُمرَّر داخليًا، كما في ChatGPT.
  */
 
-/**
- * موجة الإملاء — نقاط على خطّ تتذبذب مع الصوت.
- * الشكل من الالتقاط (canvas 464×34)؛ والاتساع من AnalyserNode إن سُمح،
- * وإلا تبقى نقاطًا شبه ساكنة كما في اللقطة الصامتة.
- */
-function DictationWave({ active }: { active: boolean }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (!active) return;
-    const cv = ref.current;
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
-    let raf = 0;
-    let stream: MediaStream | null = null;
-    let ac: AudioContext | null = null;
-    let analyser: AnalyserNode | null = null;
-    let data: Uint8Array<ArrayBuffer> | null = null;
-    const started = performance.now();
-    const draw = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const w = cv.clientWidth || 1;
-      const h = cv.clientHeight || 1;
-      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
-        cv.width = Math.round(w * dpr);
-        cv.height = Math.round(h * dpr);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const gap = 5;
-      const count = Math.max(1, Math.floor(w / gap));
-      const mid = h / 2;
-      const t = (performance.now() - started) / 1000;
-      if (analyser && data) analyser.getByteTimeDomainData(data);
-      for (let i = 0; i < count; i++) {
-        let amp = 0;
-        if (data && data.length) {
-          const v = Math.abs(128 - data[Math.floor((i / count) * data.length)]) / 128;
-          amp = Math.max(0, v - 0.012);
-        }
-        if (amp === 0) amp = 0.012 + 0.01 * Math.abs(Math.sin(t * 2 + i * 0.18));
-        const y = mid + Math.sin(t * 4 + i * 0.5) * amp * 9;
-        ctx.beginPath();
-        ctx.arc(i * gap + gap / 2, y, 1 + amp * 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(175,175,175,${Math.min(0.95, 0.38 + amp * 2)})`;
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    navigator.mediaDevices?.getUserMedia({ audio: true }).then((s) => {
-      stream = s;
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      ac = new AC();
-      analyser = ac.createAnalyser();
-      analyser.fftSize = 256;
-      data = new Uint8Array(new ArrayBuffer(analyser.fftSize));
-      ac.createMediaStreamSource(s).connect(analyser);
-    }).catch(() => {});
-    draw();
-    return () => {
-      cancelAnimationFrame(raf);
-      stream?.getTracks().forEach((tr) => tr.stop());
-      void ac?.close();
-    };
-  }, [active]);
-  return <canvas ref={ref} aria-hidden="true" className="h-full w-full" />;
-}
-
 export function Composer({
   value,
   onChange,
@@ -135,6 +66,9 @@ export function Composer({
   const fileRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [dictating, setDictating] = useState(false);
+  const [showLive, setShowLive] = useState(false);
+  const [interim, setInterim] = useState('');
+  const dictationBaseRef = useRef('');
   const [plusQuery, setPlusQuery] = useState('');
   const [plusOpen, setPlusOpen] = useState(false);
   const [model, setModel] = useState('Auto');
@@ -185,6 +119,7 @@ export function Composer({
       rec.onresult = (e: any) => {
         let text = '';
         for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        setInterim(text);
         onChange(base ? `${base} ${text}` : text);
       };
       rec.onerror = (e: any) => {
@@ -200,6 +135,9 @@ export function Composer({
     dictRef.current = { stop: () => { alive = false; if (restart) window.clearTimeout(restart); try { rec?.stop(); } catch {} } };
     return () => { alive = false; if (restart) window.clearTimeout(restart); try { rec?.stop(); } catch {} };
   }, [dictating]);
+
+  const stopDictation = () => { setDictating(false); setInterim(''); };
+  const cancelDictation = () => { onChange(dictationBaseRef.current); setDictating(false); setInterim(''); };
 
   /* اختصار الإملاء المختار من الإعدادات — يعمل داخل صندوق الكتابة. */
   useEffect(() => {
@@ -238,7 +176,7 @@ export function Composer({
   const canSend = (outgoing.trim().length > 0 || !!pendingImage) && !streaming && !disabled;
 
   return (
-    <div ref={boxRef} className="composer-root composer-width mx-auto w-full" data-variant={variant} style={{ position: 'relative' }}
+    <div ref={boxRef} className="composer-root composer-width mx-auto w-full" data-variant={variant} data-dictating={dictating} style={{ position: 'relative' }}
       onDragOver={(e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={() => setDragging(false)}
       onDrop={(e) => { e.preventDefault(); setDragging(false); const files = Array.from(e.dataTransfer?.files || []); if (files.length) onAttach?.(files); }}
@@ -347,44 +285,22 @@ export function Composer({
             • الحركة دوران `spin` بمدّة 2000ms linear  (motion مسجَّل)
           ولم تُسجَّل «موجة أعمدة» — فالتي بنيتها من الوصف كانت اختراعًا.
         */}
-        {dictating && (
-          <div className="composer-dictation flex items-center gap-2" style={{ height: 36, marginInline: -4 }}>
-            <button
-              type="button"
-              aria-label="Cancel dictation"
-              onClick={() => setDictating(false)}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/10"
-              style={{ border: '1px solid rgba(255,255,255,0.15)' }}
-            >
-              <Icon name="close" size={20} />
-            </button>
-            <div className="flex h-9 min-w-0 flex-1 items-center" aria-label="Show live transcription">
-              <DictationWave active={dictating} />
-            </div>
-            <button
-              type="button"
-              aria-label="Stop dictation"
-              onClick={() => setDictating(false)}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/15"
-              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}
-            >
-              <span style={{ width: 11, height: 11, background: '#fff', borderRadius: 1.5, display: 'block' }} />
-            </button>
-          </div>
-        )}
+        {dictating && showLive && interim ? (
+          <div aria-live="polite" style={{ paddingInline: 10, paddingBottom: 4, fontSize: 13, color: C.muted }}>{interim}</div>
+        ) : null}
 
         <div className="composer-row flex items-end gap-2">
-        <button
+        {!dictating && <button
           type="button"
           title="Add photos & files"
           aria-label="Add files and more"
           aria-expanded={plusOpen}
           onClick={() => setPlusOpen((v) => !v)}
-          className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10"
+          className="composer-plus grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10"
           style={{ color: C.text }}
         >
           <LiveIcon name="plus" size={20} />
-        </button>
+        </button>}
         {plusOpen && (
           <>
             <div className="fixed inset-0 z-[70]" onClick={() => setPlusOpen(false)} />
@@ -556,8 +472,8 @@ export function Composer({
           <button
             type="button"
             title={dictating ? 'Cancel dictation' : 'Dictate'}
-            onClick={() => setDictating((v) => !v)}
-            aria-label={dictating ? 'Cancel dictation' : 'Dictate'}
+            onClick={() => { dictationBaseRef.current = value; setInterim(''); setShowLive(false); setDictating(true); }}
+            aria-label="Dictate"
             aria-pressed={dictating}
             /* مقيس: 36×36 — وكان 32، أي 4 أقلّ و5 أسفل */
             className="composer-mic grid h-9 w-9 shrink-0 place-items-center self-center rounded-full transition-colors hover:bg-white/10"
@@ -587,7 +503,7 @@ export function Composer({
               onSend(outgoing);
               setLongText(null);
             }}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+            className="composer-send grid h-9 w-9 shrink-0 place-items-center rounded-full"
             style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
           >
             <Icon name="arrowUp" size={20} style={{ opacity: 1 }} />
@@ -616,6 +532,28 @@ export function Composer({
             <Icon name="arrowUp" size={20} />
           </button>
         )}
+        <div className="composer-dict-controls">
+          <button type="button" title="Cancel dictation" aria-label="Cancel dictation" onClick={cancelDictation}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>
+            <Icon name="close" size={20} />
+          </button>
+          <button type="button" title="Show live transcription" aria-label="Show live transcription" aria-pressed={showLive}
+            onClick={() => setShowLive((v) => !v)}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10"
+            style={{ background: showLive ? 'rgba(44,103,197,0.18)' : 'transparent', color: showLive ? 'rgb(99,168,248)' : C.muted, border: '1px solid rgba(255,255,255,0.15)' }}>
+            <Icon name="document" size={18} />
+          </button>
+          <button type="button" title="Stop dictation" aria-label="Stop dictation" onClick={stopDictation}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15" style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}>
+            <span style={{ width: 11, height: 11, background: '#fff', borderRadius: 1.5, display: 'block' }} />
+          </button>
+          <button type="button" title="Send" aria-label="Send" disabled={!canSend}
+            onClick={() => { stopDictation(); if (canSend) { onSend(outgoing); setLongText(null); } }}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:opacity-40"
+            style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}>
+            <Icon name="arrowUp" size={20} />
+          </button>
+        </div>
         </div>
       </div>
 
