@@ -543,6 +543,16 @@ export function ChatApp({
               يظهر هنا أيضًا فيصير اثنين. ويبقى هنا للجوال وحده، لأنّ الشريط
               يصير درجًا مخفيًّا.
             */}
+            {signedIn && narrow && !isEmpty && conv && (
+              <button
+                type="button"
+                onClick={() => void store.newChat()}
+                className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
+                aria-label="New chat"
+              >
+                <Icon name="create" size={20} />
+              </button>
+            )}
             {signedIn && narrow && !profileOpen && (
               <button
                 type="button"
@@ -565,7 +575,7 @@ export function ChatApp({
           <div className="flex items-center gap-2">
             {signedIn ? (
               <>
-                {narrow && !(conv && !isEmpty) && <button
+                {((conv && !isEmpty) || narrow) && <button
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
                   className="flex items-center justify-center gap-1 rounded-lg transition-colors hover:bg-white/10"

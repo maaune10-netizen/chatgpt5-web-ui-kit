@@ -290,15 +290,18 @@ aside[data-collapsed='true'] .side-section {
 @media (min-width: 900px) { .home-suggestions.think-on { display: none; } .profile-mobile-menu { display: none; } }
 @media (max-width: 899px) { .profile-action-label { display: none; } .account-age-row { display: none; } }
 
-/* لوح: منتقي النموذج + إرسال بدل Think/الوضع الصوتي */
+/* الرئيسية فقط: منتقي النموذج + إرسال بدل Think/الوضع الصوتي */
 .composer-model { display: none; }
 .composer-send-empty { display: none; }
 @media (max-width: 899px) {
-  .composer-think { display: none !important; }
-  .composer-orb { display: none !important; }
-  .composer-model { display: flex !important; margin-inline-start: auto; }
-  .composer-model > button { min-width: 84px; justify-content: space-between; }
-  .composer-send-empty { display: grid !important; }
+  .composer-root[data-variant='home'] .composer-think { display: none !important; }
+  .composer-root[data-variant='home'] .composer-orb { display: none !important; }
+  .composer-root[data-variant='home'] .composer-model { display: flex !important; margin-inline-start: auto; }
+  .composer-root[data-variant='home'] .composer-model > button { min-width: 84px; justify-content: space-between; }
+  .composer-root[data-variant='home'] .composer-send-empty { display: grid !important; }
+}
+@media (max-width: 767px) {
+  .composer-root[data-variant='thread'] .composer-think { display: none !important; }
 }
 
 @media (max-width: 767px) {
@@ -344,7 +347,7 @@ aside[data-collapsed='true'] .side-section {
     order: -1;
   }
   /* `+` يسارًا، وصوتيّاتهم يمينًا — مقيس: 24 · 289 · 333 */
-  .composer-voice {
+  .composer-root[data-variant='home'] .composer-voice {
     margin-inline-start: 0 !important;
   }
   .composer-mic {

@@ -104,6 +104,7 @@ export function Composer({
   showDisclaimer = true,
   thinking,
   onThinking,
+  variant = 'thread',
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -127,6 +128,7 @@ export function Composer({
   /** جهد التفكير الحالي — يُعرض في مفتاح `Think` */
   thinking?: 'auto' | 'off' | 'low' | 'high' | 'max';
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
+  variant?: 'home' | 'thread';
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -219,7 +221,7 @@ export function Composer({
   const canSend = outgoing.trim().length > 0 && !streaming && !disabled;
 
   return (
-    <div ref={boxRef} className="composer-width mx-auto w-full" style={{ position: 'relative' }}
+    <div ref={boxRef} className="composer-root composer-width mx-auto w-full" data-variant={variant} style={{ position: 'relative' }}
       onDragOver={(e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={() => setDragging(false)}
       onDrop={(e) => { e.preventDefault(); setDragging(false); const files = Array.from(e.dataTransfer?.files || []); if (files.length) onAttach?.(files); }}

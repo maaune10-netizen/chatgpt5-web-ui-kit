@@ -138,6 +138,7 @@ export function NewChat({
               onStop={onStop}
               streaming={streaming}
               placeholder="Ask ChatGPT"
+              variant="home"
               /*
                * لا `tall` بعد اليوم: الـKit رسم صندوق الزائر 768x102، واللقطة
                * تقول ٤٤ سطرًا واحدًا. والصندوق هنا واحد في الحالتين.
