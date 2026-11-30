@@ -153,9 +153,13 @@ export function SearchModal({
 
   useEffect(() => {
     inputRef.current?.focus();
+    const prev = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
   }, [onClose]);
 
   useEffect(() => { setIdx(-1); }, [q]);
@@ -172,9 +176,19 @@ export function SearchModal({
         if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(hits.length - 1, i + 1)); }
         if (e.key === 'ArrowUp') { e.preventDefault(); setIdx((i) => Math.max(0, i - 1)); }
         if (e.key === 'Enter' && idx >= 0 && hits[idx]) { onPick(hits[idx].id); onClose(); }
+        if (e.key === 'Tab') {
+          const dialog = e.currentTarget.querySelector('[role=dialog]');
+          if (!dialog) return;
+          const f = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, a[href]')).filter((x) => !x.hasAttribute('disabled'));
+          if (!f.length) return;
+          const first = f[0], last = f[f.length - 1];
+          if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+          else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        }
       }}>
       <div
         role="dialog"
+        aria-modal="true"
         aria-label="Global search"
         className="absolute overflow-hidden"
         style={{ width: 720, maxWidth: '92vw', height: 460, left: '50%', top: 220, transform: 'translateX(-50%)', background: 'var(--c-menu-solid)', borderRadius: 20, boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}
