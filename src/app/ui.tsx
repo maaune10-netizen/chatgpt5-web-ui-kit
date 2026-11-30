@@ -103,7 +103,7 @@ export function Button({
  * ويظهر بعد ~٧٠٠ مللي — وهو ما جعل التقاطه يفشل حين كان التأخير ٢٦٠.
  * وبلا حالة React: `group-hover` وحدها، فلا يُعاد رسم شيء عند المرور.
  */
-export function Tip({ label, shortcut, wrapperClassName, children, side = 'bottom', align = 'center' }: { label: string; shortcut?: string; wrapperClassName?: string; children: React.ReactNode; side?: 'bottom' | 'top' | 'right'; align?: 'center' | 'end' }) {
+export function Tip({ label, shortcut, wrapperClassName, children, side = 'bottom', align = 'center' }: { label: string; shortcut?: string; wrapperClassName?: string; children: React.ReactNode; side?: 'bottom' | 'top' | 'right'; align?: 'center' | 'start' | 'end' }) {
   return (
     <span className={`group/tip relative inline-flex ${wrapperClassName || ''}`}>
       {children}
@@ -120,6 +120,9 @@ export function Tip({ label, shortcut, wrapperClassName, children, side = 'botto
             : align === 'end'
               /* عند حدّ الشاشة: يُثبَّت بيمين الزرّ فيخرج كاملًا لا مقطوعًا */
               ? { right: 0, [side === 'bottom' ? 'top' : 'bottom']: 'calc(100% + 6px)' }
+              : align === 'start'
+                /* عند الحدّ الأيسر: يبدأ من يسار الزرّ لا من وسطه */
+                ? { left: 0, [side === 'bottom' ? 'top' : 'bottom']: 'calc(100% + 6px)' }
               : { left: '50%', transform: 'translateX(-50%)', [side === 'bottom' ? 'top' : 'bottom']: 'calc(100% + 6px)' }),
           transitionDelay: '700ms',
           background: '#303030',

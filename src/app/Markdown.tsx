@@ -159,28 +159,132 @@ function Inline({ text }: { text: string }) {
   );
 }
 
-function CodeBlock({ text, lang }: { text: string; lang?: string }) {
+const KEYWORDS: Record<string, string[]> = {
+  python: ['def', 'return', 'if', 'else', 'elif', 'for', 'while', 'in', 'not', 'and', 'or', 'import', 'from', 'as', 'class', 'try', 'except', 'finally', 'with', 'lambda', 'yield', 'pass', 'break', 'continue', 'raise', 'True', 'False', 'None'],
+  javascript: ['function', 'return', 'if', 'else', 'const', 'let', 'var', 'for', 'while', 'of', 'in', 'new', 'class', 'try', 'catch', 'finally', 'async', 'await', 'import', 'export', 'from', 'default', 'true', 'false', 'null', 'undefined'],
+  typescript: ['function', 'return', 'if', 'else', 'const', 'let', 'var', 'for', 'while', 'of', 'in', 'new', 'class', 'try', 'catch', 'finally', 'async', 'await', 'import', 'export', 'from', 'default', 'interface', 'type', 'true', 'false', 'null', 'undefined'],
+  bash: ['if', 'then', 'else', 'fi', 'for', 'do', 'done', 'while', 'case', 'esac', 'function', 'echo', 'export', 'cd', 'return'],
+  c: ['int', 'char', 'float', 'double', 'void', 'long', 'short', 'unsigned', 'signed', 'struct', 'union', 'enum', 'typedef', 'const', 'static', 'extern', 'return', 'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'break', 'continue', 'sizeof', 'include', 'define'],
+  go: ['package', 'import', 'func', 'var', 'const', 'type', 'struct', 'interface', 'map', 'chan', 'go', 'defer', 'select', 'range', 'return', 'if', 'else', 'for', 'switch', 'case', 'break', 'continue', 'nil', 'true', 'false'],
+  rust: ['fn', 'let', 'mut', 'const', 'struct', 'enum', 'impl', 'trait', 'use', 'mod', 'pub', 'match', 'if', 'else', 'for', 'while', 'loop', 'return', 'Some', 'None', 'Ok', 'Err', 'true', 'false'],
+  sql: ['SELECT', 'FROM', 'WHERE', 'JOIN', 'LEFT', 'RIGHT', 'INNER', 'OUTER', 'ON', 'GROUP', 'BY', 'ORDER', 'HAVING', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET', 'DELETE', 'CREATE', 'TABLE', 'INDEX', 'DROP', 'ALTER', 'AS', 'AND', 'OR', 'NOT', 'NULL', 'LIMIT'],
+};
+const CODE_COLORS = {
+  keyword: 'var(--c-code-kw)',
+  entity: 'var(--c-code-fn)',
+  string: 'var(--c-code-str)',
+  number: 'var(--c-code-num)',
+  comment: 'var(--c-code-comment)',
+  plain: 'var(--c-code-plain)',
+};
+
+function highlightLine(line: string, lang: string, key: number) {
+  const l = lang.toLowerCase();
+  const fam = l.startsWith('py') ? 'python'
+    : ['js', 'jsx', 'ts', 'tsx', 'javascript', 'typescript'].includes(l) ? 'javascript'
+    : l === 'bash' || l === 'sh' || l === 'shell' ? 'bash'
+    : ['c', 'h', 'cpp', 'c++', 'cc', 'hpp', 'objc'].includes(l) ? 'c'
+    : ['java', 'kotlin', 'kt', 'csharp', 'cs'].includes(l) ? 'javascript'
+    : l === 'go' || l === 'golang' ? 'go'
+    : l === 'rust' || l === 'rs' ? 'rust'
+    : l === 'sql' ? 'sql'
+    : '';
+  if (!fam) return <span key={key} style={{ color: CODE_COLORS.plain }}>{line || ' '}</span>;
+  const words = new Set((KEYWORDS[fam] || []).map((w) => (fam === 'sql' ? w.toUpperCase() : w)));
+  const re = /(#.*$|\/\/.*$|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|\b\d+(?:\.\d+)?\b|[A-Za-z_$][\w$]*)/g;
+  const out: React.ReactNode[] = [];
+  let last = 0; let m: RegExpExecArray | null; let n = 0;
+  while ((m = re.exec(line))) {
+    if (m.index > last) out.push(<span key={`${key}-${n++}`} style={{ color: CODE_COLORS.plain }}>{line.slice(last, m.index)}</span>);
+    const tok = m[0];
+    let color = CODE_COLORS.plain;
+    if (tok.startsWith('#') || tok.startsWith('//')) color = CODE_COLORS.comment;
+    else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith('`')) color = CODE_COLORS.string;
+    else if (/^\d/.test(tok)) color = CODE_COLORS.number;
+    else if (words.has(tok)) color = CODE_COLORS.keyword;
+    else if (line.slice(Math.max(0, m.index - 4), m.index).trimEnd().endsWith('def') || line.slice(Math.max(0, m.index - 9), m.index).trimEnd().endsWith('function')) color = CODE_COLORS.entity;
+    out.push(<span key={`${key}-${n++}`} style={{ color }}>{tok}</span>);
+    last = m.index + tok.length;
+  }
+  if (last < line.length) out.push(<span key={`${key}-${n++}`} style={{ color: CODE_COLORS.plain }}>{line.slice(last)}</span>);
+  return <span key={key}>{out.length ? out : ' '}</span>;
+}
+
+function CodeBlock({ text, lang, complete = true }: { text: string; lang?: string; complete?: boolean }) {
   const [copied, setCopied] = useState(false);
+  const [wrap, setWrap] = useState(false);
+  const [runOpen, setRunOpen] = useState(false);
+  const language = (lang || '').toLowerCase();
+  const lines = text.split('\n');
   return (
-    <div className="relative my-3 overflow-hidden rounded-xl" style={{ background: C.codeBg }}>
-      <div className="flex items-center justify-between px-4 py-2" style={{ borderBottom: `1px solid ${C.line}` }}>
-        <span style={{ color: C.muted, fontSize: 12 }}>{lang || 'code'}</span>
-        <button
-          type="button"
-          onClick={() => {
-            void navigator.clipboard.writeText(text);
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1400);
-          }}
-          className="rounded-md px-2 py-1 hover:bg-white/10"
-          style={{ color: C.muted, fontSize: 12 }}
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
+    <div className="relative overflow-hidden" style={{ background: 'var(--c-code)', borderRadius: 24, border: '1px solid var(--c-code-border)', margin: '28px 0 20px' }}>
+      <div className="flex items-center justify-between" style={{ height: 52, paddingInline: 16 }}>
+        <div className="flex min-w-0 items-center gap-2">
+          <svg width={20} height={20} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ color: 'var(--c-text)' }}>
+            <use href="/home-icons.svg#codex-icon-code-light-20" />
+          </svg>
+          <span style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {lang ? lang[0].toUpperCase() + lang.slice(1) : 'Code'}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Enable word wrap"
+            aria-pressed={wrap}
+            onClick={() => setWrap((v) => !v)}
+            className="grid place-items-center rounded-full hover:bg-white/10"
+            style={{ width: 36, height: 36, color: 'var(--c-text)' }}
+          >
+            <svg width={20} height={20} viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+              <use href="/home-icons.svg#codex-icon-text-wrap-light-20" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label="Copy code"
+            onClick={() => {
+              void navigator.clipboard.writeText(text);
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1400);
+            }}
+            className="grid place-items-center rounded-full hover:bg-white/10"
+            style={{ width: 36, height: 36, color: copied ? 'rgb(74, 222, 128)' : 'var(--c-text)' }}
+          >
+            {copied ? (
+              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden><path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            ) : (
+              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden>
+                <rect x="7" y="7" width="9" height="9" rx="2" /><path d="M13 5.5A2.5 2.5 0 0010.5 3H6a3 3 0 00-3 3v4.5A2.5 2.5 0 005.5 13" strokeLinecap="round" />
+              </svg>
+            )}
+          </button>
+          {complete && (
+            <button
+              type="button"
+              aria-label="Run code"
+              onClick={() => setRunOpen((v) => !v)}
+              className="flex items-center justify-center gap-1 rounded-full hover:bg-white/10"
+              style={{ height: 36, minWidth: 89, paddingInline: 16, border: '1px solid rgba(255,255,255,0.15)', fontSize: 14, lineHeight: '20px', fontWeight: 500, color: 'var(--c-text)' }}
+            >
+              <svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><circle cx="10" cy="10" r="8" /><path d="M8 6.8l5 3.2-5 3.2z" fill="currentColor" stroke="none" /></svg>
+              Run
+            </button>
+          )}
+        </div>
       </div>
-      <pre className="overflow-x-auto px-4 py-3" style={{ margin: 0 }}>
-        <code style={{ fontFamily: FONT.mono, fontSize: 13, lineHeight: 1.6, color: 'var(--c-code-text)' }}>{text}</code>
+      <pre className="overflow-x-auto" style={{ margin: 0, padding: '8px 16px 38px' }}>
+        <code style={{ fontFamily: FONT.mono, fontSize: 14, lineHeight: '24px', color: CODE_COLORS.plain, whiteSpace: wrap ? 'pre-wrap' : 'pre' }}>
+          {lines.map((line, i) => <div key={i}>{highlightLine(line, language, i)}</div>)}
+        </code>
       </pre>
+      {runOpen && (
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', padding: '10px 16px', fontSize: 12, lineHeight: '18px', color: 'var(--c-muted)' }}>
+          {language.startsWith('py') || language === 'python'
+            ? 'Python execution needs a local runtime; copy the code to run it.'
+            : 'Code execution is not available in this offline clone; copy the code to run it.'}
+        </div>
+      )}
     </div>
   );
 }
@@ -224,7 +328,7 @@ export function Markdown({ text, mono }: { text: string; mono?: boolean }) {
                 <GenUIBlock code={b.text || ''} complete={b.closed} />
               </Suspense>
             ) : (
-              <CodeBlock key={i} text={b.text || ''} lang={b.lang} />
+              <CodeBlock key={i} text={b.text || ''} lang={b.lang} complete={b.closed} />
             );
           case 'quote':
             return (

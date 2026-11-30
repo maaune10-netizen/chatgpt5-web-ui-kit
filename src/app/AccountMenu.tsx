@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Icon } from './Icon';
+import { useAccount } from '../lib/accountStore';
 import { C, MENU_SHADOW } from '../lib/tokens';
 
 /**
@@ -15,6 +16,9 @@ export function AccountMenu({
   onLibrary,
   onLogout,
   onUpgrade,
+  onProfile,
+  onHelp,
+  onPersonalization,
 
   email,
 }: {
@@ -26,10 +30,14 @@ export function AccountMenu({
   onLibrary: () => void;
   onLogout: () => void;
   onUpgrade: () => void;
+  onProfile: () => void;
+  onHelp: () => void;
+  onPersonalization: () => void;
   /** المحادثة المؤقّتة — من قائمة الحساب بعد أن غادرت الشريط */
   onTemporary: () => void;
   email: string;
 }) {
+  const account = useAccount();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -52,11 +60,11 @@ export function AccountMenu({
     bottom: Math.max(8, window.innerHeight - anchor.top + 8),
     /* العرض = عرض الشريط نفسه، لا رقم ثابت */
     /* مقيس من الالتقاط: 224×280 — وهو **أضيق من الشريط (240)** بـ16 */
-    width: Math.min(menuWidth ?? 224, 224),
+    width: menuWidth ? Math.min(324, Math.max(224, menuWidth - 16)) : 224,
     background: C.menu,
     borderRadius: 16,
     boxShadow: MENU_SHADOW,
-    padding: '4px 6px',
+    padding: 10,
     zIndex: 200,
   };
 
@@ -78,9 +86,12 @@ export function AccountMenu({
           Free @ (53,581) 12/14 w400 rgb(175,175,175)
         أي أنّه سطر الحساب، لا زرّ نسخ بريد.
       */}
-      <div style={{ paddingInlineStart: 39, paddingBlock: 8 }}>
-        <div style={{ fontSize: 14, lineHeight: '20px', color: C.text }}>عبدالرحمن نبيل</div>
-        <div style={{ fontSize: 12, lineHeight: '14px', color: C.muted, marginTop: 2 }}>Free</div>
+      <div className="flex items-center gap-2" style={{ paddingInline: 10, height: 46 }}>
+        <img src="/app-icons/avatar.png" alt="" width={24} height={24} style={{ width: 24, height: 24, borderRadius: 9999 }} />
+        <div className="min-w-0">
+          <div className="truncate" style={{ fontSize: 14, lineHeight: '20px', color: C.text }}>{account.username.replace('@', '')}</div>
+          <div style={{ fontSize: 12, lineHeight: '16px', color: 'rgb(205,205,205)' }}>Free</div>
+        </div>
       </div>
       <Divider />
       {/*
@@ -95,16 +106,16 @@ export function AccountMenu({
           Help · Log out
         والتباعد بين البنود ٣٦، ونصّها 14/20 w400.
       */}
-      <Item icon="upgradeSparkle" label="Upgrade plan" onClick={onUpgrade} />
-      <Item icon="personalization" label="Personalization" onClick={onSettings} />
-      <Item icon="user" label="Profile" onClick={() => {}} />
+      <Item icon="upgradeSparkle" label="Try Plus free" onClick={onUpgrade} />
+      <Item icon="personalization" label="Personalization" onClick={onPersonalization} />
+      <Item icon="user" label="Profile" onClick={onProfile} />
       <Item icon="settings" label="Settings" onClick={onSettings} />
 
       {/* فاصل **خطّ** لا فراغ — كالذي بين «Manage workspace» و«Personal Account»،
           ومقيس: Settings ينتهي 754 وHelp يبدأ 787 ← 53 تحتوي الخطّ. */}
       <Divider />
 
-      <Item icon="help" label="Help" onClick={() => {}} />
+      <Item icon="help" label="Help" onClick={onHelp} />
       <Item icon="logout" label="Log out" onClick={onLogout} />
     </div>
   );

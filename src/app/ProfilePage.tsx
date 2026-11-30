@@ -1,0 +1,142 @@
+import { useState } from 'react';
+import { Lock, Pencil, Upload } from 'lucide-react';
+import { useAccount } from '../lib/accountStore';
+
+/**
+ * الصفحة العامة للملف الشخصي — `/profile`.
+ * الأرقام من التقاط حيّ (950×955): الأفاتار 112، الإحصاءات 660×124،
+ * العرض 660، وبطاقة Showcase 660×240.
+ * الحساب الحالي بلا بيانات عرض، فالأرقام أصفار كما في الموقع.
+ */
+export function ProfilePage({ onEdit }: { onEdit: () => void }) {
+  const account = useAccount();
+  const [copied, setCopied] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(true);
+  /* الموقع يعرض المقبض نفسه كاسم افتراضي في هذه الصفحة. */
+  const name = account.username.replace('@', '');
+  const initials = name.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || 'AS';
+
+  const share = () => {
+    void navigator.clipboard?.writeText(`${location.origin}/profile`).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className="relative min-h-0 flex-1 overflow-y-auto" style={{ color: 'var(--c-text)' }}>
+      <div className="absolute end-7 top-[18px] z-10 flex items-center gap-1">
+        <button type="button" onClick={onEdit} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-white/[0.07]" aria-label="Edit profile">
+          <Pencil size={16} /> Edit
+        </button>
+        <button type="button" onClick={() => setIsPrivate((v) => !v)} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-white/[0.07]" aria-pressed={isPrivate}>
+          <Lock size={16} /> {isPrivate ? 'Private' : 'Public'}
+        </button>
+        <button type="button" onClick={share} className="flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm hover:bg-white/[0.07]" aria-label="Share profile">
+          <Upload size={16} /> {copied ? 'Copied' : 'Share'}
+        </button>
+      </div>
+
+      <div className="mx-auto" style={{ width: 660, maxWidth: 'calc(100% - 48px)', paddingBottom: 64 }}>
+        <div className="flex flex-col items-center" style={{ paddingTop: 83 }}>
+          <div
+            className="grid place-items-center rounded-full"
+            style={{ width: 112, height: 112, background: 'rgb(25, 184, 160)', color: '#ffffff', fontSize: 44, lineHeight: '112px', fontWeight: 400 }}
+            aria-hidden="true"
+          >
+            {initials}
+          </div>
+          <p style={{ marginTop: 16, fontSize: 24, lineHeight: '30px', fontWeight: 600 }}>{name}</p>
+          <p style={{ marginTop: 2, fontSize: 16, lineHeight: '24px', color: 'var(--c-muted)' }}>{account.username}</p>
+        </div>
+
+        <div
+          className="grid"
+          style={{ marginTop: 30, gridTemplateColumns: '1fr 1fr', border: '1px solid var(--c-line)', borderRadius: 16 }}
+        >
+          {[
+            ['0', 'Lifetime tokens'],
+            ['0', 'Peak tokens'],
+            ['0 days', 'Longest streak'],
+            ['0 days', 'Current streak'],
+          ].map(([value, label], i) => (
+            <div
+              key={label}
+              className="flex flex-col items-center justify-center"
+              style={{
+                height: 62,
+                borderInlineStart: i % 2 === 1 ? '1px solid var(--c-line)' : undefined,
+                borderTop: i > 1 ? '1px solid var(--c-line)' : undefined,
+              }}
+            >
+              <span style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{value}</span>
+              <span style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{label}</span>
+            </div>
+          ))}
+        </div>
+
+        <h2 style={{ marginTop: 36, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Showcase</h2>
+        <div
+          className="flex flex-col items-center justify-center"
+          style={{ marginTop: 24, height: 240, borderRadius: 16, background: 'var(--c-raised)' }}
+        >
+          <BrowserArt />
+          <p style={{ marginTop: 12, fontSize: 16, lineHeight: '24px', color: 'var(--c-muted)' }}>Feature sites on your profile</p>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="hover:bg-white/[0.07]"
+            style={{ marginTop: 10, height: 36, paddingInline: 16, borderRadius: 9999, border: '1px solid var(--c-line)', fontSize: 14, lineHeight: '20px' }}
+          >
+            Upgrade to edit your showcase
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between" style={{ marginTop: 36 }}>
+          <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Token activity</h2>
+          <div className="flex items-center gap-4" style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
+            <span style={{ color: 'var(--c-text)', borderBottom: '1px solid currentColor', paddingBottom: 2 }}>Daily</span>
+            <span>Weekly</span>
+            <span>Cumulative</span>
+          </div>
+        </div>
+        <div className="grid" style={{ marginTop: 24, gridTemplateColumns: 'repeat(33, 1fr)', gap: 6 }} aria-hidden="true">
+          {Array.from({ length: 33 * 6 }, (_, i) => (
+            <span key={i} style={{ aspectRatio: '1', borderRadius: 9999, background: 'var(--c-line)', opacity: i % 9 === 0 ? 0.8 : 0.45 }} />
+          ))}
+        </div>
+        <div className="flex justify-between" style={{ marginTop: 6, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
+          {['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'].map((m) => <span key={m}>{m}</span>)}
+        </div>
+
+        <div className="flex items-center justify-between" style={{ marginTop: 32 }}>
+          <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Top plugins</h2>
+        </div>
+        <div className="grid" style={{ marginTop: 20, gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="flex items-center gap-3" style={{ height: 72, borderRadius: 12, border: '1px solid var(--c-line)', padding: 12 }}>
+              <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--c-line)', opacity: 0.55 }} />
+              <span className="flex-1">
+                <span style={{ display: 'block', height: 10, width: '70%', borderRadius: 9999, background: 'var(--c-line)', opacity: 0.55 }} />
+                <span style={{ display: 'block', marginTop: 6, height: 8, width: '45%', borderRadius: 9999, background: 'var(--c-line)', opacity: 0.4 }} />
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BrowserArt() {
+  return (
+    <svg width="166" height="82" viewBox="0 0 166 82" fill="none" aria-hidden="true">
+      <rect x="12" y="8" width="142" height="66" rx="10" fill="rgba(0,0,0,0.28)" />
+      <rect x="4" y="0" width="158" height="76" rx="10" fill="rgba(0,0,0,0.16)" stroke="rgba(255,255,255,0.12)" />
+      <rect x="20" y="14" width="52" height="7" rx="3.5" fill="rgba(255,255,255,0.14)" />
+      <rect x="20" y="28" width="88" height="34" rx="6" fill="rgba(255,255,255,0.07)" />
+      <circle cx="83" cy="45" r="13" fill="#19b8a0" />
+      <path d="M74 45h18M83 36c5 6 5 12 0 18M83 36c-5 6-5 12 0 18" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" />
+      <text x="83" y="64" fill="rgba(255,255,255,0.65)" fontSize="7" textAnchor="middle" fontFamily="system-ui">www</text>
+    </svg>
+  );
+}

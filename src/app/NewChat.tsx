@@ -1,13 +1,18 @@
 import { Icon } from './Icon';
 import { Composer } from './Composer';
 import { useState } from 'react';
-import { C, L } from '../lib/tokens';
+import { C } from '../lib/tokens';
 
 /*
  * العناوين **عدّة، وتُختار عشوائيًّا** عندهم — لا عنوان واحد.
  * ومقيسان بالملفّ: عرض 298.7 و261.4، والارتفاع 32 لكليهما (24/28.8).
  */
-const TITLES = ['Where should we begin?', 'What’s on your mind today?'];
+const TITLES = [
+  'Where should we begin?',
+  'What’s on your mind today?',
+  'What’s on the agenda today?',
+  'Ready when you are.',
+];
 const pickTitle = () => TITLES[Math.floor(Math.random() * TITLES.length)];
 
 /**
@@ -45,9 +50,9 @@ const pickTitle = () => TITLES[Math.floor(Math.random() * TITLES.length)];
  * مباشرة، فلم تعد تحتاج التقاطًا.
  */
 const SUGGESTIONS = [
-  { src: '/app-icons/site/image-square-gray.png', text: 'Create an image or sticker' },
-  { src: '/app-icons/site/pencil-gray.png', text: 'Write or edit' },
-  { src: '/app-icons/site/globe-gray.png', text: 'Search the web' },
+  { src: '/app-icons/suggestions/education_study_flashcards.webp', text: 'Compare study plans' },
+  { src: '/app-icons/suggestions/finance_home_mortgage.webp', text: 'Find affordable apartments' },
+  { src: '/app-icons/suggestions/weather_sunny_forecast.webp', text: 'Make a good morning image' },
 ];
 
 export function NewChat({
@@ -80,7 +85,7 @@ export function NewChat({
   const [title] = useState(pickTitle);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="home-pad flex min-h-0 flex-1 items-start justify-center px-6">
+      <div className="home-pad flex min-h-0 flex-1 items-start justify-center" style={{ paddingInline: 30 }}>
         {/* إزاحة للأعلى كما في التصميم. وتختلف بين الحالتين لأن سطر
             الإخلاء في الأسفل يزيد ارتفاع الكتلة في الوضع غير المسجَّل. */}
         {/*
@@ -91,14 +96,14 @@ export function NewChat({
         */}
         <div
           className="home-block fade-in w-full"
-          style={{ maxWidth: L.threadW, /*
+          style={{ maxWidth: 'min(768px, calc(100vw - 310px))', /*
            * معادلة من ثلاث نقاط مقيسة في الملفّ:
            *   1912×922 → العنوان 321   1738×838 → 286   1275×615 → 192
            * والخطّ المستقيم المارّ بها: h1 = 0.4167·H − 63
            * ومنه الهامش من أعلى المحتوى: 0.4167·H − 115
            * (والخطأ عند ٦١٥ لا يتجاوز بكسلًا واحدًا)
            */
-          marginTop: 'calc(41.67vh - 115px)' }}
+          marginTop: 'calc(306px + (100vh - 900px) * 0.527)' }}
         >
           {/* العنوان في التصميم: 30/600 بارتفاع سطر 36 — لا 24/31 كما خمّنت */}
           <h1
@@ -121,7 +126,7 @@ export function NewChat({
               مسجَّل   العنوان ينتهي 423 والصندوق 445 ← 22
               غير مسجَّل ينتهي 388 والصندوق 419 ← 31
           */}
-          <div style={{ marginTop: 38 }}>  {/* مقيس: عنوان 143 · صندوق 209 (فرق 66) · عنوان بارتفاع 32 */}
+          <div className="home-composer" style={{ marginTop: 34 }}>  {/* مقيس حيًّا: العنوان 358..390 · الصندوق 424 (٣٤) */}
             <Composer
               value={value}
               onChange={onChange}
@@ -154,10 +159,10 @@ export function NewChat({
                 <button
                   type="button"
                   onClick={() => onSuggestion(s.text)}
-                  className="flex min-w-0 flex-1 items-center gap-4 rounded-lg text-start transition-colors hover:bg-[var(--c-hover)]"
-                  style={{ height: 52, paddingInlineStart: 16 }}
+                  className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl text-start transition-colors hover:bg-[var(--c-hover)]"
+                  style={{ height: 52, paddingInline: 8 }}
                 >
-                  <img src={s.src} alt="" width={20} height={20} style={{ flexShrink: 0, opacity: 0.95 }} />
+                  <span style={{ width: 24, height: 24, display: 'grid', placeItems: 'center', flexShrink: 0 }}><img src={s.src} alt="" width={24} height={24} style={{ objectFit: 'contain' }} /></span>
                   <span className="truncate" style={{ fontSize: 16, lineHeight: '26px', color: C.muted }}>{s.text}</span>
                 </button>
                 <button

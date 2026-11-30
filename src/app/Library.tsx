@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { C, FONT } from '../lib/tokens';
 import type { LibraryItem, Store } from './store';
@@ -48,112 +48,178 @@ export function Library({
   onOpenImage: (src: string, title: string) => void;
   onOpenFile: (it: LibraryItem) => void;
 }) {
-  const [tab, setTab] = useState<'images' | 'files'>('images');
+  const [tab, setTab] = useState<'suggested' | 'favorites' | 'folders' | 'images' | 'all'>('suggested');
+  const [query, setQuery] = useState('');
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploadKind, setUploadKind] = useState<'image' | 'file'>('image');
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setFilterOpen(false); setOptionsOpen(false); setNewOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const { files } = store.state;
 
-  const items = useMemo(
-    () => files.filter((f) => (tab === 'images' ? f.kind === 'image' : f.kind === 'file')),
-    [files, tab],
-  );
+  const items = useMemo(() => {
+    const base = tab === 'images' ? files.filter((f) => f.kind === 'image') : tab === 'all' ? files : [];
+    const q = query.trim().toLowerCase();
+    return q ? base.filter((f) => f.name.toLowerCase().includes(q)) : base;
+  }, [files, tab, query]);
+
+  const TABS = ['Suggested', 'Favorites', 'Folders', 'Images', 'All'] as const;
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 px-6 pt-4">
-        {(['images', 'files'] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTab(t)}
-            className="rounded-full px-3 py-1.5 text-sm transition-colors"
-            style={{
-              background: tab === t ? 'var(--c-active)' : 'transparent',
-              color: tab === t ? C.text : C.muted,
-            }}
-          >
-            {t === 'images' ? 'Images' : 'Files'}
-          </button>
-        ))}
-        <div className="flex-1" />
-        <button
-          type="button"
-          onClick={() => store.go('chat')}
-          className="rounded-full px-3 py-1.5 text-sm hover:bg-white/10"
-          style={{ color: C.muted }}
-        >
-          Back to chat
-        </button>
-      </div>
-
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
-        {items.length === 0 ? (
-          <div className="grid place-items-center py-24 text-center">
-            <div>
-              <Icon name={tab === 'images' ? 'images' : 'document'} size={40} />
-              <p className="mt-3" style={{ fontSize: 15 }}>
-                Nothing here yet
-              </p>
-              <p className="mt-1" style={{ fontSize: 13, color: C.muted }}>
-                {tab === 'images'
-                  ? 'Attach or paste an image in a chat and it lands here.'
-                  : 'Attach a file, or paste a long block of text, and it lands here.'}
-              </p>
+    <div className="h-full overflow-y-auto">
+      <div className="page-pad" style={{ paddingInline: '41px 60px', paddingTop: 28 }}>
+        <div className="flex items-center justify-between gap-3">
+          <h1 style={{ fontSize: 24, lineHeight: '28.8px', fontWeight: 500 }}>Library</h1>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="Filter" onClick={() => setFilterOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
+              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M3 5h14M6 10h8M8.5 15h3" strokeLinecap="round" /></svg>
+            </button>
+            <div className="flex items-center" style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 9999, padding: 2 }}>
+              {(['grid', 'list'] as const).map((v) => (
+                <button key={v} type="button" aria-label={v === 'grid' ? 'Grid view' : 'List view'} onClick={() => setView(v)}
+                  className="grid h-7 w-8 place-items-center rounded-full" style={{ background: view === v ? 'rgba(255,255,255,0.12)' : 'transparent', color: 'var(--c-text)' }}>
+                  {v === 'grid'
+                    ? <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" /><rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" /></svg>
+                    : <svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M4 5h12M4 10h12M4 15h12" strokeLinecap="round" /></svg>}
+                </button>
+              ))}
             </div>
+            <label className="relative flex items-center" style={{ width: 238, height: 36, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.15)' }}>
+              <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 12, color: 'var(--c-muted)' }}>
+                <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
+              </svg>
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search library" aria-label="Search library"
+                className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '8px 12px', fontSize: 14 }} />
+            </label>
+            <button type="button" onClick={() => setNewOpen((v) => !v)} className="flex items-center gap-1 rounded-full font-medium" style={{ height: 36, paddingInline: 14, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14 }}>
+              New
+              <svg width={14} height={14} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M6 8l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+            <button type="button" aria-label="Options" onClick={() => setOptionsOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
+              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M4 6h12M7 10h6M9 14h2M4 16h12" strokeLinecap="round" /><circle cx="14" cy="6" r="2" fill="#000" stroke="currentColor" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <input ref={fileRef} type="file" style={{ display: 'none' }} onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (f) { await store.uploadFile(f, f.name, uploadKind); setTab(uploadKind === 'image' ? 'images' : 'all'); }
+          e.target.value = '';
+        }} />
+        {filterOpen && (
+          <>
+            <div className="fixed inset-0 z-[190]" onClick={() => setFilterOpen(false)} />
+            <div role="menu" className="fixed z-[191] w-44 rounded-xl p-1" style={{ top: 64, right: 330, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+              {(['all', 'images'] as const).map((f) => (
+                <button key={f} type="button" role="menuitem" onClick={() => { setTab(f); setFilterOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 capitalize hover:bg-white/10" style={{ height: 36, fontSize: 14 }}>
+                  {f === 'all' ? 'All types' : 'Images'}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {newOpen && (
+          <>
+            <div className="fixed inset-0 z-[190]" onClick={() => setNewOpen(false)} />
+            <div role="menu" className="fixed z-[191] w-52 rounded-xl p-1" style={{ top: 64, right: 120, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+              {[
+                ['New chat', () => store.go('chat')],
+                ['Upload image', () => { setUploadKind('image'); fileRef.current?.click(); }],
+                ['Upload file', () => { setUploadKind('file'); fileRef.current?.click(); }],
+              ].map(([label, run]) => (
+                <button key={label as string} type="button" role="menuitem" onClick={() => { setNewOpen(false); (run as () => void)(); }} className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 36, fontSize: 14 }}>{label as string}</button>
+              ))}
+            </div>
+          </>
+        )}
+        {optionsOpen && (
+          <>
+            <div className="fixed inset-0 z-[190]" onClick={() => setOptionsOpen(false)} />
+            <div role="menu" className="fixed z-[191] w-40 rounded-xl p-1" style={{ top: 64, right: 16, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+              {(['grid', 'list'] as const).map((v) => (
+                <button key={v} type="button" role="menuitem" onClick={() => { setView(v); setOptionsOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 capitalize hover:bg-white/10" style={{ height: 36, fontSize: 14 }}>{v} view</button>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className="flex items-center gap-1" style={{ marginTop: 20 }}>
+          {TABS.map((t) => {
+            const key = t.toLowerCase() as typeof tab;
+            return (
+              <button key={t} type="button" onClick={() => setTab(key)}
+                className="transition-colors"
+                style={{ height: 36, paddingInline: 16, borderRadius: 9999, fontSize: 14, lineHeight: '20px', fontWeight: 500, background: tab === key ? 'rgba(255,255,255,0.1)' : 'transparent', color: tab === key ? 'var(--c-text)' : 'var(--c-muted)' }}>
+                {t}
+              </button>
+            );
+          })}
+        </div>
+
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center" style={{ marginTop: 380 }}>
+            {tab === 'favorites' ? (
+              <p style={{ fontSize: 16, lineHeight: '26px', color: 'var(--c-muted)' }}>No favorites yet</p>
+            ) : tab === 'folders' ? (
+              <>
+                <p style={{ fontSize: 16, lineHeight: '26px', fontWeight: 500 }}>No folders yet</p>
+                <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Group images and files into folders.</p>
+              </>
+            ) : tab === 'images' ? (
+              <>
+                <p style={{ fontSize: 18, lineHeight: '26px', fontWeight: 500 }}>No images yet</p>
+                <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Create an image with ChatGPT.</p>
+                <button type="button" onClick={() => { window.dispatchEvent(new CustomEvent('gpt5:draft', { detail: 'Create an image of ' })); }} className="rounded-full" style={{ marginTop: 24, height: 36, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>
+                  Create image
+                </button>
+              </>
+            ) : (
+              <>
+                <svg width={24} height={24} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" fill="none" />
+                  <circle cx="12" cy="12" r="3" fill="currentColor" />
+                </svg>
+                <p style={{ marginTop: 16, fontSize: 18, lineHeight: '26px', fontWeight: 500 }}>Create something new</p>
+                <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Things you make with ChatGPT, like images and documents, will appear here</p>
+                <button type="button" onClick={() => store.go('chat')} className="flex items-center gap-1 rounded-full" style={{ marginTop: 24, height: 36, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>
+                  Start creating
+                  <svg width={14} height={14} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M6 8l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button>
+              </>
+            )}
+          </div>
+        ) : view === 'grid' ? (
+          <div className="grid" style={{ marginTop: 20, gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
+            {items.map((it) => it.kind === 'image' ? (
+              <button key={it.id} type="button" onClick={() => onOpenImage(it.url, it.name)} className="group relative overflow-hidden" style={{ aspectRatio: '1 / 1', borderRadius: 12, background: 'var(--c-pill)' }} title={it.name}>
+                <img src={it.url} alt={it.name} className="h-full w-full object-cover" />
+              </button>
+            ) : (
+              <button key={it.id} type="button" onClick={() => onOpenFile(it)} className="flex flex-col items-start justify-between p-3 text-start" style={{ aspectRatio: '1 / 1', borderRadius: 12, background: C.raised, border: '1px solid var(--c-line)' }} title={it.name}>
+                <Icon name="document" size={20} />
+                <span className="w-full truncate" style={{ fontSize: 13 }}>{it.name}</span>
+              </button>
+            ))}
           </div>
         ) : (
-          <div
-            className="grid"
-            style={{
-              gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
-              /* الصور بلا فواصل كما في التصميم، والملفّات بطاقات لها فواصل */
-              gap: tab === 'images' ? 1 : 8,
-            }}
-          >
-            {items.map((it) =>
-              it.kind === 'image' ? (
-                <button
-                  key={it.id}
-                  type="button"
-                  onClick={() => onOpenImage(it.url, it.name)}
-                  className="group relative aspect-square overflow-hidden"
-                  style={{ background: 'var(--c-pill)' }}
-                  title={it.name}
-                >
-                  <img src={it.url} alt={it.name} className="h-full w-full object-cover transition-transform group-hover:scale-[1.03]" />
-                  <span
-                    className="absolute inset-x-0 bottom-0 truncate px-2 py-1 text-start opacity-0 transition-opacity group-hover:opacity-100"
-                    style={{ background: 'linear-gradient(transparent, rgba(0,0,0,0.75))', fontSize: 12 }}
-                  >
-                    {it.name}
-                  </span>
-                </button>
-              ) : (
-                /*
-                 * الاسم ظاهر دائمًا، لا عند المرور فقط.
-                 * فبطاقةٌ لا تُعرف إلا بالتحويم تُخفي الملفّ عن صاحبه،
-                 * والنقر يفتح العارض.
-                 */
-                <button
-                  key={it.id}
-                  type="button"
-                  onClick={() => onOpenFile(it)}
-                  className="flex aspect-square flex-col items-start justify-between overflow-hidden rounded-xl p-3 text-start transition-colors hover:bg-[var(--c-hover)]"
-                  style={{ background: C.raised, border: '1px solid var(--c-line)' }}
-                  title={`${it.name} — ${fmtSize(it.size)}`}
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: 'var(--c-active)' }}>
-                    <Icon name="document" size={20} />
-                  </span>
-                  <span className="w-full">
-                    <span dir="auto" className="line-clamp-2 w-full break-words" style={{ fontSize: 13, lineHeight: '17px' }}>
-                      {it.name}
-                    </span>
-                    <span className="mt-1 block" style={{ fontSize: 11, color: C.muted }}>
-                      {fmtSize(it.size)}
-                    </span>
-                  </span>
-                </button>
-              ),
-            )}
+          <div style={{ marginTop: 20 }}>
+            {items.map((it) => (
+              <button key={it.id} type="button" onClick={() => (it.kind === 'image' ? onOpenImage(it.url, it.name) : onOpenFile(it))}
+                className="flex w-full items-center gap-3 px-2 text-start hover:bg-white/5" style={{ height: 56, borderBottom: '1px solid var(--c-line)' }}>
+                <Icon name={it.kind === 'image' ? 'images' : 'document'} size={20} />
+                <span className="min-w-0 flex-1 truncate" style={{ fontSize: 14 }}>{it.name}</span>
+                <span style={{ fontSize: 12, color: 'var(--c-muted)' }}>{fmtSize(it.size)}</span>
+              </button>
+            ))}
           </div>
         )}
       </div>

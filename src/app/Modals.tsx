@@ -148,6 +148,7 @@ export function SearchModal({
   onPick: (id: string) => void;
 }) {
   const [q, setQ] = useState('');
+  const [idx, setIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -157,50 +158,60 @@ export function SearchModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
+  useEffect(() => { setIdx(0); }, [q]);
+
   const hits = conversations
+    .filter((c) => c.title !== 'New chat' && c.title !== 'Temporary chat')
     .filter((c) => c.title.toLowerCase().includes(q.toLowerCase()))
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 12);
 
   return (
-    <Overlay onClose={onClose} width={665} align="top">
-      <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: `1px solid ${C.line}` }}>
-        <Icon name="search" size={20} />
-        <input
-          ref={inputRef}
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Search chats"
-          className="flex-1 bg-transparent outline-none placeholder:text-[var(--c-placeholder)]"
-          style={{ fontSize: 15 }}
-        />
-        <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10" aria-label="Close">
-          <Icon name="close" size={18} />
-        </button>
-      </div>
-      <div className="max-h-[340px] overflow-y-auto p-2">
-        {hits.length === 0 ? (
-          <p className="px-3 py-6 text-center" style={{ fontSize: 13, color: C.dim }}>
-            No chats found.
-          </p>
-        ) : (
-          hits.map((c) => (
+    <div className="fixed inset-0 z-[200]" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setIdx((i) => Math.min(hits.length - 1, i + 1)); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); setIdx((i) => Math.max(0, i - 1)); }
+        if (e.key === 'Enter' && hits[idx]) { onPick(hits[idx].id); onClose(); }
+      }}>
+      <div
+        role="dialog"
+        aria-label="Global search"
+        className="absolute overflow-hidden"
+        style={{ width: 720, maxWidth: '92vw', height: 460, left: '50%', top: 195, transform: 'translateX(-50%)', background: 'var(--c-menu-solid)', borderRadius: 20, boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}
+      >
+        <div className="flex items-center" style={{ paddingInline: 24, height: 64 }}>
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search…"
+            aria-label="Search"
+            className="flex-1 bg-transparent outline-none"
+            style={{ fontSize: 18, lineHeight: '24px', color: 'var(--c-text)' }}
+          />
+          <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/10" aria-label="Close">
+            <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <div className="overflow-y-auto" style={{ maxHeight: 396, paddingInline: 8, paddingBottom: 12 }}>
+          <p style={{ paddingInline: 16, marginTop: 4, fontSize: 14, lineHeight: '20px', fontWeight: 500, color: 'var(--c-muted)' }}>{q ? 'Chats' : 'Recent chats'}</p>
+          {hits.length === 0 ? (
+            <p style={{ padding: '24px 16px', fontSize: 14, color: 'var(--c-dim)' }}>No chats found.</p>
+          ) : hits.map((c, i) => (
             <button
               key={c.id}
               type="button"
-              onClick={() => {
-                onPick(c.id);
-                onClose();
-              }}
-              className="w-full rounded-lg px-3 py-2.5 text-start hover:bg-white/[0.07]"
-              style={{ fontSize: 14 }}
+              onClick={() => { onPick(c.id); onClose(); }}
+              className="flex w-full items-center gap-3 rounded-xl px-4 text-start hover:bg-white/[0.07]"
+              style={{ height: 50, fontSize: 16, lineHeight: '24px', background: i === idx ? 'rgba(255,255,255,0.08)' : undefined }}
             >
-              {c.title}
+              <span aria-hidden style={{ width: 20, height: 20, borderRadius: 9999, border: '1.5px solid rgba(255,255,255,0.5)', flex: 'none' }} />
+              <span className="min-w-0 flex-1 truncate" dir="auto">{c.title}</span>
             </button>
-          ))
-        )}
+          ))}
+        </div>
       </div>
-    </Overlay>
+    </div>
   );
 }
 

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { LiveIcon } from './LiveIcon';
 import { Tip, SiteIcon } from './ui';
+import { useAccount } from '../lib/accountStore';
 import { C, ITEM, MENU_SHADOW } from '../lib/tokens';
 import { CHATGPT_WORDMARK } from '../lib/wordmark';
 import type { Store, Conversation } from './store';
@@ -17,8 +19,8 @@ import type { Store, Conversation } from './store';
  * وكلها مستقلّة: طيّ قسم لا يغيّر العرض، وسحب العرض لا يفتح قسمًا.
  */
 
-const MIN_W = 200;
-const MAX_W = 460;
+const MIN_W = 240;
+const MAX_W = 480;
 const LS_WIDTH = 'gpt5.sidebar.width';
 const LS_CLOSED = 'gpt5.sidebar.closed';
 
@@ -39,8 +41,11 @@ function Row({
   onRenameCancel,
   compact,
   height,
+  live,
 }: {
   icon?: string;
+  /** اسم أيقونة منقولة من الموقع */
+  live?: string;
   label: string;
   trailing?: string;
   /** سهم «يفتح خارج الموقع» — أيقونة لا حرف، فالحرف يظهر إيموجي ملوّنًا */
@@ -121,7 +126,7 @@ function Row({
         }}
       >
         {/* صفّ المحادثة في الموقع بلا أيقونة **وبلا حجز مكانها** — فالنصّ يبدأ عند الحشو */}
-        {icon ? <Icon name={icon} size={ITEM.icon} /> : null}
+        {live ? <LiveIcon name={live} size={ITEM.icon} /> : icon ? <Icon name={icon} size={ITEM.icon} /> : null}
         {/*
          * `dir="auto"` يترك المتصفّح يختار الاتجاه من أوّل حرف.
          * بلا هذا كان العنوان العربيّ في حاوية LTR يُقطع من **أوّله** فيظهر
@@ -191,8 +196,10 @@ function SectionLabel({
   action,
   open,
   onToggle,
+  padTop = 30,
 }: {
   children: React.ReactNode;
+  padTop?: number;
   /** إجراءات القسم (＋ و⋯) — تظهر عند المرور لا دائمًا، كما في الموقع */
   action?: React.ReactNode;
   open?: boolean;
@@ -200,7 +207,7 @@ function SectionLabel({
 }) {
   const collapsible = typeof open === 'boolean' && onToggle;
   return (
-    <div className="group/sec flex items-center justify-between ps-2.5 pe-1" style={{ paddingTop: 30 }}>
+    <div className="group/sec flex items-center justify-between ps-2.5 pe-1" style={{ paddingTop: padTop }}>
       <button
         type="button"
         onClick={collapsible ? onToggle : undefined}
@@ -214,7 +221,7 @@ function SectionLabel({
           السهم **بعد** الكلمة لا قبلها — مقيس: «Pinned» ينتهي عند 60.06
           والسهم عند 64.06. وكان قبلها فبدت الكلمة مُزاحة.
         */}
-        {collapsible && (
+        {false && collapsible && (
           <span
             className="grid place-items-center transition-transform duration-150"
             style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)', width: 12, height: 12, marginInlineStart: 4 }}
@@ -250,16 +257,15 @@ function SectionLabel({
  *
  *  وهو **شريط آخر**، لا الشريط الكبير مقصوصًا: كانت هذه غلطتنا.
  */
-function CollapsedRail({ store, onToggle, active }: { store: Store; onToggle: () => void; active?: string }) {
+function CollapsedRail({ store, onToggle, active, onOpenAccount }: { store: Store; onToggle: () => void; active?: string; onOpenAccount: (r: DOMRect) => void }) {
   const items = [
     { key: 'new', icon: 'create', site: 'square-and-pencil-light-20', label: 'New chat', run: () => void store.newChat() },
     { key: 'search', icon: 'search', label: 'Search', run: () => {} },
-    { key: 'pinned', icon: 'cc-pinned', site: 'pin-light-20', label: 'Pinned', run: () => {} },
     { key: 'recents', icon: 'cc-recents', label: 'Recents', run: () => {} },
     { key: 'library', icon: 'book', label: 'Library', run: () => store.go('library') },
   ];
   return (
-    <div className="flex h-full flex-col items-center" style={{ width: 52, paddingTop: 8, gap: 0 }}>
+    <div className="flex h-full flex-col items-center" style={{ width: 63, paddingTop: 8, gap: 0 }}>
       {/*
         الأصل: **شعار OpenAI** في الأعلى، ويتحوّل إلى أيقونة الطيّ عند التحويم.
         ومقيس: الزرّ 36×36 عند (8,8)، والشعار 24×24 داخلَه.
@@ -300,6 +306,14 @@ function CollapsedRail({ store, onToggle, active }: { store: Store; onToggle: ()
           </button>
         </Tip>
       ))}
+      <button
+        type="button"
+        aria-label="Open profile menu"
+        onClick={(e) => onOpenAccount(e.currentTarget.getBoundingClientRect())}
+        style={{ marginTop: 'auto', marginBottom: 14, width: 36, height: 36, display: 'grid', placeItems: 'center' }}
+      >
+        <img src="/app-icons/avatar.png" alt="" width={24} height={24} style={{ borderRadius: 9999 }} />
+      </button>
     </div>
   );
 }
@@ -332,6 +346,7 @@ export function Sidebar({
   /** على الشاشات الضيّقة يصير درجًا منسدلًا فوق المحتوى لا عمودًا بجانبه */
   overlay?: boolean;
 }) {
+  const account = useAccount();
   const { state } = store;
   /*
    * عرض أقل من ٢٩٠ لا يكفي للاسم والاختصار معًا.
@@ -434,7 +449,7 @@ export function Sidebar({
     state.signedIn && state.view === 'chat' && !state.temporary && (!activeConv || activeConv.messages.length === 0);
 
   const { pinned, rest } = useMemo(() => {
-    const free = state.conversations.filter((c) => !c.projectId);
+    const free = state.conversations.filter((c) => !c.projectId && c.messages.length > 0 && c.title !== 'New chat');
     return {
       pinned: free.filter((c) => c.pinned),
       rest: free.filter((c) => !c.pinned).sort((a, b) => b.updatedAt - a.updatedAt),
@@ -473,7 +488,7 @@ export function Sidebar({
          * مقيس من capture: المطويّ **٥٢ بكسل** لا صفرًا — شريط أيقونات رفيع.
          * وأقلّ من ٦٣٧ يُخفى كليًّا (`overlay`).
          */
-        width: overlay ? Math.min(width, 320) : collapsed ? 52 : width,
+        width: overlay ? Math.min(width, 320) : collapsed ? 63 : width,
         background: C.sidebar,
         borderRight: !overlay && !collapsed ? `1px solid ${C.line}` : 'none',
         /*
@@ -488,7 +503,7 @@ export function Sidebar({
       data-collapsed={collapsed ? 'true' : 'false'}
     >
       {collapsed && !overlay ? (
-        <CollapsedRail store={store} onToggle={onToggleCollapsed} active={newChatActive ? 'new' : undefined} />
+        <CollapsedRail store={store} onToggle={onToggleCollapsed} active={newChatActive ? 'new' : undefined} onOpenAccount={onOpenAccount} />
       ) : (
       <>
       <div className="flex h-full flex-col" style={{ width: overlay ? Math.min(width, 320) : width }}>
@@ -518,7 +533,7 @@ export function Sidebar({
               dangerouslySetInnerHTML={{ __html: CHATGPT_WORDMARK }}
             />
           </button>
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center gap-2">
             {/* البحث أيقونةً في الترويسة — من اللقطة، لا صفًّا في القائمة */}
             <Tip label="Search" shortcut="Ctrl+K"><button
               type="button"
@@ -530,10 +545,9 @@ export function Sidebar({
             >
               <Icon name="search" size={18} />
             </button></Tip>
-            <Tip label="Hide sidebar" shortcut="Ctrl+Shift+S"><button
+            <Tip label="Toggle sidebar" shortcut="Ctrl+Shift+S"><button
               type="button"
               onClick={onToggleCollapsed}
-              title="Close sidebar"
               aria-label="Hide sidebar"
               className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
             >
@@ -561,25 +575,22 @@ export function Sidebar({
                 و`space-y-px` لم تُطبَّق داخل الحاوية المتداخلة، فقياس الصفوف
                 جاء 35 لا 36.
               */}
-              <Row icon="create" label="New chat" trailing="Ctrl + Shift + O" compact={compact} active={newChatActive} onClick={() => void store.newChat()} />
+              <Row live="newchat" icon="create" label="New chat" compact={compact} active={newChatActive} onClick={() => void store.newChat()} />
               <div style={{ marginTop: 1 }}>
-                <Row icon="images" label="Images" compact={compact} onClick={() => store.go('images')} />
+                <Row live="images" icon="images" label="Images" compact={compact} onClick={() => store.go('images')} />
               </div>
               <div style={{ marginTop: 4 }}>
-                <Row icon="time" label="Scheduled" compact={compact} onClick={() => store.go('scheduled')} />
+                <Row live="scheduled" icon="time" label="Scheduled" compact={compact} onClick={() => store.go('scheduled')} />
               </div>
               <div style={{ marginTop: 1 }}>
-                <Row icon="book" label="Library" compact={compact} onClick={() => store.go('library')} />
+                <Row live="library" icon="book" label="Library" compact={compact} onClick={() => store.go('library')} />
               </div>
               <div style={{ marginTop: 1 }}>
-                <Row icon="connectedApps" label="Plugins" compact={compact} onClick={() => store.go('plugins')} />
-              </div>
-              <div style={{ marginTop: 1 }}>
-                <Row icon="codexAgentUpgraded" label="Codex" compact={compact} onClick={() => store.go('codex')} />
+                <Row live="plugins" icon="connectedApps" label="Plugins" compact={compact} onClick={() => store.go('plugins')} />
               </div>
               <div style={{ marginTop: 1 }}>
                 {/* «Explore» يفتح **قائمة** لا صفحة — مقيس: role=menu 172×56 ببند واحد «Maps» */}
-                <ExploreMenu compact={compact} />
+                <ExploreMenu compact={compact} store={store} />
               </div>
             </>
           ) : (
@@ -611,18 +622,9 @@ export function Sidebar({
           <SectionLabel
             open={isOpen('projects')}
             onToggle={() => toggle('projects')}
+            padTop={20}
             action={
               <>
-              <button
-                type="button"
-                title="New project"
-                aria-label="New project"
-                onClick={() => void store.newProject('New project')}
-                className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10"
-                style={{ color: C.muted }}
-              >
-                <Icon name="add" size={16} />
-              </button>
               <button
                 type="button"
                 title="Project options"
@@ -631,13 +633,26 @@ export function Sidebar({
                 className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10"
                 style={{ color: C.muted }}
               >
-                <Icon name="overflow" size={16} />
+                <LiveIcon name="projects" size={16} />
+              </button>
+              <button
+                type="button"
+                title="New project"
+                aria-label="New project"
+                onClick={() => window.dispatchEvent(new Event('gpt5:newproject'))}
+                className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10"
+                style={{ color: C.muted }}
+              >
+                <LiveIcon name="addproject" size={16} />
               </button>
               </>
             }
           >
             Projects
           </SectionLabel>
+          {isOpen('projects') && state.projects.length === 0 && (
+            <div style={{ height: 36, display: 'flex', alignItems: 'center', paddingInlineStart: 10, fontSize: 14, lineHeight: '20px', color: C.muted }}>No projects</div>
+          )}
           {isOpen('projects') &&
             state.projects.map((p) => (
               <div key={p.id}>
@@ -666,7 +681,9 @@ export function Sidebar({
           <SectionLabel
             open={isOpen('chats')}
             onToggle={() => toggle('chats')}
+            padTop={38}
             action={
+              <>
               <button
                 type="button"
                 title="Chat sidebar options"
@@ -675,8 +692,19 @@ export function Sidebar({
                 className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10"
                 style={{ color: C.muted }}
               >
-                <Icon name="overflow" size={16} />
+                <LiveIcon name="recents" size={16} />
               </button>
+              <button
+                type="button"
+                title="New chat"
+                aria-label="New chat"
+                onClick={() => void store.newChat()}
+                className="grid h-6 w-6 place-items-center rounded-md hover:bg-white/10"
+                style={{ color: C.muted }}
+              >
+                <LiveIcon name="addproject" size={16} />
+              </button>
+              </>
             }
           >
             Recents
@@ -704,14 +732,9 @@ export function Sidebar({
           )}
         </div>
 
-        {/* التذييل */}
-        <div className="flex items-center justify-between gap-2 py-2" style={{ paddingInline: 6 }}>  {/* مقيس: الزرّ 151×48 @ (6,866) */}
+        {/* التذييل — حساب ثم طلب العرض، كما في الموقع الحقيقي */}
+        <div style={{ paddingInline: 6, paddingTop: 8, paddingBottom: 22 }}>
           {!state.signedIn ? (
-            /*
-              كتلة التذييل لغير المسجَّل — منقولة من الموقع الحقيقي:
-                عنوان + شرح + زر بعرض الشريط.
-              ولم أكن أعرف بوجودها قبل اللقطة.
-            */
             <div className="flex-1">
               <p style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>Get responses tailored to you</p>
               <p style={{ fontSize: 12, lineHeight: '16px', color: C.muted, marginBottom: 10 }}>
@@ -727,59 +750,46 @@ export function Sidebar({
               </button>
             </div>
           ) : (
-            <button
-              ref={accountRef}
-              type="button"
-              onClick={() => {
-                const r = accountRef.current?.getBoundingClientRect();
-                if (r) onOpenAccount(r);
-              }}
-              /* مقيس: 151×48 @ (6,866) · الاسم 14/20 w500 @ (46,872) · Free @ (46,892) */
-              aria-label="Open profile menu"
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-[10px] px-1.5 text-start hover:bg-white/[0.07]"
-              style={{ height: 48 }}
-            >
-              <span
-                className="grid shrink-0 place-items-center rounded-full"
-                style={{ width: 24, height: 24, background: C.avatar, color: '#fff' }}
+            <>
+              <button
+                ref={accountRef}
+                type="button"
+                onClick={() => {
+                  const r = accountRef.current?.getBoundingClientRect();
+                  if (r) onOpenAccount(r);
+                }}
+                aria-label="Open profile menu"
+                className="flex w-full min-w-0 items-center gap-2 rounded-xl px-2 text-start hover:bg-white/[0.07]"
+                style={{ height: 48 }}
               >
-                <Icon name="user" size={14} style={{ opacity: 1 }} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate" style={{ fontSize: 14, lineHeight: '20px' }}>
-                  Username
+                <img src="/app-icons/avatar.png" alt="" width={24} height={24} style={{ width: 24, height: 24, borderRadius: 9999, objectFit: 'cover', flex: 'none' }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate" style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>
+                    {account.username.replace('@', '')}
+                  </span>
+                  <span className="block truncate" style={{ fontSize: 12, lineHeight: '16px', fontWeight: 500, color: 'rgb(205,205,205)' }}>
+                    Free
+                  </span>
                 </span>
-                <span className="block truncate" style={{ fontSize: 12, lineHeight: '16px', color: C.muted }}>
-                  Free
-                </span>
-              </span>
-            </button>
-          )}
-          {state.signedIn && (
-            <button
-              type="button"
-              onClick={onUpgrade}
-              className="shrink-0 rounded-full font-medium transition-opacity hover:opacity-90"
-              style={{
-                /*
-                  مقيس من dump-all: 69.22×28 @164.78,576
-                  خلفية rgb(33,33,33) · نصّ أبيض · حدّ rgba(255,255,255,0.15)
-                  نصف قطر 9999px · حشو 10 · 12/16 w500
-                  ولا أزرق: كان تخميني.
-                */
-                height: 28,
-                /* مقيس: 69.22 عرضًا — و10 تُعطي 71 */
-                paddingInline: 9,
-                background: 'var(--c-input)',
-                color: 'var(--c-text)',
-                border: '1px solid var(--c-line)',
-                fontSize: 12,
-                lineHeight: '16px',
-                fontWeight: 500,
-              }}
-            >
-              Upgrade
-            </button>
+              </button>
+              <button
+                type="button"
+                onClick={onUpgrade}
+                className="mx-auto mt-2 flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors hover:bg-white/10"
+                style={{
+                  height: 36,
+                  width: 'calc(100% - 16px)',
+                  background: 'var(--c-raised)',
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  color: 'var(--c-text)',
+                  fontSize: 12,
+                  lineHeight: '16px',
+                }}
+              >
+                <LiveIcon name="gift" size={16} style={{ color: 'rgb(74, 158, 247)' }} />
+                Claim offer
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -798,9 +808,8 @@ export function Sidebar({
       )}
 
       {/*
-        قائمة القسم (⋯). ومحتواها **من أفعالنا الحقيقية** لا من تخمين:
-        المشاريع ← «مشروع جديد» · Recents ← «محادثة جديدة» و«بحث».
-        أمّا محتوى قائمة الموقع نفسها فلم تُصوَّر بعد.
+        قائمة القسم (⋯) — مقروءة من DOM الموقع:
+        Organize sidebar · Sort chats by · Show.
       */}
       {sectionMenu?.at && (
         <>
@@ -816,26 +825,36 @@ export function Sidebar({
             }}
             role="menu"
           >
-            {(sectionMenu.kind === 'projects'
-              ? [{ icon: 'add', label: 'New project', run: () => void store.newProject('New project') }]
-              : [
-                  { icon: 'create', label: 'New chat', run: () => void store.newChat() },
-                  { icon: 'search', label: 'Search chats', run: onOpenSearch },
-                ]
-            ).map((it) => (
+            {[
+              ['Organize sidebar', null],
+              ['By project', 'organize'],
+              ['In one list', 'organize'],
+              ['Sort chats by', null],
+              ['Last updated', 'sort'],
+              ['Manual order', 'sort'],
+              ['Show', null],
+              ['All', 'show'],
+              ['Work', 'show'],
+              ['Chat', 'show'],
+            ].map(([label, kind]) => (
               <button
-                key={it.label}
+                key={label as string}
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  setSectionMenu(null);
-                  it.run();
+                  if (kind) setSectionMenu(null);
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-start transition-colors hover:bg-[var(--c-hover)]"
-                style={{ fontSize: 14, color: C.text }}
+                className="flex w-full items-center gap-2 px-3 text-start transition-colors hover:bg-[var(--c-hover)]"
+                style={{
+                  height: 36,
+                  fontSize: 14,
+                  color: kind ? C.text : C.muted,
+                  fontWeight: kind ? 400 : 500,
+                  paddingInlineStart: kind ? 24 : 12,
+                }}
               >
-                <Icon name={it.icon} size={16} style={{ opacity: 0.8 }} />
-                {it.label}
+                {label as string}
+                {label === 'Last updated' || label === 'All' || label === 'By project' ? <Icon name="check" size={14} style={{ marginInlineStart: 'auto', color: C.text }} /> : null}
               </button>
             ))}
           </div>
@@ -877,88 +896,92 @@ function ChatMenu({
   const conv = store.state.conversations.find((c) => c.id === id) ?? store.state.archived.find((c) => c.id === id);
   const [sub, setSub] = useState<'project' | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [locked, setLocked] = useState(() => { try { return !!localStorage.getItem('gpt5.lock.' + id); } catch { return false; } });
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
-    const onKey = (e: KeyboardEvent) => (e.key === 'Escape' ? onClose() : null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (sub !== null) return;
+      if (e.key.toLowerCase() === 'p') { void store.togglePin(id); onClose(); }
+      if (e.key.toLowerCase() === 'r') { onRename(); onClose(); }
+      if (e.key.toLowerCase() === 'a') { void store.archiveChat(id, true); onClose(); }
+    };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('mousedown', onDown);
       window.removeEventListener('keydown', onKey);
     };
-  }, [onClose]);
+  }, [onClose, sub, store, id, onRename]);
 
   if (!conv) return null;
 
-  const item = 'flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-start hover:bg-white/10';
-  const style = { fontSize: 14 } as const;
+  const item = 'flex w-full items-center gap-2.5 rounded-[8px] px-2.5 text-start hover:bg-white/10';
+  const style = { fontSize: 14, height: 36 } as const;
 
   /* يبقى داخل الشاشة */
-  const top = Math.min(at.bottom + 4, window.innerHeight - 300);
-  const left = Math.min(at.left, window.innerWidth - 280);
+  const top = Math.min(at.bottom + 14, window.innerHeight - 300);
+  const left = Math.min(at.right - 10, window.innerWidth - 190);
 
   return (
     <div
       ref={ref}
       role="menu"
-      className="fixed z-[200] w-[248px] overflow-hidden rounded-xl p-1"
+      className="fixed z-[200] w-[166px] overflow-hidden rounded-xl p-0"
       style={{ background: C.menu, boxShadow: '0 12px 32px rgba(0,0,0,0.55)', border: `1px solid ${C.line}`, top, left }}
     >
       {sub === null ? (
         <>
-          {/*
-            الترتيب كما هو في ChatGPT — مقسّمًا بخطوط:
-              Rename · Pin
-              ──────
-              Share
-              ──────
-              Archive · Delete
-              ──────
-              Move to project ›
-          */}
-          <button type="button" className={item} style={style} onClick={() => { onRename(); onClose(); }}>
-            <Icon name="edit" size={18} /> Rename
-          </button>
           <button type="button" className={item} style={style} onClick={() => { void store.togglePin(id); onClose(); }}>
-            <Icon name={conv.pinned ? 'pinFilled' : 'pin'} size={18} /> {conv.pinned ? 'Unpin' : 'Pin'}
+            <Icon name={conv.pinned ? 'pinFilled' : 'pin'} size={16} />
+            <span className="flex-1">{conv.pinned ? 'Unpin' : 'Pin'}</span>
+            <span style={{ fontSize: 12, color: C.dim }}>P</span>
           </button>
-
-          <Divider />
-
+          <button type="button" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; onRename(); onClose(); }}>
+            <Icon name="edit" size={16} />
+            <span className="flex-1">Rename</span>
+            <span style={{ fontSize: 12, color: C.dim }}>R</span>
+          </button>
           <button type="button" className={item} style={style} onClick={() => { onShare(); onClose(); }}>
-            <Icon name="share" size={18} /> Share
+            <Icon name="share" size={16} />
+            <span className="flex-1">Share</span>
           </button>
-
-          <Divider />
-
-          <button type="button" className={item} style={style} onClick={() => { void store.archiveChat(id, true); onClose(); }}>
-            <Icon name="archive" size={18} /> Archive
+          <button type="button" className={item} style={style} onClick={() => {
+            const next = !locked;
+            setLocked(next);
+            try { if (next) localStorage.setItem('gpt5.lock.' + id, '1'); else localStorage.removeItem('gpt5.lock.' + id); } catch {}
+          }}>
+            <Icon name="lock" size={16} />
+            <span className="flex-1">{locked ? 'Unlock' : 'Lock'}</span>
+          </button>
+          <button type="button" className={item} style={style} onClick={() => setSub('project')}>
+            <Icon name="move" size={16} />
+            <span className="flex-1">{conv.projectId ? 'Move to another project' : 'Move to project'}</span>
+            <Icon name="chevronRight" size={14} />
+          </button>
+          <button type="button" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; void store.archiveChat(id, true); onClose(); }}>
+            <Icon name="archive" size={16} />
+            <span className="flex-1">Archive</span>
+            <span style={{ fontSize: 12, color: C.dim }}>A</span>
           </button>
           <button
             type="button"
             className={item}
-            style={{ ...style, /* لا أحمر: كان يظهر عند السحب */ }}
+            style={{ ...style, color: 'rgb(242,139,130)', opacity: locked ? 0.4 : 1 }}
             onClick={() => {
+              if (locked) return;
               if (!confirm) return setConfirm(true);
               void store.deleteChat(id);
               onClose();
             }}
             onBlur={() => setConfirm(false)}
           >
-            <Icon name="delete" size={18} />
-            {confirm ? 'Confirm delete' : 'Delete'}
-          </button>
-
-          <Divider />
-
-          <button type="button" className={item} style={style} onClick={() => setSub('project')}>
-            <Icon name="move" size={18} />
-            <span className="flex-1">{conv.projectId ? 'Move to another project' : 'Move to project'}</span>
-            <Icon name="chevronRight" size={14} />
+            <Icon name="delete" size={16} />
+            <span className="flex-1">{confirm ? 'Confirm delete' : 'Delete'}</span>
           </button>
         </>
       ) : (
@@ -1025,7 +1048,7 @@ function Divider() {
  *   role=menu · 172×56 · بند واحد «Maps»
  * أي سطح بخيار، لا صفحة ولا تلميح.
  */
-function ExploreMenu({ compact }: { compact?: boolean }) {
+function ExploreMenu({ compact, store }: { compact?: boolean; store: Store }) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -1033,7 +1056,7 @@ function ExploreMenu({ compact }: { compact?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const r = anchor.current?.getBoundingClientRect();
-    if (r) setPos({ left: Math.round(r.left) + 12, top: Math.round(r.top) + Math.round(r.height) + 4 });
+    if (r) setPos({ left: Math.round(r.right) + 5, top: Math.round(r.top) - 11 });
     const onDoc = (e: MouseEvent) => {
       if (!anchor.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -1043,7 +1066,7 @@ function ExploreMenu({ compact }: { compact?: boolean }) {
 
   return (
     <div ref={anchor} className="relative">
-      <Row icon="explore" label="Explore" compact={compact} onClick={() => setOpen((v) => !v)} />
+      <Row live="explore" icon="explore" label="Explore" compact={compact} onClick={() => setOpen((v) => !v)} />
       {open && pos && (
         <div
           role="menu"
@@ -1065,7 +1088,7 @@ function ExploreMenu({ compact }: { compact?: boolean }) {
             role="menuitem"
             onClick={() => {
               setOpen(false);
-              window.location.hash = 'flow';
+              store.go('explore');
             }}
             className="flex w-full items-center gap-2 rounded-[8px] px-2 text-start hover:bg-white/[0.07]"
             style={{ height: 44, fontSize: 14, color: C.text }}

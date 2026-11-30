@@ -10,13 +10,17 @@
  * محتواه أصلًا، فالتخزين المؤقت سليم بلا أي تحايل.
  */
 
+import CATALOG from '../../public/generated-icons/catalog.json';
+
 const BASE = import.meta.env.BASE_URL || '/';
 
-/** الاسم → الرابط. تبدأ فارغة وتُملأ بعد `loadIcons`. */
-export const iconUrls: Record<string, string> = {};
+/** الاسم → الرابط، من الفهرس المضمَّن في الحزمة — فلا فراغ في أوّل رسم. */
+export const iconUrls: Record<string, string> = Object.fromEntries(
+  Object.entries(CATALOG as Record<string, string>).map(([name, path]) => [name, BASE + path]),
+);
 
 let pending: Promise<void> | null = null;
-let version = 0;
+let version = 1;
 const listeners = new Set<() => void>();
 
 /** رقم يزداد عند كل تحميل — تستعمله الواجهة لإعادة الرسم */

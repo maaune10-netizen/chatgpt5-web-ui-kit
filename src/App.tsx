@@ -44,7 +44,7 @@ export default function App() {
   );
 
   const [theme, setTheme] = useState<'dark' | 'light' | 'auto'>(
-    () => (typeof localStorage !== 'undefined' ? (localStorage.getItem('gpt5.theme') as 'dark' | 'light' | 'auto') : null) || 'auto',
+    () => (typeof localStorage !== 'undefined' ? (localStorage.getItem('gpt5.theme') as 'dark' | 'light' | 'auto') : null) || 'dark',
   );
   /* Ctrl+Shift+D يُظهر زرّ الشاشات المستخرجة */
   useEffect(() => {
@@ -63,6 +63,7 @@ export default function App() {
     const apply = () => {
       const resolved = theme === 'auto' ? (mq.matches ? 'light' : 'dark') : theme;
       document.documentElement.dataset.theme = resolved;
+      try { localStorage.setItem('gpt5.theme', theme); } catch {}
     };
     apply();
     mq.addEventListener('change', apply);
@@ -71,12 +72,25 @@ export default function App() {
 
   const [mode, setMode] = useState<Mode>(() => modeFromHash(typeof location !== 'undefined' ? location.hash.replace('#', '') : ''));
 
+  /* ألوان Appearance المخصّصة تُطبَّق قبل الرسم. */
+  useEffect(() => {
+    try {
+      const accent = localStorage.getItem('settings:appearance:accent');
+      const bg = localStorage.getItem('settings:appearance:background');
+      const fg = localStorage.getItem('settings:appearance:foreground');
+      const root = document.documentElement;
+      if (accent) { root.style.setProperty('--c-accent', accent); root.style.setProperty('--c-blue', accent); }
+      if (bg) root.style.setProperty('--c-body', bg);
+      if (fg) root.style.setProperty('--c-text', fg);
+    } catch {}
+  }, []);
+
   useEffect(() => {
     preloadIcons();
   }, []);
 
   useEffect(() => {
-    if (typeof location !== 'undefined') {
+    if (typeof location !== 'undefined' && !location.pathname.startsWith('/settings')) {
       history.replaceState(null, '', '#' + mode);
     }
   }, [mode]);

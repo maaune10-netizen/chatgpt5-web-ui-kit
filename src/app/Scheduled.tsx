@@ -1,155 +1,167 @@
-import { useState } from 'react';
-import { C } from '../lib/tokens';
-import { Icon } from './Icon';
+import { useEffect, useMemo, useState } from 'react';
+import { Modal, ModalButton } from './settings/Modal';
 
 /*
- * صفحة `/scheduled` — **كل رقم من `capture-23s-53.2mb.json` (حالة #11)**:
- *
- *   الشبكة    707.5 · عرض 728  (كما في /images — نفس الإطار)
- *   الصف      728 × 74
- *   البطاقة   704 × 50  عند +12,+12   ← أي هامش 12 داخل الصف
- *   العنوان   628 × 24  عند +52 أفقيًّا (أي 40 بعد البطاقة)
- *   الوصف     628 × 24  عند +26 رأسيًّا من العنوان
- *   التباعد   74 بالضبط (الصفّ التالي = 74 + السابق)
- *   «Recommended» 160.4 × 32
- *   الكومبوزر placeholder: «Ask ChatGPT to schedule tasks, set reminders, or monitor for updates»
+ * `/scheduled` — مقيسة من الالتقاط الحيّ:
+ *   العنوان 24/500 · بحث 238×36 · زر Add 80×36 أبيض
+ *   الشبكة عمودان 356×61 · فجوة 22 · حدّ متقطّع · نصف قطر 12
+ *   العنوان الفرعي 18/26 · الشرح 14/20 · أيقونة الإيموجي 20
  */
 
-const ROW_H = 74;
-const CARD_INSET = 12;
+type Task = { emoji: string; title: string; body: string };
 
-type Item = { title: string; body: string; emoji: string; active?: string };
-
-/* النصوص **مقروءة من الملفّ**، لا مؤلَّفة */
-const ITEMS: Item[] = [
-  { title: 'Learn a language', emoji: '🎧', body: 'Send me a daily lesson at my level, under ten minutes.', active: 'Active' },
-  { title: 'Find a job', emoji: '💼', body: 'Send me new job matches every Monday and Thursday.' },
-  { title: 'News updates', emoji: '📰', body: 'Send me a daily roundup of news on topics I follow.' },
-  { title: 'Follow a topic', emoji: '🔖', body: 'Alert me to big changes in a subject I care about.' },
-  { title: 'Find new research', emoji: '📊', body: 'Send me new research on topics I care about.' },
-  { title: 'Track industry news', emoji: '📰', body: 'Explain what’s changing in my industry every week.' },
-  { title: 'Plan workouts', emoji: '🏃', body: "Plan my week's workouts around my goals and schedule." },
-  { title: 'Recommend a book', emoji: '📚', body: 'Pick three books for me each month, based on what I’ve read.' },
-  { title: 'Outfit ideas', emoji: '👗', body: 'Pick an outfit from my clothes for each day.' },
-  { title: 'What to watch', emoji: '📺', body: 'Suggest something to watch based on what I liked.' },
+const PRESETS: Task[] = [
+  { emoji: '💎', title: 'News updates', body: 'Send me a daily roundup of news on topics I care about.' },
+  { emoji: '💼', title: 'Find a job', body: 'Send me new job matches every Monday and Thursday.' },
+  { emoji: '🎟️', title: 'Find concerts', body: 'Check weekly for new concerts that match my taste.' },
+  { emoji: '🏢', title: 'Track company news', body: 'Check daily and flag key news about my company.' },
+  { emoji: '📦', title: 'Track packages', body: 'Check my inbox daily for delivery updates, return deadlines, and renewals.' },
+  { emoji: '👕', title: 'Outfit ideas', body: "Pick an outfit from my clothes for each day's weather." },
+  { emoji: '🧪', title: 'Track free trials', body: 'Give me two days to decide whether to keep a service before my trial ends.' },
+  { emoji: '🔔', title: 'Follow a topic', body: 'Alert me to big changes in a subject I care about.' },
+  { emoji: '💰', title: 'Find discounts', body: 'Find me coupons from my favorite stores each week.' },
+  { emoji: '🔖', title: 'Price alerts', body: 'Check prices daily and alert me when my item costs less.' },
 ];
 
-function Row({ item }: { item: Item }) {
-  return (
-    <div style={{ width: 728, height: ROW_H, padding: CARD_INSET, boxSizing: 'border-box', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-      <div
-        style={{
-          width: 704,
-          height: 50,
-          borderRadius: 10,
-          background: 'transparent',
-          paddingInlineStart: 40, /* 52 − 12 */
-          display: 'flex',
-          alignItems: 'flex-start',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        {/* الإيموجي على اليسار — و«+» على اليمين (مقروء من الصورة) */}
-        <span style={{ fontSize: 18, lineHeight: '24px', flex: '0 0 auto' }}>{item.emoji}</span>
-        <div style={{ width: 628 }}>
-          <div style={{ height: 24, fontSize: 14, lineHeight: '20px', color: C.text }}>{item.title}</div>
-          <div style={{ height: 24, fontSize: 14, lineHeight: '20px', color: C.muted, marginTop: 2 }}>{item.body}</div>
-        </div>
-        <span style={{ flex: '0 0 auto', marginTop: 4, opacity: 0.7, display: 'inline-flex' }}>
-          <Icon name="plus" size={20} />
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export function Scheduled() {
-  const [text, setText] = useState('');
+  const [query, setQuery] = useState('');
+  const [addOpen, setAddOpen] = useState(false);
+  const [custom, setCustom] = useState<Task[]>([]);
+  const [draft, setDraft] = useState('');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [freq, setFreq] = useState<'all' | 'daily' | 'weekly'>('all');
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFilterOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const list = useMemo(() => {
+    const all = [...custom, ...PRESETS];
+    const q = query.trim().toLowerCase();
+    let out = q ? all.filter((t) => (t.title + ' ' + t.body).toLowerCase().includes(q)) : all;
+    if (freq !== 'all') out = out.filter((t) => t.body.toLowerCase().includes(freq));
+    return out;
+  }, [custom, query, freq]);
+
+  const create = () => {
+    const text = draft.trim();
+    if (!text) return;
+    setCustom((c) => [{ emoji: '🗓️', title: text.slice(0, 24), body: text }, ...c]);
+    setDraft('');
+    setAddOpen(false);
+  };
+
   return (
-    /*
-     * الترتيب **مقيس**: H1 → +32.8 الوصف → +92.8 الكومبوزر → +24 القسم.
-     * والكومبوزر **فوق** هنا، لا أسفل الصفحة كما في /images.
-     */
-    <div style={{ paddingTop: 82 }}>
-      <div style={{ width: 728, marginInline: 'auto' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <div style={{ width: 488.2 }}>
-            <h1 style={{ fontSize: 24, lineHeight: '28.8px', fontWeight: 400, color: C.text, margin: 0 }}>Scheduled</h1>
-            <div style={{ height: 24, marginTop: 4, fontSize: 14, lineHeight: '20px', color: C.muted }}>
-              Ask ChatGPT to schedule tasks, set reminders, or monitor for updates
-            </div>
+    <div className="h-full overflow-y-auto">
+      <div className="page-pad" style={{ paddingInline: '41px 60px', paddingTop: 28 }}>
+        <div className="flex items-center justify-between gap-3">
+          <h1 style={{ fontSize: 24, lineHeight: '28.8px', fontWeight: 500 }}>Scheduled</h1>
+          <div className="flex items-center gap-2">
+            <button type="button" aria-label="Filter" onClick={() => setFilterOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
+              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M3 5h14M6 10h8M8.5 15h3" strokeLinecap="round" /></svg>
+            </button>
+            <label className="relative flex items-center" style={{ width: 238, height: 36, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.15)' }}>
+              <svg width={16} height={16} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 12, color: 'var(--c-muted)' }}>
+                <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
+              </svg>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search"
+                aria-label="Search scheduled tasks"
+                className="bg-transparent outline-none"
+                style={{ flex: 1, paddingInline: '8px 12px', fontSize: 14 }}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setAddOpen(true)}
+              className="flex items-center justify-center gap-1 rounded-full font-medium"
+              style={{ height: 36, paddingInline: 18, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14 }}
+            >
+              <span aria-hidden style={{ fontSize: 18, lineHeight: 1 }}>+</span>
+              Add
+            </button>
           </div>
-          {/* 85.7 × 28 على حدّ الشبكة الأيمن (1349.8 + 85.7 = 1435.5) */}
-          <button
-            type="button"
-            style={{ width: 85.7, height: 28, borderRadius: 14, fontSize: 14, lineHeight: '20px', color: C.text, background: 'rgba(255,255,255,0.1)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-          >
-            <Icon name="filter" size={14} style={{ opacity: 0.8 }} />
-            Active
-          </button>
         </div>
-        {/*
-         * **الكومبوزر الحقيقي** — لا صناديق فارغة.
-         * مقيس: 728×52، وزرّ + 36×36 عند +8، وأزرار يمينًا 80 و36.
-         */}
-        {/*
-         * **سطر واحد، لا كومبوزر الشات:** + يسارًا · «Schedule a task» ·
-         * ميكروفون · سهم أزرق يمينًا. مقروء من الصورة المرجعية.
-         */}
+        {filterOpen && (
+          <>
+            <div className="fixed inset-0 z-[190]" onClick={() => setFilterOpen(false)} />
+            <div role="menu" className="fixed z-[191] w-44 rounded-xl p-1" style={{ top: 120, right: 220, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+              {(['all', 'daily', 'weekly'] as const).map((f) => (
+                <button key={f} type="button" role="menuitem" onClick={() => { setFreq(f); setFilterOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 capitalize hover:bg-white/10" style={{ height: 36, fontSize: 14 }}>
+                  {f}
+                  {freq === f ? <span style={{ marginInlineStart: 'auto' }}>✓</span> : null}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!query && custom.length === 0 && (
+          <div className="flex flex-col items-center" style={{ marginTop: 28 }}>
+            <svg width={48} height={48} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden style={{ color: 'var(--c-text)' }}>
+              <rect x="9" y="11" width="30" height="29" rx="7" />
+              <path d="M15 7v7M33 7v7M15 25l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <p style={{ marginTop: 16, fontSize: 18, lineHeight: '26px' }}>Schedule a task</p>
+            <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>ChatGPT can take care of ongoing tasks so you don’t have to.</p>
+          </div>
+        )}
+
         <div
           style={{
-            width: 728,
-            height: 52,
-            marginTop: 36,
-            borderRadius: 26,
-            background: '#1b1b1b',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            paddingInline: 8,
+            marginTop: 43,
+            maxWidth: 738,
+            marginInline: 'auto',
+            position: 'relative',
+            left: -11,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+            gap: 20,
           }}
         >
-          <div style={{ width: 36, height: 36, borderRadius: 18, background: 'rgba(255,255,255,0.08)', display: 'grid', placeItems: 'center' }}>
-            <Icon name="plus" size={18} />
-          </div>
-          <input
-            placeholder="Schedule a task"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            style={{ flex: 1, height: 36, background: 'transparent', fontSize: 16, lineHeight: '26px', color: C.text, outline: 'none' }}
-          />
-          <div style={{ width: 36, height: 36, display: 'grid', placeItems: 'center', opacity: 0.75 }}>
-            <Icon name="microphone" size={20} />
-          </div>
-          <div style={{ width: 36, height: 36, borderRadius: 18, background: 'rgb(44,103,197)', display: 'grid', placeItems: 'center' }}>
-            <Icon name="arrowUp" size={18} />
-          </div>
+          {list.map((t) => (
+            <button
+              key={t.title + t.body}
+              type="button"
+              onClick={() => { setDraft(t.body); setAddOpen(true); }}
+              className="text-start transition-colors hover:bg-white/[0.03]"
+              style={{ minHeight: 108, border: '1px dashed rgba(255,255,255,0.15)', borderRadius: 24, padding: 16, display: 'flex', gap: 12 }}
+            >
+              <span aria-hidden style={{ fontSize: 20, lineHeight: '24px', flex: 'none' }}>{t.emoji}</span>
+              <span className="min-w-0">
+                <span style={{ display: 'block', fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{t.title}</span>
+                <span style={{ display: 'block', fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{t.body}</span>
+              </span>
+            </button>
+          ))}
         </div>
       </div>
-      {/* 24 من أسفل الكومبوزر إلى «Recommended» */}
-      <div style={{ width: 728, marginInline: 'auto', marginTop: 24, paddingBottom: 140 }}>
-        {/* المرجَع: «Recommended ⌄» **نصًّا** بلا حبّة ولا إطار */}
-        <button
-          type="button"
-          style={{
-            height: 32,
-            marginBottom: 8,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 14,
-            lineHeight: '20px',
-            color: C.text,
-          }}
-        >
-          Recommended
-          <Icon name="chevronDown" size={16} style={{ opacity: 0.7 }} />
-        </button>
-        {ITEMS.map((it) => (
-          <Row key={it.title} item={it} />
-        ))}
-      </div>
+
+      {addOpen && (
+        <Modal title="Schedule a task" width={680} height={518} onClose={() => setAddOpen(false)}
+          footer={<><ModalButton onClick={() => setAddOpen(false)}>Cancel</ModalButton><ModalButton primary onClick={create}>Create</ModalButton></>}>
+          <textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="What should ChatGPT do?"
+            aria-label="Task prompt"
+            style={{ width: '100%', minHeight: 120, borderRadius: 16, background: 'rgb(48,48,48)', padding: 12, fontSize: 14, lineHeight: '20px', outline: 'none', resize: 'vertical' }}
+          />
+          <p style={{ marginTop: 18, fontSize: 14, fontWeight: 500 }}>Repeat task</p>
+          {[['Repeat', 'Daily'], ['Time', '9:00 AM'], ['End repeat', 'Never']].map(([label, value]) => (
+            <div key={label} className="flex items-center justify-between" style={{ height: 44, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+              <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>{label}</span>
+              <span style={{ fontSize: 14 }}>{value} ›</span>
+            </div>
+          ))}
+          <button type="button" className="mt-3 flex items-center gap-1" style={{ fontSize: 14, color: 'var(--c-blue)' }}>
+            Advanced <span aria-hidden>›</span>
+          </button>
+        </Modal>
+      )}
     </div>
   );
 }

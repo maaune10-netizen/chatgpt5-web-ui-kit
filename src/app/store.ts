@@ -116,6 +116,12 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
   return data as T;
 }
 
+const syncUrl = (path: string) => {
+  try {
+    if (window.location.pathname !== path) window.history.pushState({}, '', path);
+  } catch {}
+};
+
 export const uid = (p = 'id'): string =>
   `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -223,6 +229,7 @@ export function useStore() {
           return local.id;
         }
         patch((s) => ({ ...s, temporary: false, tempConv: null, activeId: local.id, view: 'chat', viewArg: null }));
+        if (!projectId) syncUrl('/');
         try {
           const saved = await req<Conversation>('POST', '/conversations', { id: local.id, title: local.title, projectId, model: state.model });
           /*
@@ -248,9 +255,11 @@ export function useStore() {
 
       openChat(id: string) {
         patch((s) => ({ ...s, temporary: false, tempConv: null, activeId: id, view: 'chat', viewArg: null }));
+        syncUrl(`/c/${id}`);
       },
       closeChat() {
         patch((s) => ({ ...s, activeId: null }));
+        syncUrl('/');
       },
 
       async renameChat(id: string, title: string) {

@@ -1,16 +1,25 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Images } from './Images';
 import { Scheduled } from './Scheduled';
+import { PluginsPage } from './Plugins';
+import { VoiceMode } from './VoiceMode';
+
+const draftKey = (id?: string | null) => `gpt5.draft.${id || 'new'}`;
+import { TempChatModal } from './TempChatModal';
+import { NewProjectModal } from './NewProjectModal';
 import { Icon } from './Icon';
+import { LiveIcon } from './LiveIcon';
 import { Sidebar } from './Sidebar';
 import { Composer } from './Composer';
 import { NewChat } from './NewChat';
-import { SiteIcon, Tip } from './ui';
+import { Tip } from './ui';
 import { WorkDialog } from './WorkDialog';
 import { MessageRow } from './Message';
 import { AccountMenu } from './AccountMenu';
-import { SettingsModal } from './Settings';
-import { LoginModal, SearchModal, ShareModal, UpgradeModal } from './Modals';
+import { SettingsPage } from './SettingsPage';
+import { ProfilePage } from './ProfilePage';
+import { LoginModal, SearchModal, ShareModal } from './Modals';
+import { UpgradePage } from './Upgrade';
 import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
 import { GenUIContext, GenUIPanel, preloadGenUI } from './genui-shared';
 import { NotBuilt } from './NotBuilt';
@@ -42,8 +51,14 @@ function citationsFrom(text: string): Citation[] {
   return out;
 }
 
+/** `/settings` أو `/settings/account` → اسم القسم؛ وأي مسار آخر → null */
+function settingsSectionFromPath(): string | null {
+  const m = /^\/settings(?:\/([^/]+))?\/?$/.exec(location.pathname);
+  return m ? m[1] || 'account' : null;
+}
+
 export function ChatApp({
-  theme = 'auto',
+  theme = 'dark',
   onTheme = () => {},
 }: {
   theme?: 'dark' | 'light' | 'auto';
@@ -53,7 +68,11 @@ export function ChatApp({
   const { state } = store;
   const signedIn = state.signedIn;
 
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('gpt5.sidebar.collapsed') === '1'; } catch { return false; } });
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [tempPromptOpen, setTempPromptOpen] = useState(false);
+  const [projectOpen, setProjectOpen] = useState(false);
+  const [shareToast, setShareToast] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
   /*
    * الشاشات الضيّقة: الشريط يصير درجًا منسدلًا لا عمودًا.
@@ -72,26 +91,91 @@ export function ChatApp({
   useEffect(() => {
     if (narrow) setCollapsed(true);
   }, [narrow]);
+  useEffect(() => {
+    if (narrow) setCollapsed(true);
+  }, [state.view, narrow]);
+  const autoCollapsed = useRef(false);
+  const prevView = useRef(state.view);
+  useEffect(() => {
+    const gallery = ['images', 'scheduled', 'library', 'plugins', 'explore'].includes(state.view) || voiceOpen;
+    const wasGallery = ['images', 'scheduled', 'library', 'plugins', 'explore'].includes(prevView.current) || false;
+    if (gallery && !wasGallery && !narrow && !collapsed) {
+      autoCollapsed.current = true;
+      setCollapsed(true);
+    } else if (!gallery && autoCollapsed.current) {
+      autoCollapsed.current = false;
+      setCollapsed(false);
+    }
+    prevView.current = state.view;
+  }, [state.view, narrow, collapsed, voiceOpen]);
   /*
    * عرض الشريط — يُسحب ويُحفظ.
    * منفصل عن الطيّ: الطيّ يخفيه كاملًا، والسحب يضيّقه أو يوسّعه.
    */
   const [sidebarW, setSidebarW] = useState(() => {
     const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem('gpt5.sidebar.width')) : 0;
-    return v >= 200 && v <= 460 ? v : 240; // ٢٤٠ = مقيس من الموقع
+    return v >= 240 && v <= 480 ? v : 240; // عرض الشريط متغيّر ويُحفظ
   });
   /* عرض الشريط في متغيّر — تقرأه العناصر الثابتة كي تتوسّط المحتوى لا الشاشة */
   useEffect(() => {
-    document.documentElement.style.setProperty('--gpt5-sidebar-w', `${collapsed ? 52 : sidebarW}px`);
+    document.documentElement.style.setProperty('--gpt5-sidebar-w', `${collapsed ? 63 : sidebarW}px`);
+    try { localStorage.setItem('gpt5.sidebar.collapsed', collapsed ? '1' : '0'); } catch {}
   }, [sidebarW, collapsed]);
 
   const [input, setInput] = useState('');
   const [streaming, setStreaming] = useState(false);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
+  const [profileOpen, setProfileOpen] = useState(() => typeof location !== 'undefined' && location.pathname === '/profile');
   const [searchOpen, setSearchOpen] = useState(false);
+
+  const openSettings = useCallback((slug = 'account') => {
+    window.history.pushState({}, '', '/settings/' + slug);
+    setProfileOpen(false);
+    setSettingsSection(slug);
+  }, []);
+  const closeSettings = useCallback(() => {
+    window.history.pushState({}, '', '/');
+    setSettingsSection(null);
+  }, []);
+  useEffect(() => {
+    const onPop = () => {
+      setSettingsSection(settingsSectionFromPath());
+      setProfileOpen(location.pathname === '/profile');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const openProfile = useCallback(() => {
+    window.history.pushState({}, '', '/profile');
+    setSettingsSection(null);
+    setProfileOpen(true);
+  }, []);
+  /* أي تنقّل من الشريط يغادر البروفايل — كما يفعل الموقع. */
+  useEffect(() => {
+    if (!profileOpen) return;
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t || !t.closest('aside')) return;
+      if (t.closest('[aria-label="Open profile menu"]')) return;
+      setProfileOpen(false);
+      if (location.pathname === '/profile') window.history.pushState({}, '', '/');
+    };
+    document.addEventListener('mousedown', onDown, true);
+    return () => document.removeEventListener('mousedown', onDown, true);
+  }, [profileOpen]);
   const [shareFor, setShareFor] = useState<string | null>(null);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [headerMenu, setHeaderMenu] = useState(false);
+  useEffect(() => {
+    const openFromPath = () => {
+      const m = /^\/c\/([^/?#]+)/.exec(window.location.pathname);
+      if (m && m[1] && store.state.conversations.some((c) => c.id === m[1])) store.openChat(m[1]);
+    };
+    if (store.state.ready) openFromPath();
+    window.addEventListener('popstate', openFromPath);
+    return () => window.removeEventListener('popstate', openFromPath);
+  }, [store.state.ready, store.state.conversations]);
   const [loginOpen, setLoginOpen] = useState(false);
   const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
   const [fileViewer, setFileViewer] = useState<LibraryItem | null>(null);
@@ -103,8 +187,21 @@ export function ChatApp({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [stick, setStick] = useState(true);
 
+  const shareLink = useCallback((id: string) => {
+    try { void navigator.clipboard.writeText(`${location.origin}/c/${id}`); } catch {}
+    setShareToast(true);
+  }, []);
+
   const conv = store.active;
   const isEmpty = !conv || conv.messages.length === 0;
+  const draftId = conv?.id ?? null;
+  useEffect(() => {
+    try { setInput(localStorage.getItem(draftKey(draftId)) || ''); } catch {}
+  }, [draftId]);
+  const updateInput = (v: string) => {
+    setInput(v);
+    try { localStorage.setItem(draftKey(draftId), v); } catch {}
+  };
 
   /* لا ننشئ محادثة عند الإقلاع — تُنشأ عند أول رسالة. وإلا امتلأ الشريط بمحادثات فارغة. */
 
@@ -133,7 +230,7 @@ export function ChatApp({
   const run = useCallback(
     async (convId: string, msgs: Message[]) => {
       if (!isConfigured(config)) {
-        setSettingsOpen(true);
+        openSettings('developer');
         return;
       }
       const assistantId = await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
@@ -253,21 +350,16 @@ export function ChatApp({
         return;
       }
       const convId = conv?.id ?? (await store.newChat());
+      if (!conv?.id) { try { if (window.location.pathname !== `/c/${convId}`) window.history.pushState({}, '', `/c/${convId}`); } catch {} }
       const base = conv?.id ? conv.messages : [];
       void store.addMessage(convId, { role: 'user', content: body, image });
       setInput('');
+      try { localStorage.removeItem(draftKey(conv?.id)); } catch {}
       setStick(true);
       void run(convId, [...base, { id: 'tmp', role: 'user', content: body, createdAt: Date.now() }]);
     },
     [conv, input, run, signedIn, store],
   );
-
-  const retry = (i: number) => {
-    if (!conv) return;
-    const before = conv.messages.slice(0, i);
-    store.removeMessagesFrom(conv.id, conv.messages[i].id);
-    void run(conv.id, before);
-  };
 
   const onAttach = async (files: File[]) => {
     let firstImage: string | undefined;
@@ -301,10 +393,34 @@ export function ChatApp({
   };
 
   useEffect(() => {
+    const openVoice = () => setVoiceOpen(true);
+    const openProject = () => setProjectOpen(true);
+    const onDraft = (e: Event) => { const t = String((e as CustomEvent).detail || ''); store.go('chat'); window.setTimeout(() => { setInput(t); try { localStorage.setItem(draftKey(store.active?.id ?? null), t); } catch {} }, 30); };
+    window.addEventListener('gpt5:draft', onDraft as EventListener);
+    window.addEventListener('gpt5:voice', openVoice);
+    try { if (new URLSearchParams(location.search).get('voice') === '1') setVoiceOpen(true); } catch {}
+    window.addEventListener('gpt5:newproject', openProject);
+    return () => { window.removeEventListener('gpt5:voice', openVoice); window.removeEventListener('gpt5:newproject', openProject); window.removeEventListener('gpt5:draft', onDraft as EventListener); };
+  }, []);
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      const t = String((e as CustomEvent).detail || '').trim();
+      if (!t) return;
+      store.go('chat');
+      window.setTimeout(() => void send(t), 30);
+    };
+    window.addEventListener('gpt5:prompt', onPrompt as EventListener);
+    return () => window.removeEventListener('gpt5:prompt', onPrompt as EventListener);
+  }, [send, store]);
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'o') {
         e.preventDefault();
         store.newChat();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setCollapsed((v) => !v);
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -343,6 +459,20 @@ export function ChatApp({
     />
   );
 
+  if (settingsSection) {
+    return (
+      <SettingsPage
+        section={settingsSection}
+        onSection={openSettings}
+        onBack={closeSettings}
+        config={config}
+        onConfig={setCfg}
+        theme={theme}
+        onTheme={onTheme}
+      />
+    );
+  }
+
   return (
     /*
      * الجسر إلى عارض OpenUI: زرّ في واجهة مولَّدة يُرسل رسالة،
@@ -368,8 +498,8 @@ export function ChatApp({
         onOpenAccount={setAccountAt}
         onUpgrade={() => setUpgradeOpen(true)}
         onLogin={() => setLoginOpen(true)}
-        onShare={(id) => setShareFor(id)}
-        onSettings={() => setSettingsOpen(true)}
+        onShare={(id) => shareLink(id)}
+        onSettings={() => openSettings('account')}
       />
 
       {/* حاجب يُغلق الدرج بالنقر — على الضيّق فقط */}
@@ -384,9 +514,9 @@ export function ChatApp({
          * إن `h1` عند `y=24` — أي لا شيء فوقه. وإبقاء الترويسة يدفعها إلى 78.
          */}
         <header
-          className="relative flex shrink-0 items-center justify-between px-3"
+          className="relative flex shrink-0 items-center justify-between px-2"
           style={{
-            height: state.view === 'images' || state.view === 'scheduled' ? 0 : L.headerH,
+            height: profileOpen || (['images', 'scheduled', 'library', 'plugins', 'explore'].includes(state.view) && !narrow) ? 0 : L.headerH,
             overflow: 'hidden',
           }}
         >
@@ -396,6 +526,9 @@ export function ChatApp({
               يظهر هنا أيضًا فيصير اثنين. ويبقى هنا للجوال وحده، لأنّ الشريط
               يصير درجًا مخفيًّا.
             */}
+            {!isEmpty && conv ? (
+              <div className="min-w-0 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
+            ) : null}
             {signedIn && narrow && (
               <button
                 type="button"
@@ -412,106 +545,52 @@ export function ChatApp({
             */}
           </div>
 
-          {/*
-            المفتاح المقطعي `Chat | Work` — موسّط في الترويسة.
-            ومقيس من اللقطة: الحاوية #f4f4f4، والقرص النشط أبيض بظلّ خفيف.
-            و«Work» مُعطَّل: ليس سطحًا في هذه النسخة، ولا نُظهر سطحًا وهميًّا.
-          */}
-          {signedIn && (
-            <div
-              className="composer-mode absolute left-1/2 flex -translate-x-1/2 items-center"
-              style={{ background: C.segment, height: 36, borderRadius: 9999, padding: 0 }}
-              /* مقيس: DIV role=group «Composer mode» 224×36 */
-              role="group"
-              aria-label="Composer mode"
-            >
-              {/*
-                مقيس من capture على `/`: الحاوية 224×36 @ (773,8)، والنصفان
-                112×36 — لا 32 مع حشو. والنشط أبيض صافٍ، والخامل rgb(205,205,205).
-              */}
-              <Tip label="Ask questions">
-              <button
-                type="button"
-                role="tab"
-                aria-selected
-                className="text-sm font-medium"
-                style={{ width: 112, height: 36, borderRadius: 9999, background: 'var(--c-modal)', color: '#ffffff' }}
-              >
-                Chat
-              </button>
-              </Tip>
-              <Tip label="Get tasks done with your files and apps">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={false}
-                onClick={() => setWorkOpen(true)}
-                className="flex items-center justify-center gap-1.5 text-sm font-medium"
-                /* رماديّ: يحتاج Plus — لا بلون التبويب العاديّ */
-                style={{ position: 'relative', width: 112, height: 36, borderRadius: 9999, color: C.dim }}
-              >
-                <SiteIcon name="diamond-sparkle-light-20" size={20} />
-                Work
-                {/* مقيس: SPAN 1×1 — نصّ لقارئ الشاشة، لا مرئيّ */}
-                <span
-                  /* مقيس: 1×1 عند x=1102 داخل نصف يبدأ 1076 ← 26 من بدايته */
-                  style={{ position: 'absolute', insetInlineStart: 26, top: 18, width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' }}
-                >
-                  Requires upgrade
-                </span>
-              </button>
-              </Tip>
-            </div>
-          )}
-
           <div className="flex items-center gap-2">
             {signedIn ? (
               <>
-                {/*
-                  مقيس على `/`: 104×34 @ (1374,9) · 14/20 w500 · rgb(99,168,248).
-                  نصّ أزرق بلا خلفية — لا شرارة ولا قرص.
-                */}
-                <button
-                  type="button"
-                  onClick={() => void store.newChat(null, true)}
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  style={{ width: 104, height: 34, color: 'rgb(99, 168, 248)', fontSize: 14, lineHeight: '20px', fontWeight: 500, display: 'none' }}
-                />
-                {/* مقيس: التلميح نفسه «Temporary chat» — 14/600 على rgb(48,48,48).
-                    و«Turn off temporary chat» هي بند القائمة بعد النقر، لا التلميح. */}
-                {/*
-                  مقيس: 1756,9 · 104×34 · 14/20 w500 · rgb(99,168,248).
-                  وجوده مؤكَّد في الالتقاط الكامل — فأُعيد.
-                */}
                 <button
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
-                  className="flex items-center justify-center transition-opacity hover:opacity-90"
-                  style={{ width: 104, height: 34, color: 'rgb(99, 168, 248)', fontSize: 14, lineHeight: '20px', fontWeight: 500 }}
+                  className="flex items-center justify-center gap-1 rounded-lg transition-colors hover:bg-white/10"
+                  style={{ height: 34, paddingInline: 12, color: 'var(--c-text)', fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
                 >
-                  Upgrade
+                  <LiveIcon name="gift" size={20} style={{ color: 'rgb(74, 158, 247)' }} />
+                  Free offer
                 </button>
-                <Tip label="Temporary chat" align="end">
-                <button
-                  type="button"
-                  onClick={() => void store.newChat(null, true)}
-                  aria-label="Temporary chat"
-                  className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
-                  style={{ color: C.muted }}
-                >
-                  <Icon name="temporaryChat" size={20} />
-                </button>
-                </Tip>
-                {/*
-                  «Share» كان هنا — **وليس في الموقع**. وأقصى الطرف هو
-                  `Temporary chat` ولا شيء بعده. والمشاركة تبقى في قائمة
-                  المحادثة، لا في الترويسة.
-                */}
-                {/*
-                  أيقونة الإعدادات كانت هنا — وليست في الترويسة في الموقع.
-                  والإعدادات تبقى في مكانها الطبيعي: قائمة الحساب أسفل الشريط.
-                */}
+                {!isEmpty && conv ? (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="More"
+                      onClick={() => setHeaderMenu((v) => !v)}
+                      className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
+                      style={{ color: C.text }}
+                    >
+                      <Icon name="overflow" size={20} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Share"
+                      onClick={() => shareLink(conv.id)}
+                      className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
+                      style={{ color: C.text }}
+                    >
+                      <Icon name="share" size={20} />
+                    </button>
+                  </>
+                ) : (
+                  <Tip label="Temporary chat" align="end">
+                    <button
+                      type="button"
+                      onClick={() => setTempPromptOpen(true)}
+                      aria-label="Temporary chat"
+                      className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
+                      style={{ color: C.muted }}
+                    >
+                      <LiveIcon name="incognito" size={20} />
+                    </button>
+                  </Tip>
+                )}
               </>
             ) : (
               /* الوضع غير المسجَّل: زرّا الدخول في الترويسة — من New Chat - Logged Out */
@@ -541,12 +620,41 @@ export function ChatApp({
           </div>
 
         </header>
+        {headerMenu && conv && (
+          <>
+            <div className="fixed inset-0 z-[90]" onClick={() => setHeaderMenu(false)} />
+            <div
+              className="absolute end-3 z-[91] w-44 overflow-hidden rounded-xl py-1"
+              style={{ top: 48, background: C.menu, border: `1px solid ${C.line}`, boxShadow: 'var(--c-shadow-menu)' }}
+              role="menu"
+            >
+              {[
+                ['Share', () => setShareFor(conv.id)],
+                ['Rename', () => { const t = window.prompt('Rename chat', conv.title); if (t) void store.renameChat(conv.id, t); }],
+                ['Delete', () => { if (window.confirm('Delete this chat?')) void store.deleteChat(conv.id); }],
+              ].map(([label, run]) => (
+                <button
+                  key={label as string}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setHeaderMenu(false); (run as () => void)(); }}
+                  className="flex w-full items-center px-3 py-2 text-start hover:bg-white/10"
+                  style={{ fontSize: 14, color: C.text }}
+                >
+                  {label as string}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
         {/*
          * **المحتوى وحده ينزلق.** بلا هذه الحاوية ينمو المستند فينزلق الشريط
          * الجانبي معه — وهو ثابت في الموقع.
          */}
-        {state.view === 'images' ? (
+        {profileOpen ? (
+          <ProfilePage onEdit={() => openSettings('profile')} />
+        ) : state.view === 'images' ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
             <Images />
           </div>
@@ -554,7 +662,11 @@ export function ChatApp({
           <div className="min-h-0 flex-1 overflow-y-auto">
             <Scheduled />
           </div>
-        ) : (['plugins', 'codex', 'explore'] as const).includes(state.view as never) ? (
+         ) : state.view === 'plugins' ? (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <PluginsPage />
+          </div>
+        ) : (['codex', 'explore'] as const).includes(state.view as never) ? (
           <NotBuilt
             title={
               {
@@ -585,7 +697,7 @@ export function ChatApp({
             <NewChat
               signedIn={signedIn}
               value={input}
-              onChange={setInput}
+              onChange={updateInput}
               onSend={(t) => void send(t)}
               onStop={() => streamRef.current?.stop()}
               streaming={streaming}
@@ -593,7 +705,7 @@ export function ChatApp({
                * النقر على اقتراح **يُعبّئ الحقل ولا يُرسل**: الموقع يكبّر
                * الصندوق في مكانه، ولا يُنزل الشريط بفتح محادثة.
                */
-              onSuggestion={(t) => setInput(t)}
+              onSuggestion={(t) => updateInput(t)}
               onAttach={(f) => void onAttach(f)}
               onAttachText={(t) => void attachText(t)}
               onPasteImage={pasteImage}
@@ -612,16 +724,31 @@ export function ChatApp({
           </>
         ) : (
           <>
-            <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto">
-              <div className="mx-auto px-6 py-4" style={{ maxWidth: L.threadW }}>
-                {conv!.messages.map((m, i) => (
+            <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto" style={{ paddingInline: 30 }}>
+              <div className="mx-auto py-6" style={{ maxWidth: 'min(768px, calc(100vw - 310px))' }}>
+                <div className="flex justify-center" style={{ paddingBottom: 16, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
+                  {new Date(conv!.createdAt).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' }) === 'Invalid Date' ? '' : `${new Date(conv!.createdAt).toDateString() === new Date().toDateString() ? 'Today' : new Date(conv!.createdAt).toLocaleDateString()} ${new Date(conv!.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`}
+                </div>
+                {conv!.messages.map((m, mi) => (
                   <MessageRow
                     key={m.id}
                     m={m}
                     onCopy={() => {}}
-                    onShare={() => setShareFor(conv!.id)}
-                    onRetry={() => retry(i)}
-                    onMore={() => setShareFor(conv!.id)}
+                    onShare={() => shareLink(conv!.id)}
+                    onRetry={() => {
+                      const before = conv!.messages.slice(0, mi);
+                      store.removeMessagesFrom(conv!.id, m.id);
+                      void run(conv!.id, before);
+                    }}
+                    onBranch={() => {
+                      const upto = conv!.messages.slice(0, mi + 1);
+                      void (async () => {
+                        const id = await store.newChat();
+                        for (const msg of upto) {
+                          await store.addMessage(id, { role: msg.role, content: msg.content });
+                        }
+                      })();
+                    }}
                     onOpenImage={(src) => setViewer({ src, title: 'Image' })}
                   />
                 ))}
@@ -651,6 +778,20 @@ export function ChatApp({
         )}
       </div>
 
+      {shareToast && conv ? (
+        <div className="fixed z-[190] flex items-start gap-3" style={{ top: 48, left: '50%', transform: 'translateX(-50%)', width: 572, maxWidth: 'calc(100vw - 32px)', background: 'rgb(15,138,60)', borderRadius: 12, padding: '12px 14px', boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
+          <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="#fff" strokeWidth={1.8} aria-hidden style={{ flex: 'none', marginTop: 2 }}><circle cx="10" cy="10" r="8" /><path d="M6.5 10l2.4 2.4 4.6-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <div className="min-w-0 flex-1">
+            <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500, color: '#fff' }}>Public link copied</p>
+            <p style={{ fontSize: 12, lineHeight: '16px', color: 'rgba(255,255,255,0.85)' }}>Anyone with the link can view this conversation. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>Learn more</a></p>
+          </div>
+          <button type="button" onClick={() => { setShareFor(conv.id); setShareToast(false); }} style={{ height: 28, paddingInline: 12, borderRadius: 9999, background: 'rgba(0,0,0,0.28)', color: '#fff', fontSize: 12, fontWeight: 500, flex: 'none' }}>Manage links</button>
+          <button type="button" aria-label="Dismiss" onClick={() => setShareToast(false)} style={{ color: '#fff', flex: 'none', alignSelf: 'center' }}>
+            <svg width={18} height={18} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+      ) : null}
+
       {/* النوافذ */}
       {accountAt && (
         <AccountMenu
@@ -659,7 +800,7 @@ export function ChatApp({
           onClose={() => setAccountAt(null)}
           onSettings={() => {
             setAccountAt(null);
-            setSettingsOpen(true);
+            openSettings('account');
           }}
           onLibrary={() => {
             setAccountAt(null);
@@ -667,26 +808,29 @@ export function ChatApp({
           }}
           onTemporary={() => {
             setAccountAt(null);
-            void store.newChat(null, true);
+            setTempPromptOpen(true);
           }}
           onUpgrade={() => {
             setAccountAt(null);
             setUpgradeOpen(true);
+          }}
+          onPersonalization={() => {
+            setAccountAt(null);
+            openSettings('personalization');
+          }}
+          onProfile={() => {
+            setAccountAt(null);
+            openProfile();
+          }}
+          onHelp={() => {
+            setAccountAt(null);
+            window.open('https://help.openai.com/', '_blank', 'noopener');
           }}
           onLogout={() => {
             setAccountAt(null);
             store.signOut();
             setLoginOpen(true);
           }}
-        />
-      )}
-      {settingsOpen && (
-        <SettingsModal
-          config={config}
-          onConfig={setCfg}
-          theme={theme}
-          onTheme={onTheme}
-          onClose={() => setSettingsOpen(false)}
         />
       )}
       {searchOpen && (
@@ -699,7 +843,7 @@ export function ChatApp({
           body={shareTarget.messages.map((m) => `${m.role === 'user' ? 'You' : 'ChatGPT'}: ${m.content}`).join('\n\n')}
         />
       )}
-      {upgradeOpen && <UpgradeModal onClose={() => setUpgradeOpen(false)} />}
+      {upgradeOpen && <UpgradePage onClose={() => setUpgradeOpen(false)} />}
       {loginOpen && (
         <LoginModal
           onClose={() => setLoginOpen(false)}
@@ -717,6 +861,14 @@ export function ChatApp({
         </Suspense>
       )}
       {workOpen && <WorkDialog onClose={() => setWorkOpen(false)} />}
+      {voiceOpen && <VoiceMode onClose={() => setVoiceOpen(false)} onSend={(t) => void send(t)} onAttach={(files) => void onAttach(files)} />}
+      {projectOpen && <NewProjectModal onClose={() => setProjectOpen(false)} onCreate={(n) => void store.newProject(n)} />}
+      {tempPromptOpen && (
+        <TempChatModal
+          onClose={() => setTempPromptOpen(false)}
+          onContinue={() => { setTempPromptOpen(false); void store.newChat(null, true); }}
+        />
+      )}
     </div>
     </GenUIContext.Provider>
   );

@@ -17,7 +17,7 @@
   --c-body: #000000;
   --c-sidebar: #000000;
   /* مقيس: أسطح الغامق #212121 · #1b1b1b · #131313 */
-  --c-input: #212121;
+  --c-input: #1b1b1b;
   --c-menu: #353535;
   --c-raised: #1b1b1b;
 
@@ -41,8 +41,8 @@
    */
   --c-segment: rgba(255, 255, 255, 0.08);
   --c-upsell: #373669;
-  --c-user-bubble: #303030;
-  --c-code: #2f2f2f;
+  --c-user-bubble: #173e76;
+  --c-code: #303030;
   --c-danger: #ff8a8a;
 
   /* أسطح النوافذ — كانت مثبّتة فبقيت داكنة في الوضع الفاتح */
@@ -52,6 +52,30 @@
   --c-subtle: rgba(255, 255, 255, 0.03);
   --c-table-line: rgba(255, 255, 255, 0.07);
   --c-code-text: #e6e6e6;
+  --c-bubble-text: #f6fafe;
+  --c-code-border: rgba(255,255,255,0.05);
+  --c-code-kw: #ff7b72;
+  --c-code-fn: #d2a8ff;
+  --c-code-str: #a5d6ff;
+  --c-code-num: #79c0ff;
+  --c-code-comment: #8b949e;
+  --c-code-plain: #ededed;
+  --c-menu-solid: #212121;
+  --c-price-bg: #212121;
+  --c-price-free: #1f1f1f;
+  --c-price-plus-bg: linear-gradient(180deg, #233241 0%, #26476a 100%);
+  --c-price-plus-border: #3f6f9f;
+  --c-price-text: #ffffff;
+  --c-price-muted: #cdcdcd;
+  --c-price-border: rgba(255,255,255,0.15);
+  --c-price-badge-bg: rgba(0,0,0,0.25);
+  --c-price-badge-text: #a4cdfb;
+  --c-price-cta: #1c6ef2;
+  --c-price-strike: #a4cdfb;
+  --c-price-seg-bg: #303030;
+  --c-price-seg-active: #212121;
+  --c-price-seg-text: #ffffff;
+  --c-price-seg-muted: #a0a0a0;
   --c-link: #7ab2ff;
   --c-ok: #8ee6a0;
   --c-placeholder: #8f8f8f;
@@ -95,6 +119,30 @@
   --c-subtle: rgba(0, 0, 0, 0.03);
   --c-table-line: rgba(0, 0, 0, 0.08);
   --c-code-text: #0d0d0d;
+  --c-bubble-text: #0d0d0d;
+  --c-code-border: rgba(0,0,0,0.06);
+  --c-code-kw: #cf222e;
+  --c-code-fn: #8250df;
+  --c-code-str: #0a3069;
+  --c-code-num: #0550ae;
+  --c-code-comment: #6e7781;
+  --c-code-plain: #1f2328;
+  --c-menu-solid: #ffffff;
+  --c-price-bg: #f3f3f3;
+  --c-price-free: #ffffff;
+  --c-price-plus-bg: #e9f1ff;
+  --c-price-plus-border: #a8c7fa;
+  --c-price-text: #0d0d0d;
+  --c-price-muted: #5d5d5d;
+  --c-price-border: #d9d9d9;
+  --c-price-badge-bg: #e8f3fe;
+  --c-price-badge-text: #0b57d0;
+  --c-price-cta: #0285ff;
+  --c-price-strike: #6b6b6b;
+  --c-price-seg-bg: #e3e3e3;
+  --c-price-seg-active: #ffffff;
+  --c-price-seg-text: #0d0d0d;
+  --c-price-seg-muted: #5d5d5d;
   --c-link: #0b5fbf;
   --c-ok: #1a7f37;
   --c-placeholder: #8f8f8f;
@@ -242,22 +290,21 @@ aside[data-collapsed='true'] .side-section {
    * الجوال: `Think` غير موجود إطلاقًا — مقيس عند ٣٩٣: أزرار الصندوق ثلاثة
    * فقط (`+` · `Dictate` · `Start Voice`). ووجوده كان يخنق الحقل إلى ٩٢.
    */
-  .think-btn { display: none !important; }
+  .think-text { display: none; }
+  .app-header > header button[aria-label="Open sidebar"] { margin-inline-start: -8px; }
+  .composer-row button[aria-pressed] { padding-inline: 8px !important; }
 
   /*
    * الجوال: **لا عنوان** — مقيس عند ٣٩٣: لا `H1` في الصفحة إطلاقًا.
    * و`Chat | Work` **موجود** عند x=85 (بعد زرّ الشريط 8..44)، لا موسَّطًا.
    */
-  .home-title { display: none !important; }
+  .home-title { display: flex !important; }
   /*
    * المفتاح **موسَّط** (`85 = (393−224)/2`) — لا مُزاح. والملفّ يضع
    * `Temporary chat` عند 349 أي على الطرف الآخر من نفس الصفّ.
    */
   /* حشو الترويسة ٨: الزرّ عند 8 (مقيس) */
-  .app-header {
-    padding-inline: 0 !important;
-    margin-inline: -4px;
-  }
+  .app-header > header { padding-inline: 16px !important; }
 
   /*
    * الجوال: الصندوق **صفّان** — النصّ فوق، والأزرار تحت.
@@ -265,7 +312,7 @@ aside[data-collapsed='true'] .side-section {
    */
   .composer-row {
     flex-wrap: wrap;
-    row-gap: 6px;
+    row-gap: 8px;
   }
   .composer-row > textarea {
     flex: 1 0 100%;
@@ -280,16 +327,21 @@ aside[data-collapsed='true'] .side-section {
   }
 
   /* حشو المحتوى ١٦ على الجوال — مقيس: زرّ `+` عند 24 (16 + 8) */
-  .home-pad { padding-inline: 12px !important; }
+  .home-pad { padding-inline: 20px !important; }
 
   /* الجوال بلا اقتراحات — مقيس: لا صفوف عند ٣٩٣ */
   .home-suggestions { display: none; }
 
   .home-block {
-    margin-top: auto !important;
-    padding-bottom: 40px;
-    align-self: flex-end;
+    margin-top: 0 !important;
+    padding-bottom: 0;
+    align-self: stretch;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
   }
+  .home-title { margin-top: 37vh; }
+  .home-composer { margin-top: auto !important; margin-inline: -4px; padding-bottom: 24px; }
 }
 
 
@@ -318,3 +370,57 @@ aside[data-collapsed='true'] .side-section {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* settings hover — measured from the live dark page */
+.settings-hover:hover { background: rgba(0, 0, 0, 0.05); }
+[data-theme='dark'] .settings-hover:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* live: sidebar hides below 768px, page content starts at y=72 */
+@media (max-width: 767px) {
+}
+
+/* القيم المقيسة من صفحة الإعدادات الحيّة (الثيم الغامق) */
+[data-theme='dark'] .settings-root {
+  --c-body: #000;
+  --c-sidebar: #000;
+  --c-text: #ededed;
+  --c-muted: #cdcdcd;
+  --c-dim: #afafaf;
+  --c-line: rgba(255, 255, 255, 0.05);
+  --c-raised: #1b1b1b;
+  --c-active: rgba(255, 255, 255, 0.08);
+  --c-hover: rgba(255, 255, 255, 0.1);
+  color-scheme: dark;
+}
+
+.settings-root .settings-pill:hover { background: rgba(255, 255, 255, 0.1) !important; }
+.settings-content { padding: 20px 0 72px; }
+@media (max-width: 1100px) {
+  .settings-content { padding-inline: 24px; }
+}
+@media (max-width: 767px) {
+  .settings-content { padding-inline: 20px; padding-top: 72px; }
+}
+
+.settings-root .settings-hover:hover { background: var(--c-hover) !important; }
+.settings-root button:not(:disabled), .settings-root a, .settings-root [role='switch'], .settings-root select { cursor: pointer; }
+.settings-root button:disabled { cursor: not-allowed; }
+
+.upgrade-inner { padding-inline: 16px; }
+@media (min-width: 900px) { .upgrade-inner { padding-inline: 0; } }
+
+@media (max-width: 899px) { .page-pad { padding-inline: 16px !important; } .plugins-search { position: static !important; margin-top: 12px; width: 100% !important; } .plugins-grid { grid-template-columns: 1fr !important; } .plugin-row { height: auto !important; min-height: 64px; padding-block: 8px; } }
+
+/* حالة التركيز — مقاسة من عناصر الموقع: حلقة خارجية رقيقة */
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, [role='button']:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 2px;
+}
+button:not(:disabled), [role='button'], a { cursor: pointer; }
+button:disabled { cursor: default; }
+
+/* دخول النوافذ — 150ms كما في الأصل */
+[role='dialog'] { animation: dlgIn 150ms cubic-bezier(0.2, 0, 0.2, 1) both; }
+@keyframes dlgIn { from { opacity: 0; } to { opacity: 1; } }

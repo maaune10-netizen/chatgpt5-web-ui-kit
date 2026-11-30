@@ -9,14 +9,16 @@ import { Composer } from './Composer';
  * وثباته في `Image` و`Sketch` وغيرهما — والموضع واحد: داخل الإطار،
  * بين حدّ الشريط وحدّ النافذة، بـ16 على الجانبين.
  */
-export function PageComposer({ placeholder }: { placeholder: string }) {
-  const [text, setText] = React.useState('');
+export function PageComposer({ placeholder, value, onChange }: { placeholder: string; value?: string; onChange?: (v: string) => void }) {
+  const [internal, setInternal] = React.useState('');
+  const text = value ?? internal;
+  const setText = onChange ?? setInternal;
   const [effort, setEffort] = React.useState<'auto' | 'off' | 'low' | 'high' | 'max'>('auto');
   return (
     <div
       style={{
         position: 'fixed',
-        bottom: 24,
+        bottom: 8,
         /*
          * **داخل الإطار لا فوقه:** يبدأ حيث ينتهي الشريط، فيتوسّط المحتوى
          * (692 = 240 + (1672−768)/2) ولا يدخل على الشريط حين تضيق الشاشة.
@@ -34,7 +36,7 @@ export function PageComposer({ placeholder }: { placeholder: string }) {
         <Composer
           value={text}
           onChange={setText}
-          onSend={() => setText('')}
+          onSend={(t) => { setText(''); try { window.dispatchEvent(new CustomEvent('gpt5:prompt', { detail: t || '' })); } catch {} }}
           onStop={() => {}}
           streaming={false}
           placeholder={placeholder}

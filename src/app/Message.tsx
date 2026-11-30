@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
-import { cachedTokens, reasoningTokens, costOf, savings } from '../lib/models';
 import { Markdown } from './Markdown';
-import { C, FONT, T } from '../lib/tokens';
-import type { Message, MsgUsage } from './store';
+import { C, FONT } from '../lib/tokens';
+import type { Message } from './store';
 
 /**
  * رسالة واحدة.
@@ -11,60 +10,31 @@ import type { Message, MsgUsage } from './store';
  * وصف الأزرار في التصميم: نسخ · إعجاب · عدم إعجاب · مشاركة · إعادة · المزيد
  * ثم المصادر. وهذا ترتيبها هنا حرفيًا.
  */
-/**
- * سطر الاستهلاك — يظهر عند المرور بالرسالة، فيُعرف ثمن كل ردّ.
- * ويعرض نسبة الكاش لأنّها الفرق بين فاتورة وفاتورة:
- * قراءة الكاش ٠٫٠٠٣ مقابل ٠٫١٥ للإدخال الطازج — أرخص ٥٠ ضعفًا.
- */
-function UsageLine({ usage, model }: { usage: MsgUsage; model: string }) {
-  const cached = cachedTokens(usage);
-  const prompt = usage.prompt_tokens ?? 0;
-  const out = usage.completion_tokens ?? 0;
-  const think = reasoningTokens(usage);
-  const cost = costOf(usage, model);
-  const saved = savings(usage, model);
-  const pct = prompt > 0 ? Math.round((cached / prompt) * 100) : 0;
-
-  return (
-    <div
-      className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 opacity-0 transition-opacity group-hover/row:opacity-100"
-      style={{ fontSize: 11, color: C.dim }}
-      title={`${prompt.toLocaleString()} input · ${cached.toLocaleString()} from cache · ${out.toLocaleString()} output (${think.toLocaleString()} reasoning)`}
-    >
-      <span>{prompt.toLocaleString()} in</span>
-      <span>{out.toLocaleString()} out</span>
-      {think > 0 && <span style={{ color: C.muted }}>{think.toLocaleString()} thinking</span>}
-      {cached > 0 && (
-        <span style={{ color: 'var(--c-ok)' }}>
-          {pct}% cached · {Math.round(saved * 100)}% saved
-        </span>
-      )}
-      {cost > 0 && <span>${cost < 0.001 ? cost.toFixed(5) : cost.toFixed(4)}</span>}
-    </div>
-  );
-}
-
 export function MessageRow({
   m,
   onCopy,
   onShare,
   onRetry,
-  onMore,
+  onBranch,
   onOpenImage,
 }: {
   m: Message;
   onCopy: () => void;
   onShare: () => void;
-  onRetry: () => void;
-  onMore: () => void;
+  onRetry?: () => void;
+  onBranch?: () => void;
   onOpenImage?: (src: string) => void;
 }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const [copied, setCopied] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [fbOpen, setFbOpen] = useState(false);
+  const [fbPos, setFbPos] = useState<{ left: number; top: number } | null>(null);
+  const [morePos, setMorePos] = useState<{ left: number; top: number } | null>(null);
 
   if (m.role === 'user') {
     return (
-      <div className="group/row flex justify-end py-3">
+      <div className="group/row flex justify-end py-2">
         <div className="max-w-[75%]">
           {m.image && (
             <button type="button" onClick={() => onOpenImage?.(m.image!)} className="mb-2 block overflow-hidden rounded-2xl">
@@ -72,8 +42,8 @@ export function MessageRow({
             </button>
           )}
           <div
-            className="px-4 py-2.5"
-            style={{ background: C.userBubble, borderRadius: 18, fontSize: T.body.size, lineHeight: `${T.body.lh}px`, whiteSpace: 'pre-wrap' }}
+            className="px-4"
+            style={{ background: 'var(--c-user-bubble)', borderRadius: 22, paddingBlock: 10, fontSize: 16, lineHeight: '26px', color: 'var(--c-bubble-text)', whiteSpace: 'pre-wrap' }}
           >
             {m.content}
           </div>
@@ -83,13 +53,14 @@ export function MessageRow({
   }
 
   return (
-    <div className="group/row py-4" style={{ color: C.text }}>
+    <div className="group/row py-5" style={{ color: C.text }}>
       {/* التفكير — مطويّ، فالتفكير ليس جوابًا */}
       {m.reasoning ? <Reasoning text={m.reasoning} live={m.streaming} /> : null}
 
       {m.error ? (
-        <div className="my-2 rounded-xl px-4 py-3" style={{ background: 'color-mix(in srgb, var(--c-danger) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--c-danger) 35%, transparent)' }}>
-          <p style={{ fontSize: 14, color: 'var(--c-danger)' }}>{m.error}</p>
+        <div className="my-2 rounded-xl px-4 py-3" style={{ background: 'color-mix(in srgb, var(--c-danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--c-danger) 30%, transparent)' }} title={m.error}>
+          <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-text)' }}>Something went wrong while generating a response.</p>
+          <p style={{ marginTop: 2, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>The model could not be reached. Try sending the message again.</p>
         </div>
       ) : m.streaming && !m.content ? (
         <Typing />
@@ -118,9 +89,10 @@ export function MessageRow({
 
       {/* صفّ الأزرار — لا يظهر أثناء البثّ */}
       {!m.streaming && !m.error && (
-        <div className="mt-2 flex items-center gap-0.5" style={{ color: C.muted }}>
+        <div className="mt-2 flex items-center" style={{ color: C.muted }}>
           <Action
             name="copy"
+            sprite="codex-icon-clipboard-light-20"
             label={copied ? 'Copied' : 'Copy'}
             onClick={() => {
               void navigator.clipboard.writeText(m.content);
@@ -131,19 +103,63 @@ export function MessageRow({
           />
           <Action
             name="thumbsUp"
-            label="Good response"
-            active={vote === 'up'}
-            onClick={() => setVote(vote === 'up' ? null : 'up')}
+            sprite="codex-icon-thumb-up-light-20"
+            label="Feedback"
+            active={vote !== null}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+              setFbPos({ left: Math.min(r.left, window.innerWidth - 171), top: r.bottom + 5 });
+              setFbOpen((v) => !v);
+            }}
           />
+          {fbOpen && fbPos && (
+            <>
+              <div className="fixed inset-0 z-[190]" onClick={() => setFbOpen(false)} />
+              <div role="menu" className="fixed z-[191] rounded-xl p-1" style={{ left: fbPos.left, top: fbPos.top, width: 159, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+                {[['up', 'Good response'], ['down', 'Bad response']].map(([v, label]) => (
+                  <button key={v} type="button" role="menuitem" onClick={() => { setVote(v as 'up' | 'down'); setFbOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 40, fontSize: 14 }}>
+                    {label}
+                    {vote === v ? <span style={{ marginInlineStart: 'auto' }}>✓</span> : null}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <Action
-            name="thumbsDown"
-            label="Bad response"
-            active={vote === 'down'}
-            onClick={() => setVote(vote === 'down' ? null : 'down')}
+            name="speaker"
+            sprite="codex-icon-speaker-sound-wave-2-light-20"
+            label="Read aloud"
+            onClick={() => {
+              try {
+                const u = new SpeechSynthesisUtterance(m.content);
+                speechSynthesis.cancel();
+                speechSynthesis.speak(u);
+              } catch {}
+            }}
           />
-          <Action name="share" label="Share" onClick={onShare} />
-          <Action name="retry" label="Try again" onClick={onRetry} />
-          <Action name="overflow" label="More actions" onClick={onMore} />
+          <Action name="share" sprite="codex-icon-square-and-arrow-up-right-light-16" label="Share" onClick={onShare} />
+          <Action
+            name="overflow"
+            sprite="codex-icon-ellipsis-horizontal-light-20"
+            label="More actions"
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+              setMorePos({ left: Math.min(r.left, window.innerWidth - 194), top: r.bottom + 5 });
+              setMoreOpen((v) => !v);
+            }}
+          />
+          {moreOpen && morePos && (
+            <>
+              <div className="fixed inset-0 z-[190]" onClick={() => setMoreOpen(false)} />
+              <div role="menu" className="fixed z-[191] overflow-hidden rounded-xl p-1" style={{ left: morePos.left, top: morePos.top, width: 182, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+                <p style={{ height: 56, display: 'flex', alignItems: 'center', paddingInline: 10, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
+                  {new Date(m.createdAt).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })}
+                </p>
+                <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); onRetry?.(); }} className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 36, fontSize: 14 }}>Retry</button>
+                <button type="button" role="menuitem" onClick={() => { setMoreOpen(false); onBranch?.(); }} className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 36, fontSize: 14 }}>Branch in new chat</button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -153,12 +169,6 @@ export function MessageRow({
         </p>
       )}
 
-      {/*
-       * سطر الاستهلاك — يظهر عند المرور بالرسالة فقط، فلا يُشوّش القراءة.
-       * ويعرض نسبة الكاش لأنّها الفرق بين فاتورة وفاتورة: قراءة الكاش
-       * ٠٫٠٠٣ مقابل ٠٫١٥ للإدخال الطازج.
-       */}
-      {m.usage && !m.streaming && <UsageLine usage={m.usage} model={m.model || ''} />}
     </div>
   );
 }
@@ -168,10 +178,12 @@ function Action({
   label,
   onClick,
   active,
+  sprite,
 }: {
   name: string;
+  sprite?: string;
   label: string;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   active?: boolean;
 }) {
   return (
@@ -180,11 +192,17 @@ function Action({
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="grid h-8 w-8 place-items-center rounded-lg transition-colors hover:bg-white/10"
+      className="grid h-7 w-7 place-items-center rounded-lg transition-colors hover:bg-white/10"
       /* التصويت المُختار يُلوَّن بدل فلتر على الرمز */
       style={{ color: active ? 'var(--c-link)' : 'inherit' }}
     >
-      <Icon name={name} size={18} style={{ opacity: active ? 1 : 0.7 }} />
+      {sprite ? (
+        <svg width={20} height={20} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ opacity: active ? 1 : 0.85 }}>
+          <use href={`/home-icons.svg#${sprite}`} />
+        </svg>
+      ) : (
+        <Icon name={name} size={18} style={{ opacity: active ? 1 : 0.7 }} />
+      )}
     </button>
   );
 }

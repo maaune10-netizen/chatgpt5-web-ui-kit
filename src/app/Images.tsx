@@ -1,63 +1,55 @@
-import * as React from 'react';
-import { C } from '../lib/tokens';
+import { useMemo, useState } from 'react';
 import { PageComposer } from './PageComposer';
 
 /*
- * صفحة `/images` — كل رقم فيها **مقيس** من `capture-13s-18.2mb.json` (حالة #9):
- *
- *   التبويبان   Trending 707.5,90.8 90×36 · Templates 801.5,90.8 98.1×36  ← فجوة 4
- *   البطاقة     139.2 × 174  عند 707.5,142.8
- *   الشبكة      ٥ أعمدة · الفرق الأفقي 147.2 (= 139.2 + 8) · الرأسي 182 (= 174 + 8)
- *   الحاوية     728 × 1448  (٥×139.2 + ٤×8 = 728 ✓)
- *   صندوق النصّ  139.2 × 63  عند +111 من أعلى البطاقة
- *   النصّ       115.2 × 19  عند +12 أفقيًّا و+32 رأسيًّا  (= 139.2 − 24 ✓)
- *
- * ولا توجد أرقام مخترعة: ما لم يُقَس مكتوب صريحًا.
+ * `/images` — مقيسة من الالتقاط الحيّ (1280×900):
+ *   الحاوية 1117 = ٥×217 + ٤×8 · البطاقة 217×272 (4/5) · نصف قطر 16
+ *   الرأس 28/600 · التبويبات 36 · الفجوة 8 · شريط الصور أسفلها
+ * والصور نفسها منزّلة من الموقع (`public/images/trending`).
  */
 
-const CARD_W = 139.2;
-const CARD_H = 174;
-const GAP = 8;
-const COLS = 5;
-const GRID_W = COLS * CARD_W + (COLS - 1) * GAP; /* 728 ✓ */
-
-type Card = { title: string; tone: string };
+type Card = { label: string; file: string };
 
 const TRENDING: Card[] = [
-  { title: 'Aerial view', tone: '#3b4a5a' },
-  { title: 'Collector’s tin', tone: '#5a4a3b' },
-  { title: '’80s flashback', tone: '#4a3b5a' },
-  { title: 'Caricature', tone: '#5a3b42' },
-  { title: 'Sketch', tone: '#3b5a4a' },
-  { title: 'Claymation', tone: '#5a553b' },
-  { title: 'Blueprint', tone: '#3b455a' },
-  { title: 'Watercolor', tone: '#4a5a3b' },
-  { title: 'Neon noir', tone: '#3b3b5a' },
-  { title: 'Paper cut', tone: '#5a3b55' },
+  { label: 'Anime reaction GIF', file: '00.webp' },
+  { label: 'Aerial view', file: '01.webp' },
+  { label: 'Collector’s tin', file: '02.webp' },
+  { label: '’80s flashback', file: '03.webp' },
+  { label: 'Caricature', file: '04.webp' },
+  { label: 'Sketch', file: '05.webp' },
+  { label: 'Stickers', file: '06.webp' },
+  { label: 'Photo booth', file: '07.webp' },
+  { label: 'Y2K digicam', file: '08.webp' },
+  { label: 'Anime', file: '09.webp' },
+  { label: '70s portrait', file: '10.webp' },
+  { label: 'Impressionist painting', file: '11.webp' },
+  { label: 'Pin collection', file: '12.webp' },
+  { label: 'Underwater', file: '13.webp' },
+  { label: '3D avatar', file: '14.webp' },
+  { label: 'Acrylic painting', file: '15.webp' },
+  { label: 'Felted miniature', file: '16.webp' },
+  { label: 'Tarot card', file: '17.webp' },
+  { label: 'Statue', file: '18.webp' },
+  { label: 'Claymation world', file: '19.webp' },
 ];
 
-const TEMPLATES: Card[] = [
-  { title: 'Product shot', tone: '#43525a' },
-  { title: 'Book cover', tone: '#5a4b43' },
-  { title: 'Poster', tone: '#4b435a' },
-  { title: 'Icon set', tone: '#5a434b' },
-  { title: 'Logo mark', tone: '#435a4b' },
-];
+const TEMPLATES = TRENDING.slice(0, 10);
 
-function Tab({ label, active, onClick, width }: { label: string; active: boolean; onClick: () => void; width: number }) {
+function Tab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      className="transition-colors"
       style={{
-        width,
         height: 36,
-        borderRadius: 18,
+        paddingInline: 16,
+        borderRadius: 9999,
         fontSize: 14,
         lineHeight: '20px',
         fontWeight: 500,
         background: active ? 'rgba(255,255,255,0.1)' : 'transparent',
-        color: active ? C.text : C.muted,
+        color: active ? 'var(--c-text)' : 'var(--c-muted)',
       }}
     >
       {label}
@@ -65,63 +57,67 @@ function Tab({ label, active, onClick, width }: { label: string; active: boolean
   );
 }
 
-function CardView({ card }: { card: Card }) {
-  return (
-    <button
-      type="button"
-      style={{ width: CARD_W, height: CARD_H, borderRadius: 16, overflow: 'hidden', background: CARD_INK, textAlign: 'start' }}
-    >
-      {/* مساحة الصورة: 111 = 174 − 63 */}
-      <div style={{ height: CARD_H, position: 'relative', background: `linear-gradient(150deg, ${card.tone}, #1b1b1b)` }}>
-        {/*
-         * **العنوان فوق الصورة**، أسفلها يسارًا، أبيض عريض.
-         * كان تحتها في صندوق 63 — والصورة تقول إنّه مطبوع عليها.
-         */}
-        <span
-          style={{
-            position: 'absolute',
-            left: 12,
-            bottom: 12,
-            fontSize: 14,
-            lineHeight: '19px',
-            fontWeight: 500,
-            color: '#fff',
-            textShadow: '0 1px 2px rgba(0,0,0,0.45)',
-            maxWidth: CARD_W - 20,
-          }}
-        >
-          {card.title}
-        </span>
-      </div>
-    </button>
-  );
-}
-
-const CARD_INK = 'rgba(255,255,255,0.06)';
-
 export function Images() {
-  const [tab, setTab] = React.useState<'trending' | 'templates'>('trending');
-  const cards = tab === 'trending' ? TRENDING : TEMPLATES;
+  const [tab, setTab] = useState<'trending' | 'templates' | 'mine'>('trending');
+  const [prompt, setPrompt] = useState('');
+  const cards = useMemo(() => (tab === 'templates' ? TEMPLATES : TRENDING), [tab]);
 
   return (
-    <div style={{ paddingTop: 24 /* مقيس: h1 y=24 */ }}>
-      <div style={{ width: GRID_W, marginInline: 'auto' }}>
-        <h1 style={{ margin: 0, marginBottom: 38, fontSize: 24, lineHeight: '29px', fontWeight: 500, color: C.text }}>Images</h1>
-      </div>
-      <div style={{ width: GRID_W, marginInline: 'auto' }}>
-        <div style={{ display: 'flex', gap: 4, marginBottom: 16 }}>
-          <Tab label="Trending" active={tab === 'trending'} onClick={() => setTab('trending')} width={90} />
-          <Tab label="Templates" active={tab === 'templates'} onClick={() => setTab('templates')} width={98.1} />
+    <div className="h-full overflow-y-auto" style={{ paddingBottom: 96 }}>
+      <div className="page-pad" style={{ paddingInline: 41, paddingTop: 28 }}>
+        <h1 style={{ fontSize: 28, lineHeight: '34px', fontWeight: 600 }}>Images</h1>
+        <div className="flex items-center gap-1" style={{ marginTop: 18 }}>
+          <Tab label="Trending" active={tab === 'trending'} onClick={() => setTab('trending')} />
+          <Tab label="Templates" active={tab === 'templates'} onClick={() => setTab('templates')} />
+          <Tab label="My images" active={tab === 'mine'} onClick={() => setTab('mine')} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: `repeat(${COLS}, ${CARD_W}px)`, gap: GAP }}>
-          {cards.map((c) => (
-            <CardView key={c.title} card={c} />
-          ))}
-        </div>
+
+        {tab === 'mine' ? (
+          <div className="flex flex-col items-center justify-center" style={{ minHeight: 420, textAlign: 'center' }}>
+            <p style={{ fontSize: 16, lineHeight: '26px', fontWeight: 500 }}>No images yet</p>
+            <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Images you create will appear here.</p>
+          </div>
+        ) : (
+          <div
+            style={{
+              marginTop: 12,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+              gap: 8,
+            }}
+          >
+            {cards.map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                onClick={() => setPrompt(`Create an image: ${c.label}`)}
+                aria-label={c.label}
+                className="group relative overflow-hidden text-start"
+                style={{ aspectRatio: '4 / 5', borderRadius: 16, background: 'rgba(255,255,255,0.06)' }}
+              >
+                <img src={`/images/trending/${c.file}`} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.45), transparent 35%)' }} />
+                <span
+                  style={{
+                    position: 'absolute',
+                    insetInline: 12,
+                    bottom: 12,
+                    zIndex: 1,
+                    fontSize: 14,
+                    lineHeight: '19px',
+                    fontWeight: 500,
+                    color: '#fff',
+                    textShadow: '0 1px 3px rgba(0,0,0,0.65)',
+                  }}
+                >
+                  {c.label}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {/* الكومبوزر **ثابت في الصفحات** — مصدره واحد في `PageComposer` */}
-      <PageComposer placeholder="Describe a new image" />
+      <PageComposer placeholder="Describe a new image" value={prompt} onChange={setPrompt} />
     </div>
   );
 }
-

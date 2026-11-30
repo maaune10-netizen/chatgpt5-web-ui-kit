@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { LiveIcon } from './LiveIcon';
 import { Icon } from './Icon';
-import { Tip, SiteIcon } from './ui';
+import { Tip } from './ui';
 import { C, FONT, INPUT_SHADOW, L } from '../lib/tokens';
 
 /**
@@ -16,6 +17,76 @@ const LONG_PASTE = 1000;
  *
  * ويكبر مع النص بدل أن يُمرَّر داخليًا، كما في ChatGPT.
  */
+
+/**
+ * موجة الإملاء — نقاط على خطّ تتذبذب مع الصوت.
+ * الشكل من الالتقاط (canvas 464×34)؛ والاتساع من AnalyserNode إن سُمح،
+ * وإلا تبقى نقاطًا شبه ساكنة كما في اللقطة الصامتة.
+ */
+function DictationWave({ active }: { active: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!active) return;
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    let raf = 0;
+    let stream: MediaStream | null = null;
+    let ac: AudioContext | null = null;
+    let analyser: AnalyserNode | null = null;
+    let data: Uint8Array<ArrayBuffer> | null = null;
+    const started = performance.now();
+    const draw = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 1;
+      const h = cv.clientHeight || 1;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const gap = 5;
+      const count = Math.max(1, Math.floor(w / gap));
+      const mid = h / 2;
+      const t = (performance.now() - started) / 1000;
+      if (analyser && data) analyser.getByteTimeDomainData(data);
+      for (let i = 0; i < count; i++) {
+        let amp = 0;
+        if (data && data.length) {
+          const v = Math.abs(128 - data[Math.floor((i / count) * data.length)]) / 128;
+          amp = Math.max(0, v - 0.012);
+        }
+        if (amp === 0) amp = 0.012 + 0.01 * Math.abs(Math.sin(t * 2 + i * 0.18));
+        const y = mid + Math.sin(t * 4 + i * 0.5) * amp * 9;
+        ctx.beginPath();
+        ctx.arc(i * gap + gap / 2, y, 1 + amp * 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(175,175,175,${Math.min(0.95, 0.38 + amp * 2)})`;
+        ctx.fill();
+      }
+      raf = requestAnimationFrame(draw);
+    };
+    navigator.mediaDevices?.getUserMedia({ audio: true }).then((s) => {
+      stream = s;
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      analyser = ac.createAnalyser();
+      analyser.fftSize = 256;
+      data = new Uint8Array(new ArrayBuffer(analyser.fftSize));
+      ac.createMediaStreamSource(s).connect(analyser);
+    }).catch(() => {});
+    draw();
+    return () => {
+      cancelAnimationFrame(raf);
+      stream?.getTracks().forEach((tr) => tr.stop());
+      void ac?.close();
+    };
+  }, [active]);
+  return <canvas ref={ref} aria-hidden="true" className="h-full w-full" />;
+}
+
 export function Composer({
   value,
   onChange,
@@ -54,10 +125,15 @@ export function Composer({
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
-  const [thinkOpen, setThinkOpen] = useState(false);
   const [dictating, setDictating] = useState(false);
+  const [plusOpen, setPlusOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dictRef = useRef<{ stop: () => void } | null>(null);
+  const valueRef = useRef(value);
+  valueRef.current = value;
   /*
    * النصّ الطويل الملصوق لا يدخل الصندوق بل يصير «مرفقًا» فوقه.
    *
@@ -73,6 +149,56 @@ export function Composer({
    */
   const [longText, setLongText] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!dictating) {
+      dictRef.current?.stop();
+      dictRef.current = null;
+      return;
+    }
+    const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) return;
+    const base = valueRef.current;
+    const rec = new SR();
+    rec.lang = navigator.language || 'en-US';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = (e: any) => {
+      let text = '';
+      for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+      onChange(base ? `${base} ${text}` : text);
+    };
+    rec.onerror = () => setDictating(false);
+    rec.onend = () => setDictating(false);
+    try { rec.start(); } catch { setDictating(false); }
+    dictRef.current = { stop: () => { try { rec.stop(); } catch {} } };
+    return () => { try { rec.stop(); } catch {} };
+  }, [dictating]);
+
+  /* اختصار الإملاء المختار من الإعدادات — يعمل داخل صندوق الكتابة. */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      let sc = 'Off';
+      try { sc = localStorage.getItem('settings:dictateShortcut') || 'Off'; } catch {}
+      if (e.key === 'Escape' && dictating) { setDictating(false); return; }
+      if (sc === 'Ctrl+Shift+D' && (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setDictating((v) => !v);
+      } else if (sc === 'Caps Lock' && e.key === 'CapsLock') {
+        setDictating((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dictating]);
+
+  useEffect(() => {
+    if (!plusOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPlusOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [plusOpen]);
+
   /* يكبر حتى 200px ثم يُمرَّر */
   useEffect(() => {
     const el = ref.current;
@@ -86,7 +212,21 @@ export function Composer({
   const canSend = outgoing.trim().length > 0 && !streaming && !disabled;
 
   return (
-    <div className="mx-auto w-full" style={{ maxWidth: L.inputW }}>
+    <div ref={boxRef} className="mx-auto w-full" style={{ maxWidth: 'min(768px, calc(100vw - 310px))', position: 'relative' }}
+      onDragOver={(e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => { e.preventDefault(); setDragging(false); const files = Array.from(e.dataTransfer?.files || []); if (files.length) onAttach?.(files); }}
+    >
+      {showDisclaimer && (
+        <p className="text-center" style={{ fontSize: 12, lineHeight: '16px', color: C.muted, padding: '0 16px 8px' }}>
+          ChatGPT can make mistakes. Check important info.
+        </p>
+      )}
+      {dragging && (
+        <div className="absolute inset-0 z-[5] grid place-items-center rounded-[26px]" style={{ border: '2px dashed rgba(255,255,255,0.35)', background: 'rgba(27,27,27,0.92)' }}>
+          <span style={{ fontSize: 16, color: 'var(--c-text)' }}>Drop files to attach</span>
+        </div>
+      )}
       <div
         className="flex flex-col px-3 transition-shadow"
         style={{
@@ -172,9 +312,38 @@ export function Composer({
           ولم تُسجَّل «موجة أعمدة» — فالتي بنيتها من الوصف كانت اختراعًا.
         */}
         {dictating && (
-          <div className="composer-dictation flex items-center gap-3" style={{ height: 36, paddingInline: 4 }}>
-            <span className="dictation-spin" aria-hidden="true" />
-            <span style={{ fontSize: 16, lineHeight: '26px', color: 'rgb(99, 168, 248)' }}>Listening…</span>
+          <div className="composer-dictation flex items-center gap-2" style={{ height: 36, marginInline: -4 }}>
+            <button
+              type="button"
+              aria-label="Cancel dictation"
+              onClick={() => setDictating(false)}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/10"
+              style={{ border: '1px solid rgba(255,255,255,0.15)' }}
+            >
+              <Icon name="close" size={20} />
+            </button>
+            <div className="flex h-9 min-w-0 flex-1 items-center" aria-label="Show live transcription">
+              <DictationWave active={dictating} />
+            </div>
+            <button
+              type="button"
+              aria-label="Stop dictation"
+              onClick={() => setDictating(false)}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors hover:bg-white/15"
+              style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}
+            >
+              <span style={{ width: 11, height: 11, background: '#fff', borderRadius: 1.5, display: 'block' }} />
+            </button>
+            <button
+              type="button"
+              aria-label="Send"
+              disabled={!canSend}
+              onClick={() => { onSend(outgoing); setLongText(null); setDictating(false); }}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-opacity disabled:opacity-40"
+              style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
+            >
+              <Icon name="arrowUp" size={20} />
+            </button>
           </div>
         )}
 
@@ -182,11 +351,63 @@ export function Composer({
         <button
           type="button"
           title="Add photos & files"
-          onClick={() => fileRef.current?.click()}
-          className="grid h-8 w-8 shrink-0 place-items-center self-end rounded-full hover:bg-white/10"
+          aria-label="Add files and more"
+          aria-expanded={plusOpen}
+          onClick={() => setPlusOpen((v) => !v)}
+          className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10"
+          style={{ color: C.text }}
         >
-          <Icon name="add" size={20} />
+          <LiveIcon name="plus" size={20} />
         </button>
+        {plusOpen && (
+          <>
+            <div className="fixed inset-0 z-[70]" onClick={() => setPlusOpen(false)} />
+            <div
+              className="absolute z-[71] overflow-y-auto"
+              style={{
+                left: 8,
+                width: 'calc(100% - 18px)',
+                ...(boxRef.current && boxRef.current.getBoundingClientRect().top > window.innerHeight - 430 ? { bottom: 'calc(100% + 13px)' } : { top: 'calc(100% + 13px)' }),
+                maxHeight: 360,
+                background: 'var(--c-menu-solid)',
+                borderRadius: 20,
+                padding: 4,
+                boxShadow: 'inset 0 0 1px 1px rgba(255,255,255,0.10), 0 12px 32px rgba(0,0,0,0.45)',
+              }}
+              role="menu"
+            >
+              {[
+                ['photo', 'Add photos & files', 'Upload from computer', () => fileRef.current?.click()],
+                ['folder', 'Add from library', 'Browse and search your files', () => {}],
+                ['image', 'Create image', 'Visualize anything', () => onChange('Create an image of ')],
+                ['globe', 'Web search', 'Find real-time news and info', () => onChange('Search the web for ')],
+                ['folderOpen', 'Work in a project', 'Start a chat in a project', () => {}],
+                ['research', 'Deep research', 'Get a detailed report', () => onChange('Do deep research on ')],
+                ['sketch', 'Sketch', 'Draw and attach an image', () => onChange('Draw ')],
+                ['brain2', 'Thinking', thinking === 'high' || thinking === 'max' ? 'Selected' : 'Get a smarter answer', () => onThinking?.(thinking === 'high' || thinking === 'max' ? 'auto' : 'high')],
+                ['plugins', 'OpenAI Platform', 'Manage OpenAI API keys and view organization billing and API usage.', () => window.open('https://platform.openai.com', '_blank', 'noopener')],
+              ].map(([icon, title, desc, run]) => (
+                <button
+                  key={title as string}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setPlusOpen(false); (run as () => void)(); }}
+                  className="flex w-full items-center gap-2 rounded-xl px-2 text-start transition-colors hover:bg-white/10"
+                  style={{ height: 36, fontSize: 14, lineHeight: '20px', color: C.text }}
+                >
+                  <span style={{ width: 20, height: 20, display: 'grid', placeItems: 'center', color: C.text }}>
+                    {icon === 'brain2' ? <LiveIcon name="brain" size={20} /> : <MenuGlyph name={icon as string} />}
+                  </span>
+                  <span style={{ whiteSpace: 'nowrap' }}>{title as string}</span>
+                  <span style={{ color: C.muted, fontSize: 12, lineHeight: '16px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{desc as string}</span>
+                </button>
+              ))}
+              <div className="px-2 pb-2 pt-1">
+                <input placeholder="Type to search plugins" aria-label="Type to search plugins" style={{ width: '100%', height: 36, borderRadius: 12, background: 'rgb(48,48,48)', border: '1px solid rgba(255,255,255,0.08)', paddingInline: 12, fontSize: 14, outline: 'none' }} />
+              </div>
+            </div>
+          </>
+        )}
         <input
           ref={fileRef}
           type="file"
@@ -255,64 +476,24 @@ export function Composer({
           disabled={disabled}
         />
 
-        {/*
-          `Think` — في الموقع مفتاح ظاهر دائمًا في الشريط، لا إعداد مخفيّ.
-          ومقيس من اللقطة: أيقونة + كلمة، بلا خلفية حتى يُفتح.
-        */}
+        {/* Think — مفتاح تفعيل، لا قائمة. المقيس: 90×36 · 16/26 */}
         {onThinking && (
-          <div className="think-btn relative shrink-0 self-end">
-            <Tip label="Get a smarter answer">
-            <button
-              type="button"
-              onClick={() => setThinkOpen((o) => !o)}
-              title={`Thinking effort: ${thinking ?? 'auto'}`}
-              aria-haspopup="menu"
-              aria-expanded={thinkOpen}
-              /* مقيس: الزرّ 90×36 · النصّ 16/26 — وكان 13، وهو سبب «عندهم كبيرة» */
-              /* المُفعَّل أزرق — والخلفية زرقاء خفيفة، لا بيضاء */
-              className="think-btn-ctl flex items-center gap-2 rounded-full px-3 transition-colors"
-              style={{
-                height: 36,
-                fontSize: 16,
-                lineHeight: '26px',
-                color: thinking && thinking !== 'auto' && thinking !== 'off' ? 'rgb(99, 168, 248)' : thinking === 'off' ? C.dim : C.muted,
-                background: thinking && thinking !== 'auto' && thinking !== 'off' ? 'rgba(99, 168, 248, 0.15)' : undefined,
-              }}
-            >
-              {/* دماغهم الحقيقيّ: sprite icons-9df9ab66 → brain-light-20 */}
-              <SiteIcon name="brain-light-20" size={20} />
-              Think
-            </button></Tip>
-            {thinkOpen && (
-              <>
-                <div className="fixed inset-0 z-[60]" onClick={() => setThinkOpen(false)} />
-                <div
-                  className="absolute bottom-10 end-0 z-[61] w-40 overflow-hidden rounded-xl py-1"
-                  style={{ background: C.menu, border: `1px solid ${C.line}`, boxShadow: 'var(--c-shadow-menu)' }}
-                  role="menu"
-                >
-                  {(['auto', 'off', 'low', 'high', 'max'] as const).map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={thinking === v}
-                      onClick={() => {
-                        onThinking(v);
-                        setThinkOpen(false);
-                      }}
-                      className="flex w-full items-center justify-between px-3 py-1.5 text-start capitalize transition-colors hover:bg-[var(--c-hover)]"
-                      /* المختار **أزرق** — لا علامة صحّ وحدها */
-                      style={{ fontSize: 13, color: thinking === v ? 'rgb(99, 168, 248)' : C.text }}
-                    >
-                      {v}
-                      {thinking === v && <Icon name="check" size={14} style={{ opacity: 0.8 }} />}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
+          <button
+            type="button"
+            aria-pressed={thinking === 'high' || thinking === 'max'}
+            onClick={() => onThinking(thinking === 'high' || thinking === 'max' ? 'auto' : 'high')}
+            className="flex shrink-0 items-center gap-1.5 rounded-full px-3 transition-colors"
+            style={{
+              height: 36,
+              fontSize: 16,
+              lineHeight: '26px',
+              color: thinking === 'high' || thinking === 'max' ? 'rgb(44, 103, 197)' : C.muted,
+              background: thinking === 'high' || thinking === 'max' ? 'rgba(44, 103, 197, 0.15)' : 'transparent',
+            }}
+          >
+            <LiveIcon name="brain" size={20} />
+            <span className="think-text">Think</span>
+          </button>
         )}
 
         <Tip label={dictating ? 'Cancel dictation' : 'Dictate'}
@@ -325,7 +506,7 @@ export function Composer({
             /* مقيس: 36×36 — وكان 32، أي 4 أقلّ و5 أسفل */
             className="composer-mic grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10"
           >
-            <SiteIcon name="microphone-light-20" size={20} />
+            <LiveIcon name="mic" size={20} />
           </button>
         </Tip>
 
@@ -333,52 +514,64 @@ export function Composer({
           <button
             type="button"
             title="Stop"
+            aria-label="Stop"
             onClick={onStop}
-            className="grid h-9 w-9 shrink-0 place-items-center self-end rounded-full"
-            style={{ background: 'var(--c-text)', color: 'var(--c-body)' }}
+            className="grid h-9 w-9 shrink-0 place-items-center"
+            style={{ background: 'rgb(44, 103, 197)', color: '#ffffff', borderRadius: 8 }}
           >
-            <Icon name="stop" size={18} style={{ opacity: 1 }} />
+            <span style={{ width: 12, height: 12, background: '#fff', borderRadius: 2, display: 'block' }} />
+          </button>
+        ) : canSend ? (
+          <button
+            type="button"
+            title="Send"
+            aria-label="Send"
+            onClick={() => {
+              onSend(outgoing);
+              setLongText(null);
+            }}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+            style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
+          >
+            <Icon name="arrowUp" size={20} style={{ opacity: 1 }} />
           </button>
         ) : (
           <button
             type="button"
             title="Start Voice"
             aria-label="Start Voice"
-            onClick={
-              canSend
-                ? () => {
-                    onSend(outgoing);
-                    setLongText(null);
-                  }
-                : undefined
-            }
-            disabled={!canSend}
-            className="grid h-9 w-9 shrink-0 place-items-center self-end rounded-full"
-            style={{
-              /*
-               * الأزرق نفسه في الحالتين — `Start Voice` و`الإرسال` لون واحد.
-               * وكان أبيض عند وجود نصّ، والأصل أزرق دائمًا.
-               */
-              background: 'rgb(44, 103, 197)',
-              color: '#ffffff',
-              cursor: canSend ? 'pointer' : 'default',
-            }}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+            style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
+            onClick={() => window.dispatchEvent(new Event('gpt5:voice'))}
           >
-            {canSend ? (
-              <Icon name="arrowUp" size={18} style={{ opacity: 1 }} />
-            ) : (
-              <Icon name="voice" size={20} />
-            )}
+            <LiveIcon name="voice" size={20} />
           </button>
         )}
         </div>
       </div>
 
-      {showDisclaimer && (
-        <p className="mt-2 text-center" style={{ fontSize: 12, color: C.muted }}>
-          ChatGPT can make mistakes. Check important info.
-        </p>
-      )}
     </div>
+  );
+}
+
+
+/** أيقونات بنود قائمة + — من sprite الموقع المحلّي */
+const MENU_SYMBOLS: Record<string, string> = {
+  photo: 'codex-icon-photo-light-20',
+  folder: 'codex-icon-folder-light-16',
+  folderOpen: 'codex-icon-folder-open-light-16',
+  image: 'codex-icon-photo-light-20',
+  globe: 'codex-icon-globe-light-20',
+  research: 'codex-icon-diamond-sparkle-light-20',
+  sketch: 'codex-icon-paintbrush-on-pencil-light-20',
+  plugins: 'codex-icon-puzzle-piece-light-20',
+};
+
+function MenuGlyph({ name }: { name: string }) {
+  const id = MENU_SYMBOLS[name] || MENU_SYMBOLS.image;
+  return (
+    <svg width={20} height={20} viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+      <use href={`/home-icons.svg#${id}`} />
+    </svg>
   );
 }

@@ -1,5 +1,27 @@
 # AGENTS.md
 
+## المهارات — قبل أي عمل
+
+المهارات مثبّتة في `~/.agents/skills/` من `mattpocock/skills` (commit `255351f`)، وتُقرأ بـ`skill://<name>` **قبل** تنفيذ العمل — لا من الذاكرة.
+
+| الموقف | المهارة |
+|---|---|
+| خطة أو قرار قبل التعديل | `grilling` — ومعها `domain-modeling` إن مسّ القرار المصطلحات أو ADR |
+| ميزة أو إصلاح يغيّر السلوك | `tdd` — أحمر ثم أخضر، والاختبار على الواجهة العامة لا التفاصيل |
+| عطل صعب أو انحدار أداء | `diagnosing-bugs` |
+| قبل كل التزام | `code-review` — المعايير ومطابقة المواصفة، محوران منفصلان |
+| تصميم وحدة أو واجهة | `codebase-design` |
+| مصطلح أو نموذج نطاق | `domain-modeling` |
+| سؤال تصميم غامض | `prototype` |
+| بحث بمصادر أولية | `research` |
+| كتابة AGENTS.md أو SKILL.md | `writing-for-agents` |
+| جسم PR | `pr` |
+| خطوات بشرية (مفاتيح، نشر، لوحات) | `wizard` |
+
+أوامر المستخدم: `/skill:grill-me` · `/skill:grill-with-docs` · `/skill:to-spec` · `/skill:to-tickets` · `/skill:triage` · `/skill:implement` · `/skill:retro` · `/skill:handoff` · `/skill:wayfinder` · `/skill:improve-codebase-architecture` · `/skill:wait-what`.
+
+**ترجمة الصياغة:** حيث تقول المهارة «call the Skill tool with X» فالمقابل هنا `read skill://X`. الملفات نسخة upstream تتغيّر بالتحديث — لا تُحرَّر يدويًا؛ أي فرق يُسجَّل في هذا القسم.
+
 ## القاعدة الأولى — قبل كل دور
 
 **قبل أن أكتب حرفًا واحدًا في أي دور:**
