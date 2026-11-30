@@ -537,7 +537,7 @@ export function ChatApp({
             overflow: 'hidden',
           }}
         >
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
             {/*
               زرّ الطيّ **مرّة واحدة**: في الشريط المطويّ عند (8,8). وكان
               يظهر هنا أيضًا فيصير اثنين. ويبقى هنا للجوال وحده، لأنّ الشريط
@@ -564,7 +564,7 @@ export function ChatApp({
               </button>
             )}
             {!isEmpty && conv ? (
-              <div className="min-w-0 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
+              <div className="min-w-0 flex-1 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
             ) : null}
             {/*
               لا شعار ولا منتقي نموذج في ترويسة المحتوى: الموقع يضع الشعار في
@@ -572,7 +572,7 @@ export function ChatApp({
             */}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {signedIn ? (
               <>
                 {((conv && !isEmpty) || narrow) && <button

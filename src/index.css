@@ -319,7 +319,7 @@ aside[data-collapsed='true'] .side-section {
    */
   .think-text { display: none; }
   .composer-think { display: none !important; }
-  .app-header > header button[aria-label="Open sidebar"] { margin-inline-start: -8px; }
+  .app-header > header { padding-inline: 8px !important; }
   .composer-row button[aria-pressed] { padding-inline: 8px !important; }
 
   /*
@@ -332,7 +332,7 @@ aside[data-collapsed='true'] .side-section {
    * `Temporary chat` عند 349 أي على الطرف الآخر من نفس الصفّ.
    */
   /* حشو الترويسة ٨: الزرّ عند 8 (مقيس) */
-  .app-header > header { padding-inline: 16px !important; }
+  .app-header > header { padding-inline: 8px !important; }
 
   /*
    * الجوال: الصندوق **صفّان** — النصّ فوق، والأزرار تحت.
