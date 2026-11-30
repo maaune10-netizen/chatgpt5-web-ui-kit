@@ -112,6 +112,7 @@ export function ChatApp({
   }, [sidebarW, collapsed]);
 
   const [input, setInput] = useState('');
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [streaming, setStreaming] = useState(false);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -329,7 +330,8 @@ export function ChatApp({
   const send = useCallback(
     async (text?: string, image?: string) => {
       const body = (text ?? input).trim();
-      if (!body && !image) return;
+      const img = image ?? pendingImage ?? undefined;
+      if (!body && !img) return;
       /*
        * ابدأ تحميل حزمة العرض الآن، لا حين تصل الواجهة.
        * النموذج يفكّر ٥ ثوانٍ، والحزمة ١٢ ميجابايت في التطوير — فتحميلها
@@ -344,13 +346,14 @@ export function ChatApp({
       const convId = conv?.id ?? (await store.newChat());
       if (!conv?.id) { try { if (window.location.pathname !== `/c/${convId}`) window.history.pushState({}, '', `/c/${convId}`); } catch {} }
       const base = conv?.id ? conv.messages : [];
-      void store.addMessage(convId, { role: 'user', content: body, image });
+      void store.addMessage(convId, { role: 'user', content: body, image: img });
+      setPendingImage(null);
       setInput('');
       try { localStorage.removeItem(draftKey(conv?.id)); } catch {}
       setStick(true);
       void run(convId, [...base, { id: 'tmp', role: 'user', content: body, createdAt: Date.now() }]);
     },
-    [conv, input, run, signedIn, store],
+    [conv, input, pendingImage, run, signedIn, store],
   );
 
   const onAttach = async (files: File[]) => {
@@ -360,7 +363,7 @@ export function ChatApp({
       const saved = await store.uploadFile(f, f.name, kind);
       if (kind === 'image' && saved?.url && !firstImage) firstImage = saved.url;
     }
-    if (firstImage) void send(undefined, firstImage);
+    if (firstImage) setPendingImage(firstImage);
   };
 
   /*
@@ -381,7 +384,7 @@ export function ChatApp({
     /* نُحوّل data URL إلى Blob كي يُرفع كملف حقيقي لا نصًّا في قاعدة البيانات */
     const blob = await (await fetch(dataUrl)).blob();
     const saved = await store.uploadFile(blob, `pasted-${Date.now()}.png`, 'image');
-    void send(undefined, saved?.url ?? dataUrl);
+    setPendingImage(saved?.url ?? dataUrl);
   };
 
   useEffect(() => {
@@ -460,6 +463,8 @@ export function ChatApp({
       onAttach={(f) => void onAttach(f)}
       onAttachText={(t) => void attachText(t)}
       onPasteImage={pasteImage}
+      pendingImage={pendingImage}
+      onClearPending={() => setPendingImage(null)}
       thinking={config.reasoningEffort}
       onThinking={(v: Config['reasoningEffort']) => setCfg({ ...config, reasoningEffort: v })}
     />
@@ -715,6 +720,8 @@ export function ChatApp({
               onAttach={(f) => void onAttach(f)}
               onAttachText={(t) => void attachText(t)}
               onPasteImage={pasteImage}
+              pendingImage={pendingImage}
+              onClearPending={() => setPendingImage(null)}
               thinking={config.reasoningEffort}
               onThinking={(v: Config['reasoningEffort']) => setCfg({ ...config, reasoningEffort: v })}
             />

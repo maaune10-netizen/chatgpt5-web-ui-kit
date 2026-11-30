@@ -66,6 +66,8 @@ export function NewChat({
   onAttach,
   onAttachText,
   onPasteImage,
+  pendingImage,
+  onClearPending,
   thinking,
   onThinking,
 }: {
@@ -79,6 +81,8 @@ export function NewChat({
   onAttach?: (files: File[]) => void;
   onAttachText?: (text: string) => void;
   onPasteImage?: (src: string) => void;
+  pendingImage?: string | null;
+  onClearPending?: () => void;
   thinking?: 'auto' | 'off' | 'low' | 'high' | 'max';
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
 }) {
@@ -142,6 +146,8 @@ export function NewChat({
               onAttach={onAttach}
               onAttachText={onAttachText}
               onPasteImage={onPasteImage}
+              pendingImage={pendingImage}
+              onClearPending={onClearPending}
               showDisclaimer={false}
               /* `Think` للمسجَّل فقط — الزائر لا يراه في اللقطة */
               thinking={signedIn ? thinking : undefined}

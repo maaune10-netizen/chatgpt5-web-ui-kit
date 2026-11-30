@@ -98,6 +98,8 @@ export function Composer({
   onAttach,
   onAttachText,
   onPasteImage,
+  pendingImage,
+  onClearPending,
   tall,
   showDisclaimer = true,
   thinking,
@@ -117,6 +119,8 @@ export function Composer({
    */
   onAttachText?: (text: string) => void;
   onPasteImage?: (dataUrl: string) => void;
+  pendingImage?: string | null;
+  onClearPending?: () => void;
   /** الوضع غير المسجَّل: 768x102 لا 56 — من New Chat - Logged Out */
   tall?: boolean;
   showDisclaimer?: boolean;
@@ -228,6 +232,16 @@ export function Composer({
           <span style={{ fontSize: 16, color: 'var(--c-text)' }}>Drop files to attach</span>
         </div>
       )}
+      {pendingImage ? (
+        <div style={{ display: 'flex', gap: 8, marginBottom: 8, paddingInline: 4 }}>
+          <div style={{ position: 'relative', width: 64, height: 64 }}>
+            <img src={pendingImage} alt="Attachment preview" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+            <button type="button" aria-label="Remove attachment" onClick={onClearPending} className="grid h-6 w-6 place-items-center rounded-full" style={{ position: 'absolute', top: -6, insetInlineEnd: -6, background: 'var(--c-menu-solid)', border: '1px solid var(--c-line)', color: 'var(--c-text)' }}>
+              <Icon name="close" size={12} />
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div
         className="flex flex-col px-3 transition-shadow"
         style={{
