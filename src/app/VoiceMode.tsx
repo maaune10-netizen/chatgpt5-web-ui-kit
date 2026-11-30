@@ -74,7 +74,7 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
   };
 
   return (
-    <div className="fixed inset-0 z-[180] flex flex-col" style={{ background: '#000', color: 'var(--c-text)', left: 'var(--gpt5-sidebar-w, 52px)' }}>
+    <div className="voice-mode fixed inset-0 z-[180] flex flex-col" style={{ background: '#000', color: 'var(--c-text)', left: 'var(--gpt5-sidebar-w, 52px)' }}>
       <div className="flex items-center justify-between" style={{ height: 52, paddingInline: 16 }}>
         <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>Voice</p>
         <div className="flex items-center gap-2">
@@ -113,8 +113,8 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
         ) : (
           <>
             <Orb
-              signal={{ state: muted ? 'idle' : 'listening', inputVolume: volume }}
-              state={muted ? 'idle' : 'listening'}
+              signal={{ state: 'listening', inputVolume: muted ? 0 : volume }}
+              state="listening"
               theme={orbTheme}
               size={220}
               interactive={false}
@@ -163,12 +163,12 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
             className="min-w-0 flex-1 bg-transparent outline-none"
             style={{ fontSize: 16, lineHeight: '26px' }}
           />
-          <button type="button" aria-label="Mute microphone" aria-pressed={muted} onClick={() => setMuted((v) => !v)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: 'rgb(154, 52, 52)', color: '#fff' }}>
-            {muted ? (
-              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden><path d="M4 4l12 12" strokeLinecap="round" /></svg>
-            ) : (
-              <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><rect x="8" y="3" width="4" height="8" rx="2" /><path d="M5.5 9.5a4.5 4.5 0 009 0M10 14v3" strokeLinecap="round" /></svg>
-            )}
+          <button type="button" aria-label={muted ? 'Unmute microphone' : 'Mute microphone'} aria-pressed={muted} onClick={() => setMuted((v) => !v)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors" style={{ background: muted ? 'rgb(154, 52, 52)' : 'rgba(255,255,255,0.10)', color: '#fff' }}>
+            <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden>
+              <rect x="8" y="3" width="4" height="8" rx="2" />
+              <path d="M5.5 9.5a4.5 4.5 0 009 0M10 14v3" strokeLinecap="round" />
+              {muted ? <path d="M4 4l12 12" strokeLinecap="round" /> : null}
+            </svg>
           </button>
           <button type="button" aria-label="End voice mode" onClick={onClose} className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: 'rgb(44,103,197)', color: '#fff' }}>
             <svg width={16} height={16} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>

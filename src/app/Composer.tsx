@@ -353,20 +353,10 @@ export function Composer({
             >
               <span style={{ width: 11, height: 11, background: '#fff', borderRadius: 1.5, display: 'block' }} />
             </button>
-            <button
-              type="button"
-              aria-label="Send"
-              disabled={!canSend}
-              onClick={() => { onSend(outgoing); setLongText(null); setDictating(false); }}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-opacity disabled:opacity-40"
-              style={{ background: 'rgb(44, 103, 197)', color: '#ffffff' }}
-            >
-              <Icon name="arrowUp" size={20} />
-            </button>
           </div>
         )}
 
-        <div className="composer-row flex items-end gap-2" style={{ display: dictating ? 'none' : undefined }}>
+        <div className="composer-row flex items-end gap-2">
         <button
           type="button"
           title="Add photos & files"
@@ -550,9 +540,11 @@ export function Composer({
             type="button"
             title={dictating ? 'Cancel dictation' : 'Dictate'}
             onClick={() => setDictating((v) => !v)}
-            aria-label="Dictate"
+            aria-label={dictating ? 'Cancel dictation' : 'Dictate'}
+            aria-pressed={dictating}
             /* مقيس: 36×36 — وكان 32، أي 4 أقلّ و5 أسفل */
-            className="composer-mic grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10"
+            className="composer-mic grid h-9 w-9 shrink-0 place-items-center self-center rounded-full transition-colors hover:bg-white/10"
+            style={dictating ? { background: 'rgba(44,103,197,0.18)', color: 'rgb(99,168,248)' } : undefined}
           >
             <LiveIcon name="mic" size={20} />
           </button>
@@ -583,7 +575,7 @@ export function Composer({
           >
             <Icon name="arrowUp" size={20} style={{ opacity: 1 }} />
           </button>
-        ) : (
+        ) : !dictating ? (
           <button
             type="button"
             title="Start Voice"
@@ -594,8 +586,8 @@ export function Composer({
           >
             <LiveIcon name="voice" size={20} />
           </button>
-        )}
-        {!streaming && !canSend && (
+        ) : null}
+        {!streaming && !dictating && !canSend && (
           <button
             type="button"
             title="Send"
