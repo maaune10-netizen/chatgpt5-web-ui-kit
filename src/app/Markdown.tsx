@@ -348,7 +348,7 @@ export function Markdown({ text, mono }: { text: string; mono?: boolean }) {
                     {body.map((r, ri) => (
                       <tr key={ri}>
                         {r.map((c, ci) => (
-                          <td key={ci} style={{ padding: '8px 12px', borderBottom: `1px solid var(--c-table-line)`, verticalAlign: 'top' }}>
+                          <td key={ci} dir="auto" style={{ padding: '8px 12px', borderBottom: `1px solid var(--c-table-line)`, verticalAlign: 'top' }}>
                             <Inline text={c} />
                           </td>
                         ))}

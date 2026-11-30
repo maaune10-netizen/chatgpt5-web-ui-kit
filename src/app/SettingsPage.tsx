@@ -419,7 +419,7 @@ function AccountDetails() {
         <Row label="Username" hint="Your unique handle on ChatGPT" value={vals.username} onEdit={() => open('username')} />
         <Row label="Email" hint="The email address linked to your account" value={vals.email} onEdit={() => open('email')} />
         <Row label="Plan" hint="The plan for your current workspace" value={ACCOUNT.plan} />
-        <Row label="Age" hint="The age range used to apply account protections" value={ACCOUNT.age} strong right={<button type="button" aria-label="Verify age" onClick={() => setAgeOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}><AlertTriangle size={16} /> <span style={{ textDecoration: 'underline' }}>{ACCOUNT.age}</span> <ChevronRight size={16} /></button>} />
+        <div className="account-age-row"><Row label="Age" hint="The age range used to apply account protections" value={ACCOUNT.age} strong right={<button type="button" aria-label="Verify age" onClick={() => setAgeOpen(true)} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}><AlertTriangle size={16} /> <span style={{ textDecoration: 'underline' }}>{ACCOUNT.age}</span> <ChevronRight size={16} /></button>} /></div>
         <div style={{ height: 24 }} />
         <Row label="GPT builder profile" hint="The display name on your GPT builder profile" value={vals.gpt} onEdit={() => open('gpt')} last />
       </div>

@@ -286,11 +286,15 @@ aside[data-collapsed='true'] .side-section {
  * وتثبيت الحدّ الأعلى صحيح للشاشات الواسعة وحدها.
  */
 /* عرض الكومبوزر: داخل المحتوى الواسع، وكامل الشاشة على الجوال. */
-.composer-width { max-width: min(768px, calc(100vw - 310px)); }
+.composer-width, .thread-width { max-width: min(768px, calc(100vw - 310px)); }
 @media (min-width: 900px) { .home-suggestions.think-on { display: none; } .profile-mobile-menu { display: none; } }
-@media (max-width: 899px) { .profile-action-label { display: none; } }
+@media (max-width: 899px) { .profile-action-label { display: none; } .account-age-row { display: none; } }
 @media (max-width: 899px) {
   .composer-width { max-width: calc(100vw - 42px); }
+  .thread-width { max-width: calc(100vw - 32px); }
+  .thread-scroll { padding-inline: 16px !important; }
+  .thread-composer { padding-inline: 16px !important; }
+  .thread-composer .composer-width { max-width: calc(100vw - 32px); }
 
   /*
    * الجوال: `Think` غير موجود إطلاقًا — مقيس عند ٣٩٣: أزرار الصندوق ثلاثة

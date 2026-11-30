@@ -730,8 +730,8 @@ export function ChatApp({
           </>
         ) : (
           <>
-            <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto" style={{ paddingInline: 30 }}>
-              <div className="mx-auto py-6" style={{ maxWidth: 'min(768px, calc(100vw - 310px))' }}>
+            <div ref={scrollRef} onScroll={onScroll} className="thread-scroll min-h-0 flex-1 overflow-y-auto" style={{ paddingInline: 30 }}>
+              <div className="thread-width mx-auto py-6">
                 <div className="flex justify-center" style={{ paddingBottom: 16, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
                   {new Date(conv!.createdAt).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' }) === 'Invalid Date' ? '' : `${new Date(conv!.createdAt).toDateString() === new Date().toDateString() ? 'Today' : new Date(conv!.createdAt).toLocaleDateString()} ${new Date(conv!.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`}
                 </div>
@@ -778,7 +778,7 @@ export function ChatApp({
               </div>
             )}
 
-            <div className="shrink-0 px-6 pb-6" style={{ paddingTop: 8 }}>
+            <div className="shrink-0 px-6 pb-6 thread-composer" style={{ paddingTop: 8 }}>
               {composer}
             </div>
           </>

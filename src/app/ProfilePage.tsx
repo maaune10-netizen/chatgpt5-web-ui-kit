@@ -118,7 +118,7 @@ export function ProfilePage({ onEdit, onOpenSidebar }: { onEdit: () => void; onO
           })}
         </div>
         <div className="flex justify-between" style={{ marginTop: 20, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
-          {(activityTab === 'weekly' ? ['W1', 'W4', 'W8', 'W12', 'W16', 'W20', 'W26'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']).map((m) => <span key={m}>{m}</span>)}
+          {['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'].map((m) => <span key={m}>{m}</span>)}
         </div>
 
         <h2 style={{ marginTop: 40, fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Top plugins</h2>
