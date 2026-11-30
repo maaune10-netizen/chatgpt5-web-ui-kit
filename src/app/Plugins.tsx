@@ -73,17 +73,17 @@ export function PluginsPage() {
         </div>
       </div>
 
-      <div className="page-pad" style={{ paddingInline: '18px 29px', paddingTop: 36, paddingBottom: 80 }}>
-        <h1 style={{ fontSize: 24, lineHeight: '32px', fontWeight: 600 }}>Plugins</h1>
+      <div className="page-pad" style={{ paddingInline: '21px 29px', paddingTop: 28, paddingBottom: 80 }}>
+        <h1 style={{ fontSize: 24, lineHeight: '36px', fontWeight: 500 }}>Plugins</h1>
         <p style={{ marginTop: 2, fontSize: 16, lineHeight: '26px', color: 'var(--c-text)' }}>Connect plugins to let ChatGPT work across your tools</p>
-        <label className="plugins-search flex items-center" style={{ marginTop: 4, marginInline: 18, width: 'calc(100% - 36px)', height: 36, borderRadius: 9999, background: 'rgb(27,27,27)', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <label className="plugins-search flex items-center" style={{ marginTop: 20, width: '100%', height: 36, borderRadius: 9999, background: 'rgb(27,27,27)', border: '1px solid rgba(255,255,255,0.08)' }}>
           <svg width={18} height={18} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 14, color: 'var(--c-muted)' }}>
             <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
           </svg>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plugins" aria-label="Search plugins" className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '10px 14px', fontSize: 14 }} />
         </label>
 
-        <div className="flex items-center gap-1" style={{ marginTop: 24 }}>
+        <div className="flex items-center gap-1" style={{ marginTop: 36, marginInlineStart: 12 }}>
           <button type="button" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.1)', fontSize: 14, fontWeight: 500 }}>Public</button>
           <button type="button" style={{ height: 36, paddingInline: 16, borderRadius: 9999, fontSize: 14, fontWeight: 500, color: 'var(--c-muted)' }}>Personal</button>
         </div>
@@ -92,7 +92,7 @@ export function PluginsPage() {
           ['Popular', POPULAR],
           ['New & Noteworthy', NEW],
         ].map(([title, list]) => (
-          <section key={title as string} style={{ marginTop: 44 }}>
+          <section key={title as string} style={{ marginTop: 61, paddingInline: 12 }}>
             <button type="button" className="flex items-center gap-1" style={{ fontSize: 18, lineHeight: '28px', fontWeight: 500 }}>
               {title as string}
               <span aria-hidden style={{ color: 'var(--c-muted)' }}>›</span>

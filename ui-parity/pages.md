@@ -13,7 +13,10 @@ Reference captures: 2026-11-30 · Chromium/CDP · 950×955 · dark theme
 | Scheduled | First card | 272,313 316×153 | 272,314 316×153 | 1px |
 | Library | Heading | 288,32 | 288,31 | 1px |
 | Library | Tabs y | 142 | 142 | 0 |
-| Plugins | Heading | 258,88 | 258,88 | 0 |
+| Plugins | Heading | 261,80 643×36 | 261,80 660×36 | 0 / auto width |
+| Plugins | Search input | 298,177 | 294,171 | 4–6px |
+| Plugins | Public tab | 273,237 72×36 | 273,236 72×36 | 1px |
+| Plugins | Popular heading | 273,333 | 273,333 | 0 |
 | Search | Modal | 115,220 720×460 | 115,220 720×460 | 0 |
 | Search | Input | 140,241 642×24 | 139,240 640×24 | 1px |
 
