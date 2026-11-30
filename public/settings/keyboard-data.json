@@ -1,0 +1,377 @@
+{
+ "filters": [
+  "All",
+  "Chat",
+  "Voice",
+  "Dots",
+  "Navigation",
+  "Documents",
+  "Coding",
+  "Other"
+ ],
+ "items": [
+  {
+   "label": "Send message",
+   "hint": "Choose when Enter sends a prompt or inserts a new line",
+   "keys": "Enter",
+   "group": "Chat"
+  },
+  {
+   "label": "New chat",
+   "hint": "Start a new chat",
+   "keys": "Ctrl+Shift+O",
+   "group": "Chat"
+  },
+  {
+   "label": "Branch chat",
+   "hint": "Branch the current chat",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Send message in background",
+   "hint": "Send the current composer message without opening its chat",
+   "keys": "Ctrl+⏎",
+   "group": "Chat"
+  },
+  {
+   "label": "Send message (custom)",
+   "hint": "Send the current composer message",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Queue prompt",
+   "hint": "Submit the current composer prompt as a queued message",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Steer prompt",
+   "hint": "Submit the current composer prompt as a steering message",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Attach files and folders",
+   "hint": "Attach files and folders to the active composer",
+   "keys": "Ctrl+U",
+   "group": "Chat"
+  },
+  {
+   "label": "Clear prompt",
+   "hint": "Clear the current composer prompt",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Copy last code block",
+   "hint": "Copy the last assistant code block in the current chat",
+   "keys": "Ctrl+Shift+;",
+   "group": "Chat"
+  },
+  {
+   "label": "Delete chat",
+   "hint": "Confirm deletion of the current chat",
+   "keys": "Shift+Win+Backspace",
+   "group": "Chat",
+   "alt": "Ctrl+Shift+Delete"
+  },
+  {
+   "label": "Select effort",
+   "hint": "Open the composer controls for model effort",
+   "keys": "Ctrl+Shift+M",
+   "group": "Chat"
+  },
+  {
+   "label": "Cycle reasoning effort",
+   "hint": "Cycle through composer reasoning effort options",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Increase reasoning effort",
+   "hint": "Increase the current composer reasoning effort",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Decrease reasoning effort",
+   "hint": "Decrease the current composer reasoning effort",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Open recent models",
+   "hint": "Open recently used model, effort, and speed combinations",
+   "keys": "Alt+M",
+   "group": "Chat"
+  },
+  {
+   "label": "Cycle speed",
+   "hint": "Cycle through available speeds: Standard, Fast, and Ultrafast",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Toggle plan mode",
+   "hint": "Turn plan mode on or off in the current composer",
+   "keys": "Unassigned",
+   "group": "Chat"
+  },
+  {
+   "label": "Open project picker",
+   "hint": "Open the composer project picker",
+   "keys": "Ctrl+Alt+Shift+O",
+   "group": "Chat"
+  },
+  {
+   "label": "Approve request",
+   "hint": "Approve the active request",
+   "keys": "⏎",
+   "group": "Chat"
+  },
+  {
+   "label": "Decline request",
+   "hint": "Decline the active request Esc",
+   "keys": "",
+   "group": "Chat"
+  },
+  {
+   "label": "Toggle composer inline dictation",
+   "hint": "Start or stop dictation in the chat composer",
+   "keys": "Unassigned",
+   "group": "Voice"
+  },
+  {
+   "label": "Open your dot",
+   "hint": "Open your dot conversation",
+   "keys": "Ctrl+.",
+   "group": "Dots"
+  },
+  {
+   "label": "Toggle sidebar",
+   "hint": "Show or hide the sidebar",
+   "keys": "Ctrl+Shift+S",
+   "group": "Navigation"
+  },
+  {
+   "label": "Focus main chat",
+   "hint": "Move keyboard focus to the main chat composer",
+   "keys": "Shift+Esc",
+   "group": "Navigation"
+  },
+  {
+   "label": "Full view",
+   "hint": "Enter or exit full view",
+   "keys": "Ctrl+Shift+F",
+   "group": "Navigation"
+  },
+  {
+   "label": "Switch chat…",
+   "hint": "Search and switch to a chat",
+   "keys": "Ctrl+K",
+   "group": "Navigation"
+  },
+  {
+   "label": "Send annotations",
+   "hint": "Send pending annotations in the focused artifact",
+   "keys": "Ctrl+⏎",
+   "group": "Documents"
+  },
+  {
+   "label": "Focus content controls",
+   "hint": "Move keyboard focus from the Page editor to the current content's controls",
+   "keys": "Shift+F10",
+   "group": "Documents"
+  },
+  {
+   "label": "Copy document link",
+   "hint": "Copy the current document’s link to the clipboard",
+   "keys": "Unassigned",
+   "group": "Documents"
+  },
+  {
+   "label": "Bulleted list",
+   "hint": "Format the selected Page text as a bulleted list",
+   "keys": "Ctrl+Shift+8",
+   "group": "Documents",
+   "alt": "Ctrl+Alt+5"
+  },
+  {
+   "label": "Numbered list",
+   "hint": "Format the selected Page text as a numbered list",
+   "keys": "Ctrl+Shift+9",
+   "group": "Documents",
+   "alt": "Ctrl+Alt+4"
+  },
+  {
+   "label": "Checklist",
+   "hint": "Toggle checklist formatting for the selected Page text",
+   "keys": "Ctrl+Alt+6",
+   "group": "Documents"
+  },
+  {
+   "label": "Add or edit slide link",
+   "hint": "Add or edit a link in the current slide selection",
+   "keys": "Ctrl+K",
+   "group": "Documents"
+  },
+  {
+   "label": "Add Page comment",
+   "hint": "Comment on selected Page content or the word at the cursor",
+   "keys": "Ctrl+Alt+M",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Arrow",
+   "hint": "Add arrows to Canvas, Slides, or Sheets A",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Circle",
+   "hint": "Add circles and ovals to Canvas, Slides, or Sheets O",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Line",
+   "hint": "Add lines to Canvas, Slides, or Sheets L",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Note",
+   "hint": "Place sticky notes on the Canvas N",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Pan",
+   "hint": "Pan the artifact viewport H",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Rectangle",
+   "hint": "Add rectangles to Canvas, Slides, or Sheets R",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Select",
+   "hint": "Select and move artifact elements V",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Artifacts: Text",
+   "hint": "Add text to Canvas, Slides, or Sheets T",
+   "keys": "",
+   "group": "Documents"
+  },
+  {
+   "label": "Canvas: Ask ChatGPT",
+   "hint": "Open a Canvas prompt at the pointer /",
+   "keys": "Shift+?",
+   "group": "Documents"
+  },
+  {
+   "label": "Duplicate presentation selection",
+   "hint": "Make a copy of the selected objects on the current slide",
+   "keys": "Ctrl+D",
+   "group": "Documents"
+  },
+  {
+   "label": "Toggle navigation panel",
+   "hint": "Show or hide a page's navigation, or the code viewer's file tree",
+   "keys": "Ctrl+Shift+E",
+   "group": "Coding"
+  },
+  {
+   "label": "Create branch",
+   "hint": "Open branch creation options",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Create draft PR",
+   "hint": "Open draft pull request creation options",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Merge PR",
+   "hint": "Open pull request merge options",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 1",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 2",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 3",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 4",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 5",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 6",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 7",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 8",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Environment action 9",
+   "hint": "Run the environment action in this shortcut slot",
+   "keys": "Unassigned",
+   "group": "Coding"
+  },
+  {
+   "label": "Open keyboard shortcut settings",
+   "hint": "Customize keyboard shortcuts",
+   "keys": "Unassigned",
+   "group": "Other"
+  },
+  {
+   "label": "Show keyboard shortcuts",
+   "hint": "Open the keyboard shortcut reference",
+   "keys": "Ctrl+/",
+   "group": "Other"
+  }
+ ]
+}
