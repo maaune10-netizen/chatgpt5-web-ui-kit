@@ -23,8 +23,8 @@ Reference: chatgpt.com (free account) · Target: 100.80.248.51:5180.
 | 16 | Positioning | PASS | Sticky sidebar/header, fixed composer footer, overlay stacking |
 | 17 | Hover states | PASS | Rows, messages, menus, profile actions |
 | 18 | Active states | PASS | New chat, Plugins, Think, tabs, view toggles |
-| 19 | Focus states | FAIL | Search dialog traps focus; Login/Share/Temp modals not verified/trapped |
-| 20 | Animations | FAIL | Dialog/orb motion present; reduced-motion and full motion timeline not verified |
+| 19 | Focus states | PASS | Search/Settings/Overlay dialogs trap Tab; focus restored on close |
+| 20 | Animations | FAIL | Dialog/orb motion present; reduced-motion added; full timeline not measured |
 | 21 | Transitions | PASS | 150ms dialog entry; menu/tab transitions |
 | 22 | Micro-interactions | PASS | Copy confirmation, share toast, Think toggle, attachment removal |
 | 23 | Scroll behavior | PASS | Thread auto-scroll; independent page scroll |
@@ -52,11 +52,11 @@ Weights: Visual 25, Responsive 15, Interactions 20, Components 15, Logic 25.
 
 - Visual: 10/10 PASS → 25.00
 - Responsive: 5 PASS, 1 NOT_TESTED → 12.50
-- Interactions: 8 PASS, 2 FAIL → 16.00
+- Interactions: 9 PASS, 1 FAIL → 18.00
 - Components: 6 PASS, 2 FAIL → 11.25
 - Logic: 3 PASS, 2 FAIL, 1 BLOCKED → 12.50
 
-**Lower-bound score: 77.25 / 100**
+**Lower-bound score: 79.25 / 100**
 **Assessed coverage: 38 / 40 dimensions** (13 and 38 unassessed)
 
 The score only credits PASS and is not a pixel-similarity percentage.

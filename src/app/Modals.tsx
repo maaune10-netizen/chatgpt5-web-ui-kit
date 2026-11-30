@@ -15,10 +15,26 @@ function Overlay({
   width?: number;
   align?: 'center' | 'top';
 }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.querySelector<HTMLElement>('button, input, textarea, select, a[href]')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Tab') return;
+      const el = ref.current;
+      if (!el) return;
+      const f = Array.from(el.querySelectorAll<HTMLElement>('button, input, textarea, select, a[href]')).filter((x) => !x.hasAttribute('disabled'));
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
   }, [onClose]);
 
   return (
@@ -29,6 +45,7 @@ function Overlay({
       aria-modal="true"
     >
       <div
+        ref={ref}
         onClick={(e) => e.stopPropagation()}
         className="overflow-hidden rounded-2xl"
         style={{ width, background: 'var(--c-modal)', boxShadow: MENU_SHADOW, border: `1px solid ${C.line}`, maxHeight: '85vh' }}
