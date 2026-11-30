@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, ModalButton } from './settings/Modal';
 import { Icon } from './Icon';
 import { PLUGIN_CATEGORIES } from './plugin-categories';
@@ -48,11 +48,13 @@ export function PluginsPage() {
   const [tab, setTab] = useState<'plugins' | 'skills'>('plugins');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Plugin | null>(null);
-  const [connected, setConnected] = useState<Record<string, boolean>>({});
+  const [connected, setConnected] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('gpt5.plugins.connected') || '{}'); } catch { return {}; } });
   const [addOpen, setAddOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [newName, setNewName] = useState('');
-  const [customPlugins, setCustomPlugins] = useState<Plugin[]>([]);
+  const [customPlugins, setCustomPlugins] = useState<Plugin[]>(() => { try { return JSON.parse(localStorage.getItem('gpt5.plugins.custom') || '[]'); } catch { return []; } });
+  useEffect(() => { try { localStorage.setItem('gpt5.plugins.connected', JSON.stringify(connected)); } catch {} }, [connected]);
+  useEffect(() => { try { localStorage.setItem('gpt5.plugins.custom', JSON.stringify(customPlugins)); } catch {} }, [customPlugins]);
   const filt = (list: Plugin[]) => {
     const q = query.trim().toLowerCase();
     return q ? list.filter((p) => (p.name + ' ' + p.desc).toLowerCase().includes(q)) : list;
