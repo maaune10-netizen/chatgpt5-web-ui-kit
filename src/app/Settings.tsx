@@ -83,18 +83,19 @@ export function ModelMenu({
 }
 
 /* ————— الإعدادات ————— */
-export function SettingsModal({
+export function SettingsBody({
   config,
   onConfig,
   theme,
   onTheme,
-  onClose,
+  onDone,
 }: {
   config: Config;
   onConfig: (c: Config) => void;
   theme: 'dark' | 'light' | 'auto';
   onTheme: (t: 'dark' | 'light' | 'auto') => void;
-  onClose: () => void;
+  /** يُستدعى بعد الحفظ: نافذة تُغلق، وصفحة تبقى */
+  onDone: () => void;
 }) {
   const [draft, setDraft] = useState(config);
   const set = <K extends keyof Config>(k: K, v: Config[K]) => setDraft((d) => ({ ...d, [k]: v }));
@@ -102,28 +103,9 @@ export function SettingsModal({
   const [test, setTest] = useState<{ ok: boolean; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  /* الإغلاق بـEscape — وكان غائبًا فبقي الحجاب يحجب النقر */
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 z-[120] flex items-start justify-center bg-black/60 pt-[8vh]" onClick={onClose}>
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-[560px] overflow-hidden rounded-2xl"
-        style={{ background: 'var(--c-modal)', border: `1px solid ${C.line}`, boxShadow: MENU_SHADOW }}
-      >
-        <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: `1px solid ${C.line}` }}>
-          <h2 style={{ fontSize: 18, fontWeight: 600 }}>Settings</h2>
-          <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10" aria-label="Close">
-            <Icon name="close" size={18} />
-          </button>
-        </div>
+    <div className="space-y-4">
 
-        <div className="space-y-4 p-5">
           {/* الوضع — كما في Settings عند ChatGPT */}
           <div>
             <p className="mb-2" style={{ fontSize: 13, fontWeight: 600 }}>Appearance</p>
@@ -424,7 +406,7 @@ export function SettingsModal({
               type="button"
               onClick={() => {
                 onConfig(draft);
-                onClose();
+                onDone();
               }}
               className="rounded-full px-4 py-2 text-sm font-semibold"
               style={{ background: 'var(--c-text)', color: 'var(--c-body)' }}
@@ -432,8 +414,6 @@ export function SettingsModal({
               Save
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }
