@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Orb } from 'orb-ui';
 import { speechLanguage } from '../lib/speech';
+import { LiveIcon } from './LiveIcon';
 import type { OrbStyle, OrbThemeName } from 'orb-ui';
 
 /*
@@ -9,7 +10,7 @@ import type { OrbStyle, OrbThemeName } from 'orb-ui';
  *   صندوق سفلي 52 بنصف قطر 26: + · Type · ميكروفون أحمر · إغلاق أزرق
  * ويعرض كرة/مؤشرًا في الوسط. لا نلتقط صوتًا هنا؛ الواجهة والحالات فقط.
  */
-export function VoiceMode({ onClose, onSend, onAttach, lastReply = '', streaming = false }: { onClose: () => void; onSend: (text: string) => void; onAttach?: (files: File[]) => void; lastReply?: string; streaming?: boolean }) {
+export function VoiceMode({ onClose, onSend, onAttach, onUpgrade, lastReply = '', streaming = false }: { onClose: () => void; onSend: (text: string) => void; onAttach?: (files: File[]) => void; onUpgrade?: () => void; lastReply?: string; streaming?: boolean }) {
   const [text, setText] = useState('');
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0);
@@ -206,6 +207,10 @@ export function VoiceMode({ onClose, onSend, onAttach, lastReply = '', streaming
       <div className="flex items-center justify-between" style={{ height: 52, paddingInline: 16 }}>
         <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>Voice</p>
         <div className="flex items-center gap-2">
+          <button type="button" onClick={() => onUpgrade?.()} className="flex items-center gap-1 rounded-lg px-2 hover:bg-white/10" style={{ height: 34, color: 'var(--c-text)', fontSize: 14, fontWeight: 400 }}>
+            <LiveIcon name="gift" size={20} style={{ color: 'rgb(74, 158, 247)' }} />
+            Free offer
+          </button>
           <button type="button" aria-label="Share" onClick={async () => { try { await navigator.clipboard.writeText(location.href); } catch {} setShared(true); window.setTimeout(() => setShared(false), 1600); }} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
             <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M10 13V4M6.5 7.5L10 4l3.5 3.5M4 12v4h12v-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>

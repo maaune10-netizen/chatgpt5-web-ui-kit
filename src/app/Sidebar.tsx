@@ -790,7 +790,7 @@ export function Sidebar({
                   <span className="block truncate" style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>
                     {account.username.replace('@', '')}
                   </span>
-                  <span className="block truncate" style={{ fontSize: 12, lineHeight: '16px', fontWeight: 500, color: 'rgb(205,205,205)' }}>
+                  <span className="block truncate" style={{ fontSize: 12, lineHeight: '16px', fontWeight: 500, color: 'var(--c-muted)' }}>
                     Free
                   </span>
                 </span>

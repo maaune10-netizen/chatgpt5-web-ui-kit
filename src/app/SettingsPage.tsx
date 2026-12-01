@@ -439,7 +439,7 @@ function AccountDetails() {
         <button
           type="button"
           onClick={() => { setDelText(''); setDelNotice(''); setDelOpen(true); }}
-          style={{ height: 36, paddingInline: 16, borderRadius: 18, border: 'none', background: 'color(srgb 0.980392 0.258824 0.243137 / 0.16)', color: 'rgb(255,69,58)', fontSize: 14 }}
+          style={{ height: 36, paddingInline: 16, borderRadius: 18, border: 'none', background: 'color-mix(in srgb, var(--c-danger) 16%, transparent)', color: 'var(--c-danger)', fontSize: 14 }}
         >
           Delete
         </button>
@@ -483,7 +483,7 @@ function AccountDetails() {
               <li>Your data will be deleted within 30 days, except for limited data we may keep longer where required or permitted by law</li>
             </ul>
             <p style={{ marginTop: 12, fontSize: 14, lineHeight: '20px' }}>
-              <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>Read our help center article</a> for more information
+              <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Read our help center article</a> for more information
             </p>
             <p style={{ marginTop: 16, fontSize: 14, lineHeight: '20px' }}>Please type y</p>
             <input
@@ -631,10 +631,10 @@ function ProfilePage() {
       </div>
 
       <h2 style={{ marginTop: 40, fontSize: 16, lineHeight: '24px', fontWeight: 600 }}>Showcase</h2>
-      <div className="flex flex-col items-center justify-center" style={{ marginTop: 12, background: 'rgb(48,48,48)', borderRadius: 16, height: 236, maxWidth: 660, marginInline: 'auto' }}>
+      <div className="flex flex-col items-center justify-center" style={{ marginTop: 12, background: 'var(--c-raised)', borderRadius: 16, height: 236, maxWidth: 660, marginInline: 'auto' }}>
         <img src="/profile-showcase.png" alt="" width={200} height={100} style={{ objectFit: 'contain' }} />
         <p style={{ marginTop: 8, fontSize: 14, color: 'var(--c-muted)' }}>Feature sites on your profile</p>
-        <button type="button" onClick={() => window.open('https://chatgpt.com/pricing', '_blank', 'noopener')} style={{ marginTop: 10, height: 36, paddingInline: 16, borderRadius: 9999, border: '1px solid rgba(255,255,255,0.2)', fontSize: 14 }}>Upgrade to edit your showcase</button>
+        <button type="button" onClick={() => window.open('https://chatgpt.com/pricing', '_blank', 'noopener')} style={{ marginTop: 10, height: 36, paddingInline: 16, borderRadius: 9999, border: '1px solid var(--c-line)', color: 'var(--c-text)', fontSize: 14 }}>Upgrade to edit your showcase</button>
       </div>
 
       <div className="mt-8 flex items-center justify-between">
@@ -666,7 +666,7 @@ function ProfilePage() {
       ))}
       <div className="flex items-center justify-between py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
         <span style={{ fontSize: 14 }}>Top plugins</span>
-        <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>No plugins used yet · <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>Browse</a></span>
+        <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>No plugins used yet · <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Browse</a></span>
       </div>
       {shareOpen ? (
         <Modal title="Share your profile" width={480} height={shareLoaded ? 337 : 115} onClose={() => setShareOpen(false)}
@@ -683,7 +683,7 @@ function ProfilePage() {
                 <button type="button" onClick={() => setPublicProfile(true)} aria-pressed={publicProfile}
                   style={{ height: 32, paddingInline: 14, borderRadius: 9999, fontSize: 14, background: publicProfile ? 'rgb(237,237,237)' : 'rgba(255,255,255,0.05)', color: publicProfile ? 'rgb(13,13,13)' : 'rgb(237,237,237)' }}>Public profile</button>
               </div>
-              <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>Anyone can discover your profile. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p>
+              <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>Anyone can discover your profile. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
               <p style={{ marginTop: 12, fontSize: 14 }}>chatgpt.com/u/{acc.username.replace('@', '')}</p>
             </div>
           )}
@@ -915,22 +915,22 @@ function PersonalizationPage() {
   return (
     <section>
       <h2 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>ChatGPT memory</h2>
-      <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Configure how ChatGPT manages memory. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p>
+      <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Configure how ChatGPT manages memory. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)', marginTop: 8 }}>
         <div className="min-w-0 flex-1">
           <p style={{ fontSize: 14, fontWeight: 500 }}>Enable memory</p>
-          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Let ChatGPT personalize your experience based on your chats, files, and connected apps. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Let ChatGPT personalize your experience based on your chats, files, and connected apps. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
         </div>
         <Toggle label="Enable ChatGPT memory" />
       </div>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
         <div className="min-w-0 flex-1">
           <p style={{ fontSize: 14, fontWeight: 500 }}>Memory summary</p>
-          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>View an overview of what ChatGPT has learned about you. Use <button type="button" onClick={() => document.getElementById('custom-instructions')?.scrollIntoView({ behavior: 'smooth' })} style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>custom instructions</button> for information you’d like it to always keep in mind. You can still manage your old <button type="button" onClick={() => setMemOpen(true)} style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>saved memories</button>.</p>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>View an overview of what ChatGPT has learned about you. Use <button type="button" onClick={() => document.getElementById('custom-instructions')?.scrollIntoView({ behavior: 'smooth' })} style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>custom instructions</button> for information you’d like it to always keep in mind. You can still manage your old <button type="button" onClick={() => setMemOpen(true)} style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>saved memories</button>.</p>
         </div>
         <button type="button" onClick={() => setMemOpen(true)} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Manage</button>
       </div>
-      <p style={{ fontSize: 14, color: 'var(--c-muted)', marginTop: 8 }}>ChatGPT may use Memory to personalize queries to search providers, such as Bing. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p>
+      <p style={{ fontSize: 14, color: 'var(--c-muted)', marginTop: 8 }}>ChatGPT may use Memory to personalize queries to search providers, such as Bing. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
 
       <h2 style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Reference photos</h2>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
@@ -954,7 +954,7 @@ function PersonalizationPage() {
 
       <h2 id="custom-instructions" style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Custom instructions</h2>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
-        <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>ChatGPT</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Give ChatGPT extra instructions and context for all chats. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Learn more</a></p></div>
+        <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>ChatGPT</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Give ChatGPT extra instructions and context for all chats. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p></div>
         <button type="button" onClick={() => setCiOpen(true)} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Edit</button>
       </div>
 
@@ -1170,7 +1170,7 @@ function UsagePage() {
 
       <h2 style={{ marginTop: 24, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Plan limits</h2>
       <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
-        Shared across Codex, Work, Workspace Agents, and ChatGPT for Excel. Chat conversations are not included. To increase usage, <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>upgrade your plan</a>.
+        Shared across Codex, Work, Workspace Agents, and ChatGPT for Excel. Chat conversations are not included. To increase usage, <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>upgrade your plan</a>.
       </p>
 
       <div style={{ marginTop: 16, borderRadius: 12, border: '1px solid var(--c-line)', padding: 16 }}>

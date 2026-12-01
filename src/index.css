@@ -96,8 +96,8 @@
   --c-raised: #ececec;
 
   --c-text: #0d0d0d;
-  --c-muted: #8f8f8f;
-  --c-dim: #9b9b9b;
+  --c-muted: #5d5d5d;
+  --c-dim: #6b6b6b;
 
   --c-line: #f2f2f2;
   --c-divider: rgba(0, 0, 0, 0.10);
@@ -111,7 +111,7 @@
   --c-upsell: #5d5bd0;
   --c-user-bubble: #ececec;
   --c-code: #f2f2f2;
-  --c-danger: #d93a3a;
+  --c-danger: #b3261e;
 
   --c-modal: #ffffff;
   --c-modal-2: #f9f9f9;

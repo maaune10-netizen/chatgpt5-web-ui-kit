@@ -1011,6 +1011,7 @@ export function ChatApp({
       )}
       {voiceOpen && <VoiceMode
         onClose={() => setVoiceOpen(false)}
+        onUpgrade={() => { setVoiceOpen(false); setUpgradeOpen(true); }}
         onSend={(t) => void send(t)}
         onAttach={(files) => void onAttach(files)}
         streaming={streaming}

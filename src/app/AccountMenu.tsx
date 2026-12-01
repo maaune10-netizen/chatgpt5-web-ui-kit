@@ -91,7 +91,7 @@ export function AccountMenu({
         <img src="/app-icons/avatar.png" alt="" width={24} height={24} style={{ width: 24, height: 24, borderRadius: 9999 }} />
         <div className="min-w-0">
           <div className="truncate" style={{ fontSize: 14, lineHeight: '20px', color: C.text }}>{account.username.replace('@', '')}</div>
-          <div style={{ fontSize: 12, lineHeight: '16px', color: 'rgb(205,205,205)' }}>Free</div>
+          <div style={{ fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>Free</div>
         </div>
       </div>
       <Divider />

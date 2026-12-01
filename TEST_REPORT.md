@@ -45,6 +45,8 @@ Cloudflare and is not counted as tested.
 | Live model stream | PASS — `/api/chat` and the UI streamed `LIVE-CHECK-42` from `deepseek-v4.1-flash` with no console errors |
 | Stop before tokens | PASS — immediate Stop renders only “Stopped”; the old “No response.” text is gone |
 | Model browser | PASS — Settings → Model → Browse lists 32 entries; GLM-5.3-Flash saved and `/api/chat` returned GLM-OK |
+| Voice header | PASS — Free offer appears beside Share/Settings; clicking it closes voice mode and opens Upgrade |
+| Light theme | PASS — darker muted/dim/link/danger tokens; axe serious/critical cleared on home, account, and profile |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
 | Voice mode send | PASS — typed turn stays open, sends to `/api/chat`, reply persists, state returns to Listening |
