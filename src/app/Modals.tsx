@@ -169,7 +169,7 @@ export function SearchModal({
   onPick,
 }: {
   onClose: () => void;
-  conversations: Array<{ id: string; title: string; updatedAt: number }>;
+  conversations: Array<{ id: string; title: string; updatedAt: number; messages?: Array<{ content: string }> }>;
   onPick: (id: string) => void;
 }) {
   const [q, setQ] = useState('');
@@ -189,9 +189,10 @@ export function SearchModal({
 
   useEffect(() => { setIdx(-1); }, [q]);
 
+  const needle = q.toLowerCase();
   const hits = conversations
     .filter((c) => c.title !== 'New chat' && c.title !== 'Temporary chat')
-    .filter((c) => c.title.toLowerCase().includes(q.toLowerCase()))
+    .filter((c) => c.title.toLowerCase().includes(needle) || (c.messages || []).some((m) => m.content.toLowerCase().includes(needle)))
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 12);
 
