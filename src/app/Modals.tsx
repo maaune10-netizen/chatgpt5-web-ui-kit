@@ -48,7 +48,7 @@ function Overlay({
       <div
         ref={ref}
         onClick={(e) => e.stopPropagation()}
-        className="overflow-hidden rounded-2xl"
+        className="overflow-y-auto overflow-x-hidden rounded-2xl"
         style={{ width, background: 'var(--c-modal)', boxShadow: MENU_SHADOW, border: `1px solid ${C.line}`, maxHeight: '85vh' }}
       >
         {children}
