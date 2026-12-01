@@ -178,6 +178,7 @@ run.
 | Read aloud stop | PASS — stubbed speech engine: Read aloud became Stop reading, then restored |
 | Theme boot | PASS — light theme applied before React; 50 ms after navigation the aside was `#fcfcfc` instead of flashing dark |
 | Accessibility sweep | PASS — 26 routes ×2 themes + Library/Project/Sketch/viewer overlays: 0 serious/critical axe nodes |
+| PDF extraction | PASS — generated PDF stored 59 chars of context; model answered `PDF-777` |
 
 ## Not tested / blocked
 

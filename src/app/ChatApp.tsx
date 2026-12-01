@@ -471,11 +471,16 @@ export function ChatApp({
        */
       let docContext = '';
       for (const f of docs) {
-        if (f.kind !== 'file' || (f.mime && !f.mime.startsWith('text/'))) continue;
+        if (f.kind !== 'file') continue;
+        const textLike = !f.mime || f.mime.startsWith('text/');
+        const pdfLike = f.mime === 'application/pdf';
+        if (!textLike && !pdfLike) continue;
         try {
           const r = await fetch(f.url);
           if (!r.ok) continue;
-          const t = (await r.text()).trim();
+          const t = pdfLike
+            ? await (await import('../lib/pdf')).pdfText(await r.arrayBuffer())
+            : (await r.text()).trim();
           if (!t) continue;
           docContext += `\n\n--- ${f.name} ---\n${t.slice(0, 20000)}`;
           if (docContext.length > 40000) break;

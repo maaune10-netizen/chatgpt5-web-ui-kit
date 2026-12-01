@@ -109,13 +109,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-116 | Chat | Scroll to latest message | PASS | 2026-12-01: scrolling up showed the button; clicking it returned to the bottom and hid the button at 1280 and 390 |
 | F-117 | Chat | Read aloud stop | PASS | 2026-12-01: stubbed TTS showed `Stop reading` pressed; clicking stopped and restored `Read aloud` |
 | F-118 | Theming | No dark flash and light contrast | PASS | 2026-12-01: boot script applies the theme before React; 26 routes ×2 themes ended with 0 serious/critical nodes |
+| F-119 | Attachments | PDF text extraction | PASS | 2026-12-01: uploaded a generated PDF; `pdfjs-dist` extracted 59 chars and the model answered `PDF-777` |
 
 ## Counts
 
-- PASS: 88
+- PASS: 89
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 100
+- Total registered: 101
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
