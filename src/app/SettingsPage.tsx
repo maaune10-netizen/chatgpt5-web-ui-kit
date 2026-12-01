@@ -470,7 +470,7 @@ function AccountDetails() {
               if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
               else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             }}
-            style={{ width: 520, borderRadius: 24, background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)', color: 'rgb(237,237,237)', boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px', padding: 20 }}
+            style={{ width: 520, borderRadius: 24, background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)', color: 'var(--c-text)', boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px', padding: 20 }}
           >
             <div className="flex items-start justify-between">
               <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Delete account—are you sure?</h2>
@@ -490,7 +490,7 @@ function AccountDetails() {
               value={delText}
               onChange={(e) => setDelText(e.target.value)}
               aria-label="Type y to confirm"
-              style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', background: 'rgb(48,48,48)', color: 'rgb(237,237,237)', fontSize: 14, padding: '0 10px' }}
+              style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }}
             />
             {delNotice ? <p role="status" style={{ marginTop: 12, fontSize: 13, lineHeight: '19px', color: 'rgb(255, 179, 96)' }}>{delNotice}</p> : null}
             <div className="flex justify-end gap-2" style={{ marginTop: 48 }}>
@@ -525,7 +525,7 @@ function AccountDetails() {
               width: editing === 'username' ? 480 : 520,
               borderRadius: 24,
               background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)',
-              color: 'rgb(237,237,237)',
+              color: 'var(--c-text)',
               boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px',
               padding: 20,
             }}
@@ -546,7 +546,7 @@ function AccountDetails() {
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(null); }}
-                style={{ flex: 1, height: EDIT_META[editing].prefix ? 34 : 36, borderRadius: 6, border: '1px solid rgb(2,133,255)', background: 'rgb(48,48,48)', color: 'rgb(237,237,237)', fontSize: 14, padding: '0 10px' }}
+                style={{ flex: 1, height: EDIT_META[editing].prefix ? 34 : 36, borderRadius: 6, border: '1px solid rgb(2,133,255)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }}
               />
             </div>
             <div className="flex justify-end gap-2" style={{ marginTop: editing === 'username' ? 45 : editing === 'email' ? 20 : 16 }}>
@@ -683,7 +683,7 @@ function ProfilePage() {
                 <button type="button" onClick={() => setPublicProfile(true)} aria-pressed={publicProfile}
                   style={{ height: 32, paddingInline: 14, borderRadius: 9999, fontSize: 14, background: publicProfile ? 'rgb(237,237,237)' : 'rgba(255,255,255,0.05)', color: publicProfile ? 'rgb(13,13,13)' : 'rgb(237,237,237)' }}>Public profile</button>
               </div>
-              <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>Anyone can discover your profile. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
+              <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>Anyone can discover your profile. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Learn more</a></p>
               <p style={{ marginTop: 12, fontSize: 14 }}>chatgpt.com/u/{acc.username.replace('@', '')}</p>
             </div>
           )}
@@ -713,7 +713,7 @@ function ProfilePage() {
 
 function SecRow({ title, hint, action, value, toggle, onClick, card }: { title: string; hint?: string; action?: string; value?: string; toggle?: boolean; onClick?: () => void; card?: boolean }) {
   return (
-    <div className="flex items-start gap-4" style={card ? { background: '#1b1b1b', borderRadius: 12, padding: '12px 16px', marginTop: 8 } : { borderTop: '1px solid var(--c-line)', paddingBlock: 12 }}>
+    <div className="flex items-start gap-4" style={card ? { background: 'var(--c-raised)', borderRadius: 12, padding: '12px 16px', marginTop: 8 } : { borderTop: '1px solid var(--c-line)', paddingBlock: 12 }}>
       <button type="button" onClick={onClick} disabled={!onClick} className={onClick ? 'settings-hover min-w-0 flex-1 text-start' : 'min-w-0 flex-1 text-start'} style={{ borderRadius: 8 }}>
         <span style={{ display: 'block', fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>{title}</span>
         {hint ? <span style={{ display: 'block', fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{hint}</span> : null}
@@ -860,7 +860,7 @@ function ValuePill({ label, initial, options }: { label: string; initial: string
     <div style={{ position: 'relative' }}>
       <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label}
         onClick={() => setOpen((v) => !v)}
-        style={{ height: 36, paddingInline: 14, borderRadius: 9999, background: 'rgb(48,48,48)', fontSize: 14, whiteSpace: 'nowrap' }}>
+        style={{ height: 36, paddingInline: 14, borderRadius: 9999, background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, whiteSpace: 'nowrap' }}>
         {value} <span style={{ color: 'var(--c-muted)' }}>⌄</span>
       </button>
       {open ? (
@@ -915,11 +915,11 @@ function PersonalizationPage() {
   return (
     <section>
       <h2 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>ChatGPT memory</h2>
-      <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Configure how ChatGPT manages memory. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
+      <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Configure how ChatGPT manages memory. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Learn more</a></p>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)', marginTop: 8 }}>
         <div className="min-w-0 flex-1">
           <p style={{ fontSize: 14, fontWeight: 500 }}>Enable memory</p>
-          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Let ChatGPT personalize your experience based on your chats, files, and connected apps. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
+          <p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Let ChatGPT personalize your experience based on your chats, files, and connected apps. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Learn more</a></p>
         </div>
         <Toggle label="Enable ChatGPT memory" />
       </div>
@@ -930,7 +930,7 @@ function PersonalizationPage() {
         </div>
         <button type="button" onClick={() => setMemOpen(true)} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Manage</button>
       </div>
-      <p style={{ fontSize: 14, color: 'var(--c-muted)', marginTop: 8 }}>ChatGPT may use Memory to personalize queries to search providers, such as Bing. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p>
+      <p style={{ fontSize: 14, color: 'var(--c-muted)', marginTop: 8 }}>ChatGPT may use Memory to personalize queries to search providers, such as Bing. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Learn more</a></p>
 
       <h2 style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Reference photos</h2>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
@@ -954,7 +954,7 @@ function PersonalizationPage() {
 
       <h2 id="custom-instructions" style={{ marginTop: 72, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Custom instructions</h2>
       <div className="flex items-start gap-4 py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
-        <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>ChatGPT</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Give ChatGPT extra instructions and context for all chats. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>Learn more</a></p></div>
+        <div className="min-w-0 flex-1"><p style={{ fontSize: 14, fontWeight: 500 }}>ChatGPT</p><p style={{ fontSize: 14, color: 'var(--c-muted)' }}>Give ChatGPT extra instructions and context for all chats. <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Learn more</a></p></div>
         <button type="button" onClick={() => setCiOpen(true)} className="settings-pill" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 14 }}>Edit</button>
       </div>
 
@@ -972,7 +972,7 @@ function PersonalizationPage() {
         <Modal title="Custom instructions" width={560} height={320} onClose={() => setCiOpen(false)}
           footer={<><ModalButton onClick={() => setCiOpen(false)}>Cancel</ModalButton><ModalButton primary onClick={() => { try { localStorage.setItem('settings:customInstructions', ciText); } catch {} setCiOpen(false); }}>Save</ModalButton></>}>
           <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>What should ChatGPT know about you and how should it respond?</p>
-          <textarea value={ciText} onChange={(e) => setCiText(e.target.value)} aria-label="Custom instructions" style={{ marginTop: 10, width: '100%', height: 170, borderRadius: 12, background: 'rgb(48,48,48)', color: 'var(--c-text)', padding: 12, fontSize: 14, resize: 'none' }} />
+          <textarea value={ciText} onChange={(e) => setCiText(e.target.value)} aria-label="Custom instructions" style={{ marginTop: 10, width: '100%', height: 170, borderRadius: 12, background: 'var(--c-control)', color: 'var(--c-text)', padding: 12, fontSize: 14, resize: 'none' }} />
         </Modal>
       ) : null}
       {memOpen ? (
@@ -1052,7 +1052,7 @@ function KeyboardPage() {
     <section>
       <div className="relative">
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search shortcuts" placeholder="Search shortcuts"
-          style={{ width: '100%', height: 44, borderRadius: 22, border: 'none', background: 'rgb(48,48,48)', color: 'var(--c-text)', fontSize: 14, paddingInline: 40 }} />
+          style={{ width: '100%', height: 44, borderRadius: 22, border: 'none', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, paddingInline: 40 }} />
         <span className="pointer-events-none absolute inset-y-0 grid place-items-center" style={{ insetInlineStart: 14, color: 'var(--c-muted)' }}><Icon name="search" size={16} /></span>
         <span className="absolute grid place-items-center" style={{ insetInlineEnd: 8, top: 8, width: 28, height: 28, borderRadius: 8, background: 'rgba(255,255,255,0.08)', color: 'var(--c-muted)' }}><Keyboard size={16} /></span>
       </div>
@@ -1077,7 +1077,7 @@ function KeyboardPage() {
             </div>
             {edit === it.label ? (
               <div className="flex shrink-0 items-center gap-2">
-                <div tabIndex={0} style={{ minWidth: 152, height: 32, borderRadius: 8, border: '1px solid rgb(2,133,255)', background: '#303030', color: pending ? 'var(--c-text)' : 'var(--c-dim)', fontSize: 13, display: 'grid', placeItems: 'center' }}>
+                <div tabIndex={0} style={{ minWidth: 152, height: 32, borderRadius: 8, border: '1px solid rgb(2,133,255)', background: 'var(--c-control)', color: pending ? 'var(--c-text)' : 'var(--c-dim)', fontSize: 13, display: 'grid', placeItems: 'center' }}>
                   {pending || 'Press shortcut'}
                 </div>
                 <button type="button" onClick={() => { setEdit(null); setPending(''); }} style={{ fontSize: 14 }}>Cancel</button>
@@ -1118,7 +1118,7 @@ function UsagePage() {
         {(['overview', 'analytics'] as const).map((t) => (
           <button key={t} type="button" onClick={() => setTab(t)}
             style={{ height: 36, paddingInline: 16, borderRadius: 9999, fontSize: 14, textTransform: 'capitalize',
-              background: tab === t ? 'rgb(48,48,48)' : 'transparent',
+              background: tab === t ? 'var(--c-control)' : 'transparent',
               color: tab === t ? 'var(--c-text)' : 'var(--c-dim)' }}>{t}</button>
         ))}
       </div>
@@ -1170,7 +1170,7 @@ function UsagePage() {
 
       <h2 style={{ marginTop: 24, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Plan limits</h2>
       <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
-        Shared across Codex, Work, Workspace Agents, and ChatGPT for Excel. Chat conversations are not included. To increase usage, <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)' }}>upgrade your plan</a>.
+        Shared across Codex, Work, Workspace Agents, and ChatGPT for Excel. Chat conversations are not included. To increase usage, <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>upgrade your plan</a>.
       </p>
 
       <div style={{ marginTop: 16, borderRadius: 12, border: '1px solid var(--c-line)', padding: 16 }}>

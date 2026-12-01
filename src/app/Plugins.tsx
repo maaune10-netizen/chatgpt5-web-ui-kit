@@ -138,7 +138,7 @@ export function PluginsPage({ ready = true }: { ready?: boolean }) {
       <div className="page-pad" style={{ paddingInline: '21px 29px', paddingTop: 28, paddingBottom: 80 }}>
         <h1 style={{ fontSize: 24, lineHeight: '36px', fontWeight: 500 }}>Plugins</h1>
         <p style={{ marginTop: 2, fontSize: 16, lineHeight: '26px', color: 'var(--c-text)' }}>Connect plugins to let ChatGPT work across your tools</p>
-        <label className="plugins-search flex items-center" style={{ marginTop: 20, width: '100%', height: 36, borderRadius: 9999, background: 'rgb(27,27,27)', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <label className="plugins-search flex items-center" style={{ marginTop: 20, width: '100%', height: 36, borderRadius: 9999, background: 'var(--c-raised)', border: '1px solid var(--c-line)' }}>
           <svg width={18} height={18} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 14, color: 'var(--c-muted)' }}>
             <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
           </svg>

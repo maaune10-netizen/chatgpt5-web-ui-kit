@@ -22,7 +22,7 @@ export default function CodeReview() {
         <SectionTitle>Repositories</SectionTitle>
         <div ref={providerRef} style={{ position: 'relative', flex: 'none' }}>
           <button type="button" aria-label="Git provider" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}
-            style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgb(48,48,48)', fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
+            style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'var(--c-control)', fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
             {provider} <ChevronDown size={14} />
           </button>
           {open ? (

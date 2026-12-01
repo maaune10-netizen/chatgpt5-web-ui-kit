@@ -104,7 +104,7 @@ export default function Voice() {
               {names.map((n) => (
                 <button key={n} type="button" onClick={() => { setVoice(n); try { localStorage.setItem('settings:voiceName', n); } catch {} }}
                   className="flex w-full items-center justify-between py-2 text-start" style={{ fontSize: 14 }}>
-                  <span>{n}</span>{voice === n ? <span style={{ color: 'rgb(2,133,255)' }}>✓</span> : null}
+                  <span>{n}</span>{voice === n ? <span style={{ color: 'var(--c-link)' }}>✓</span> : null}
                 </button>
               ))}
             </div>
@@ -115,11 +115,11 @@ export default function Voice() {
         <Modal title="Voice dictionary" width={600} height={284} onClose={() => setDictOpen(false)}>
           <p style={{ fontSize: 14, fontWeight: 500 }}>Add word</p>
           <div className="relative" style={{ marginTop: 6 }}>
-            <input aria-label="Add word" placeholder="Add word" value={newWord} onChange={(e) => setNewWord(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addWord(); }} style={{ width: '100%', height: 36, borderRadius: 18, border: 'none', background: 'rgb(48,48,48)', color: 'var(--c-text)', fontSize: 14, paddingInline: '14px 70px' }} />
+            <input aria-label="Add word" placeholder="Add word" value={newWord} onChange={(e) => setNewWord(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addWord(); }} style={{ width: '100%', height: 36, borderRadius: 18, border: 'none', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, paddingInline: '14px 70px' }} />
             <button type="button" onClick={addWord} style={{ position: 'absolute', insetInlineEnd: 6, top: 6, height: 24, paddingInline: 10, borderRadius: 9999, background: 'rgb(237,237,237)', color: 'rgb(13,13,13)', fontSize: 12 }}>Add</button>
           </div>
           <h3 style={{ marginTop: 16, fontSize: 14, fontWeight: 500 }}>Words</h3>
-          <input aria-label="Search words" placeholder="Search words" value={query} onChange={(e) => setQuery(e.target.value)} style={{ marginTop: 6, width: '100%', height: 36, borderRadius: 18, border: 'none', background: 'rgb(48,48,48)', color: 'var(--c-text)', fontSize: 14, paddingInline: 14 }} />
+          <input aria-label="Search words" placeholder="Search words" value={query} onChange={(e) => setQuery(e.target.value)} style={{ marginTop: 6, width: '100%', height: 36, borderRadius: 18, border: 'none', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, paddingInline: 14 }} />
           {words.filter((w) => w.toLowerCase().includes(query.toLowerCase())).map((w) => (
             <p key={w} style={{ marginTop: 8, fontSize: 14 }}>{w}</p>
           ))}

@@ -48,6 +48,7 @@ Latest target run: 2026-12-01.
 | ATT-003 | Text file | Send, retry | Retry still sees the file | `code.txt` row stored; retry answered `BANANA-42` | PASS |
 | VAR-002 | Web-search answer | Retry | Reuse stored search context | 3959-char context; retry cited the Wikipedia source and showed `2/2` | PASS |
 | SCROLL-001 | Thread | Scroll up, click latest | Return to the newest message | Button appeared; click moved to the bottom and hid it at 1280 and 390 | PASS |
+| A11Y-001 | Theme + routes | Light/dark sweep | No serious/critical WCAG nodes | 26 routes ×2 and 4 overlays: 0 serious/critical | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

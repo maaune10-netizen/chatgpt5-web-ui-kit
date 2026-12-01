@@ -81,7 +81,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-088 | API | Live model response | PASS | Authorized opencode-go key returned a live chat completion through `/api/chat` and the UI |
 | F-089 | API | Attachment context | PASS | Text files are injected; user images become data URLs and reach the model |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
-| F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls; 0 serious/critical axe findings on 9 routes; manual screen-reader pass pending |
+| F-091 | Accessibility | Names and dialog focus | PARTIAL | 26 routes in light+dark and 4 overlays: 0 serious/critical axe nodes; manual screen-reader pass pending |
 | F-092 | Tools | Web search from the composer | PASS | 2026-12-01: Wikipedia search results injected as system context; live answer cited two Wikipedia URLs; Sources row rendered |
 | F-093 | Tools | Create image from the composer | PASS | 2026-12-01: chip, busy state, JPEG generation, assistant image persisted through reload and opened in the viewer |
 | F-094 | Tools | Deep research from the composer | PASS | 2026-12-01: chip, Wikipedia context, 3328-char report with four source links |
@@ -108,13 +108,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-115 | Errors | Error card persistence | PASS | 2026-12-01: mocked chat 500 stored `error='mock chat down'` and the active variant index |
 | F-116 | Chat | Scroll to latest message | PASS | 2026-12-01: scrolling up showed the button; clicking it returned to the bottom and hid the button at 1280 and 390 |
 | F-117 | Chat | Read aloud stop | PASS | 2026-12-01: stubbed TTS showed `Stop reading` pressed; clicking stopped and restored `Read aloud` |
+| F-118 | Theming | No dark flash and light contrast | PASS | 2026-12-01: boot script applies the theme before React; 26 routes ×2 themes ended with 0 serious/critical nodes |
 
 ## Counts
 
-- PASS: 87
+- PASS: 88
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 99
+- Total registered: 100
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

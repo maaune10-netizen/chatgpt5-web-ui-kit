@@ -61,7 +61,7 @@ export default function Notifications() {
                   <>
                     {row.hint}
                     <br />
-                    <a href="https://chatgpt.com/scheduled" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>Manage tasks</a>
+                    <a href="https://chatgpt.com/scheduled" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>Manage tasks</a>
                   </>
                 ) : (
                   row.hint
@@ -74,7 +74,7 @@ export default function Notifications() {
                     aria-haspopup="menu"
                     aria-expanded={open === row.title}
                     onClick={() => setOpen(open === row.title ? null : row.title)}
-                    style={{ height: 36, minWidth: 76, paddingInline: 14, borderRadius: 9999, background: 'rgb(48,48,48)', fontSize: 14, color: 'var(--c-text)', whiteSpace: 'nowrap' }}
+                    style={{ height: 36, minWidth: 76, paddingInline: 14, borderRadius: 9999, background: 'var(--c-control)', fontSize: 14, color: 'var(--c-text)', whiteSpace: 'nowrap' }}
                   >
                     {selected.length ? selected.join(', ') : 'Off'} <ChevronDown size={14} style={{ display: 'inline', verticalAlign: '-2px', marginInlineStart: 4 }} />
                   </button>

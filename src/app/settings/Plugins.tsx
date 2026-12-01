@@ -17,7 +17,7 @@ export default function Plugins() {
           placeholder="Search installed plugins"
           aria-label="Search installed plugins"
           className="w-full outline-none"
-          style={{ height: 40, borderRadius: 20, border: '1px solid var(--c-line)', background: 'rgb(27,27,27)', color: 'var(--c-text)', fontSize: 14, paddingInlineStart: 40, paddingInlineEnd: 14 }}
+          style={{ height: 40, borderRadius: 20, border: '1px solid var(--c-line)', background: 'var(--c-raised)', color: 'var(--c-text)', fontSize: 14, paddingInlineStart: 40, paddingInlineEnd: 14 }}
         />
       </label>
 

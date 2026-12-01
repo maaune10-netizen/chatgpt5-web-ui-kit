@@ -50,7 +50,7 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 }
 
 export function Link({ children }: { children: ReactNode }) {
-  return <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>{children}</a>;
+  return <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>{children}</a>;
 }
 
 export function SelectPill({ label, initial, options, selected = false, chevron = true }: { label: string; initial: string; options: string[]; selected?: boolean; chevron?: boolean }) {
@@ -71,7 +71,7 @@ export function SelectPill({ label, initial, options, selected = false, chevron 
     <div ref={boxRef} style={{ position: 'relative' }}>
       <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label}
         onClick={() => setOpen((v) => !v)}
-        style={{ height: 36, paddingInline: 14, borderRadius: 9999, background: selected ? 'rgb(48,48,48)' : 'rgba(255,255,255,0.05)', fontSize: 14, whiteSpace: 'nowrap' }}>
+        style={{ height: 36, paddingInline: 14, borderRadius: 9999, background: selected ? 'var(--c-control)' : 'rgba(255,255,255,0.05)', fontSize: 14, whiteSpace: 'nowrap' }}>
         {value}{chevron ? <span style={{ color: 'var(--c-muted)' }}>⌄</span> : null}
       </button>
       {open ? (

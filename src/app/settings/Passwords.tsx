@@ -19,7 +19,7 @@ export default function Passwords() {
             height: 44,
             borderRadius: 22,
             border: 'none',
-            background: 'rgb(48,48,48)',
+            background: 'var(--c-control)',
             color: 'var(--c-text)',
             fontSize: 14,
             paddingInlineStart: 38,

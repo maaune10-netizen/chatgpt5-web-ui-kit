@@ -199,7 +199,7 @@ export default function DataControls({ view = null, onView }: { view?: string | 
         hint={
           <>
             When enabled, your location helps ChatGPT provide more relevant information, like local recommendations, news, and
-            weather. <span style={{ color: "rgb(205,205,205)", textDecoration: "underline", cursor: "pointer" }}>Learn more</span>
+            weather. <span style={{ color: "var(--c-muted)", textDecoration: "underline", cursor: "pointer" }}>Learn more</span>
           </>
         }
         right={<Button onClick={() => {
@@ -228,7 +228,7 @@ export default function DataControls({ view = null, onView }: { view?: string | 
       <Row
         title="Delete all chats"
         hint="Permanently delete all your chats"
-        right={<button type="button" onClick={() => setModal('delete')} style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: "color(srgb 0.980392 0.258824 0.243137 / 0.16)", color: "rgb(255,103,100)", fontSize: 14 }}>Delete all</button>}
+        right={<button type="button" onClick={() => setModal('delete')} style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: "color(srgb 0.980392 0.258824 0.243137 / 0.16)", color: "var(--c-danger)", fontSize: 14 }}>Delete all</button>}
       />
       <Row
         title="Export data"
@@ -262,7 +262,7 @@ export default function DataControls({ view = null, onView }: { view?: string | 
                       {copied === link.token ? 'Copied' : 'Copy link'}
                     </button>
                     <a href={url} target="_blank" rel="noopener" style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: '1px solid var(--c-line)', display: 'inline-flex', alignItems: 'center', fontSize: 13 }}>Open</a>
-                    <button type="button" onClick={() => void revoke(link.token)} style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: 'none', background: 'color(srgb 0.98 0.26 0.24 / 0.16)', color: 'rgb(255,103,100)', fontSize: 13 }}>Delete</button>
+                    <button type="button" onClick={() => void revoke(link.token)} style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: 'none', background: 'color(srgb 0.98 0.26 0.24 / 0.16)', color: 'var(--c-danger)', fontSize: 13 }}>Delete</button>
                   </div>
                 );
               })}

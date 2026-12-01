@@ -25,10 +25,10 @@ export default function ParentalControls() {
           footer={<><ModalButton onClick={() => setOpen(false)}>Cancel</ModalButton><ModalButton primary={valid} onClick={() => valid && setOpen(false)}>Send</ModalButton></>}>
           <div className="flex items-center justify-between">
             <p style={{ fontSize: 14, fontWeight: 500 }}>Email address</p>
-            <button type="button" onClick={() => setPhone(!phone)} style={{ fontSize: 14, color: 'rgb(2,133,255)' }}>Use phone</button>
+            <button type="button" onClick={() => setPhone(!phone)} style={{ fontSize: 14, color: 'var(--c-link)' }}>Use phone</button>
           </div>
           <input value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address" type={phone ? 'tel' : 'email'}
-            style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgb(2,133,255)', background: 'rgb(48,48,48)', color: 'rgb(237,237,237)', fontSize: 14, padding: '0 10px' }} />
+            style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgb(2,133,255)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }} />
           <p style={{ marginTop: 12, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>If your family member is new to ChatGPT, they&apos;ll be asked to create an account.</p>
           <p style={{ marginTop: 16, fontSize: 14 }}>This person is:</p>
           {([['parent', 'My parent or guardian'], ['child', 'My child']] as const).map(([v, l]) => (

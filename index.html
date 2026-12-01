@@ -36,6 +36,27 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      /* طلاء الثيم قبل تحميل الحزمة: يمنع وميض الداكن في الفاتح بعد التنقّل. */
+      (function () {
+        try {
+          var t = localStorage.getItem('gpt5.theme') || 'dark';
+          var r = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+          if (r !== 'light' && r !== 'dark') r = 'dark';
+          var root = document.documentElement;
+          root.dataset.theme = r;
+          if (r === 'light') {
+            root.style.removeProperty('--c-body');
+            root.style.removeProperty('--c-text');
+          } else {
+            var bg = localStorage.getItem('settings:appearance:background');
+            var fg = localStorage.getItem('settings:appearance:foreground');
+            if (bg) root.style.setProperty('--c-body', bg);
+            if (fg) root.style.setProperty('--c-text', fg);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>ChatGPT 5 — Web UI Kit</title>
   </head>
   <body>

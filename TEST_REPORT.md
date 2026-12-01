@@ -176,6 +176,8 @@ run.
 | Error persistence | PASS — mocked chat 500 stored the error text and variant index; test row cleared afterward |
 | Scroll to latest | PASS — scrolling up showed the button; clicking it reached the bottom and hid the button at 1280 and 390 |
 | Read aloud stop | PASS — stubbed speech engine: Read aloud became Stop reading, then restored |
+| Theme boot | PASS — light theme applied before React; 50 ms after navigation the aside was `#fcfcfc` instead of flashing dark |
+| Accessibility sweep | PASS — 26 routes ×2 themes + Library/Project/Sketch/viewer overlays: 0 serious/critical axe nodes |
 
 ## Not tested / blocked
 
