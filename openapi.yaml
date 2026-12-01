@@ -1,0 +1,594 @@
+openapi: 3.0.3
+info:
+  title: GPT5 Web UI Kit API
+  version: 1.0.0
+  description: |
+    Local API for the ChatGPT-style UI kit. The model key stays in the server;
+    the browser calls this API only. Intended for trusted local/Tailscale use.
+servers:
+  - url: /api
+    description: Same-origin API
+  - url: http://127.0.0.1:5199/api
+    description: Direct local API
+tags:
+  - name: system
+  - name: projects
+  - name: conversations
+  - name: messages
+  - name: files
+  - name: chat
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      summary: Health and counters
+      responses:
+        '200':
+          description: Service status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  upstream: { type: string }
+                  model: { type: string }
+                  hasKey: { type: boolean }
+                  db: { type: string }
+                  counts:
+                    type: object
+                    additionalProperties: { type: integer }
+
+  /state:
+    get:
+      tags: [system]
+      summary: Boot payload
+      description: Non-temporary, non-archived conversations with messages, projects, files and model.
+      responses:
+        '200':
+          description: Application state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  projects:
+                    type: array
+                    items: { $ref: '#/components/schemas/Project' }
+                  conversations:
+                    type: array
+                    items: { $ref: '#/components/schemas/ConversationWithMessages' }
+                  files:
+                    type: array
+                    items: { $ref: '#/components/schemas/LibraryItem' }
+                  model: { type: string }
+
+  /archived:
+    get:
+      tags: [conversations]
+      summary: List archived conversations
+      responses:
+        '200':
+          description: Archived conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Conversation' }
+
+  /export:
+    get:
+      tags: [system]
+      summary: Full export
+      responses:
+        '200':
+          description: All data and counts
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /events:
+    get:
+      tags: [system]
+      summary: Recent events
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Event rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Event' }
+
+  /models:
+    get:
+      tags: [chat]
+      summary: Upstream model list
+      responses:
+        '200':
+          description: Passthrough upstream response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /projects:
+    get:
+      tags: [projects]
+      summary: List projects
+      responses:
+        '200':
+          description: Projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Project' }
+    post:
+      tags: [projects]
+      summary: Create a project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: { type: string }
+                name: { type: string }
+              required: [name]
+      responses:
+        '201':
+          description: Created project
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+
+  /projects/{id}:
+    patch:
+      tags: [projects]
+      summary: Rename a project
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+    delete:
+      tags: [projects]
+      summary: Delete a project
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+
+  /conversations:
+    get:
+      tags: [conversations]
+      summary: List conversations
+      responses:
+        '200':
+          description: Conversations without message bodies
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Conversation' }
+    post:
+      tags: [conversations]
+      summary: Create a conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: { type: string }
+                title: { type: string }
+                projectId: { type: string, nullable: true }
+                temporary: { type: boolean, default: false }
+                model: { type: string }
+      responses:
+        '201':
+          description: Created conversation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversation' }
+
+  /conversations/{id}:
+    get:
+      tags: [conversations]
+      summary: Get a conversation with messages
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Conversation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConversationWithMessages' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [conversations]
+      summary: Update conversation metadata
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string }
+                projectId: { type: string, nullable: true }
+                pinned: { type: boolean }
+                archived: { type: boolean }
+                temporary: { type: boolean }
+                model: { type: string }
+      responses:
+        '200':
+          description: Updated conversation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Conversation' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [conversations]
+      summary: Delete a conversation
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /conversations/{id}/messages:
+    post:
+      tags: [messages]
+      summary: Create a message
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id: { type: string }
+                role: { type: string, enum: [user, assistant, system] }
+                content: { type: string }
+                reasoning: { type: string }
+                citations:
+                  type: array
+                  items: { $ref: '#/components/schemas/Citation' }
+                image: { type: string, nullable: true }
+                files:
+                  type: array
+                  items: { $ref: '#/components/schemas/LibraryItem' }
+                model: { type: string }
+              required: [role]
+      responses:
+        '201':
+          description: Created message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [messages]
+      summary: Delete a message and everything after it
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - in: query
+          name: from
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Truncated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+
+  /conversations/{id}/messages/{mid}:
+    patch:
+      tags: [messages]
+      summary: Update a message
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/MessageId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content: { type: string }
+                reasoning: { type: string }
+                error: { type: string, nullable: true }
+                stopped: { type: boolean }
+                citations:
+                  type: array
+                  items: { $ref: '#/components/schemas/Citation' }
+                usage: { $ref: '#/components/schemas/Usage' }
+      responses:
+        '200':
+          description: Updated message
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [messages]
+      summary: Delete one message
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/MessageId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /files:
+    get:
+      tags: [files]
+      summary: List uploaded files
+      responses:
+        '200':
+          description: Files
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/LibraryItem' }
+    post:
+      tags: [files]
+      summary: Upload raw file bytes
+      parameters:
+        - in: query
+          name: name
+          required: true
+          schema: { type: string }
+        - in: query
+          name: kind
+          schema: { type: string, enum: [image, file], default: file }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        '201':
+          description: Created file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LibraryItem' }
+        '400':
+          description: Empty file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /files/{id}/raw:
+    get:
+      tags: [files]
+      summary: Download file bytes
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Raw bytes with stored MIME type
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /files/{id}:
+    delete:
+      tags: [files]
+      summary: Delete a file
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+
+  /chat:
+    post:
+      tags: [chat]
+      summary: Stream a model response
+      description: |
+        Server-Sent Events proxy. The upstream key remains on the server.
+        Send OpenAI-compatible chat messages; the server forces stream=true.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conversationId: { type: string }
+                model: { type: string }
+                messages:
+                  type: array
+                  items: { $ref: '#/components/schemas/ChatMessage' }
+                stream: { type: boolean, default: true }
+              required: [messages]
+      responses:
+        '200':
+          description: SSE stream of OpenAI-compatible chunks
+          content:
+            text/event-stream:
+              schema: { type: string }
+        '502':
+          description: Upstream failure
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+components:
+  parameters:
+    PathId:
+      in: path
+      name: id
+      required: true
+      schema: { type: string }
+    MessageId:
+      in: path
+      name: mid
+      required: true
+      schema: { type: string }
+
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Ok:
+      type: object
+      properties:
+        ok: { type: boolean }
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            message: { type: string }
+
+    Project:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        createdAt: { type: integer, format: int64 }
+
+    Conversation:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        projectId: { type: string, nullable: true }
+        pinned: { type: boolean }
+        archived: { type: boolean }
+        temporary: { type: boolean }
+        model: { type: string, nullable: true }
+        createdAt: { type: integer, format: int64 }
+        updatedAt: { type: integer, format: int64 }
+        messages:
+          type: array
+          items: { $ref: '#/components/schemas/Message' }
+
+    ConversationWithMessages:
+      allOf:
+        - $ref: '#/components/schemas/Conversation'
+        - type: object
+          properties:
+            messages:
+              type: array
+              items: { $ref: '#/components/schemas/Message' }
+
+    Message:
+      type: object
+      properties:
+        id: { type: string }
+        conversationId: { type: string }
+        role: { type: string, enum: [user, assistant, system] }
+        content: { type: string }
+        reasoning: { type: string, nullable: true }
+        usage: { $ref: '#/components/schemas/Usage' }
+        citations:
+          type: array
+          items: { $ref: '#/components/schemas/Citation' }
+        error: { type: string, nullable: true }
+        stopped: { type: boolean }
+        image: { type: string, nullable: true }
+        files:
+          type: array
+          items: { $ref: '#/components/schemas/LibraryItem' }
+        model: { type: string, nullable: true }
+        createdAt: { type: integer, format: int64 }
+
+    LibraryItem:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        mime: { type: string }
+        size: { type: integer, format: int64 }
+        kind: { type: string, enum: [image, file] }
+        url: { type: string }
+        createdAt: { type: integer, format: int64 }
+
+    Citation:
+      type: object
+      properties:
+        title: { type: string }
+        url: { type: string }
+        host: { type: string }
+
+    Usage:
+      type: object
+      additionalProperties: true
+
+    Event:
+      type: object
+      properties:
+        id: { type: integer }
+        at: { type: integer, format: int64 }
+        kind: { type: string }
+        detail: { type: string, nullable: true }
+
+    ChatMessage:
+      type: object
+      properties:
+        role: { type: string, enum: [system, user, assistant] }
+        content: { type: string }
+        reasoning_content: { type: string }
+      required: [role, content]
