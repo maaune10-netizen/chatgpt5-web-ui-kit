@@ -98,7 +98,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-105 | Rendering | LaTeX math | PASS | 2026-12-01: `$$x^2 + y^2 = z^2$$` rendered as one KaTeX block |
 | F-106 | Rendering | Markdown images | PASS | 2026-12-01: seeded `![paper boat](…)`; the assistant row rendered one image with alt `paper boat` |
 | F-107 | Tools | Arabic web search | PASS | 2026-12-01: Arabic query answered «عاصمة اليابان هي طوكيو» with two Arabic Wikipedia sources |
-| F-108 | Testing | API smoke suite | PASS | `npm run smoke:api`: health, models, search, conversation/message create, feedback persistence; one temp conversation removed |
+| F-108 | Testing | API smoke suite | PASS | `npm run smoke:api`: health, models, search, conversation/message create, feedback, and variant persistence; temp conversation removed |
 | F-109 | Accessibility | Focus trap in tool dialogs | PASS | 2026-12-01: Library, Project, and Sketch dialogs moved focus inside and closed on Escape |
 | F-110 | Security | Markdown URL sanitization | PASS | 2026-12-01: `javascript:` link rendered as `#`, HTTPS link kept; unsafe image sources are skipped |
 | F-111 | Testing | Cross-width route sweep | PASS | 2026-12-01: 8 routes at 390 and 1280 had 0 page errors and 0 horizontal overflow |

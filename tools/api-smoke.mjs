@@ -62,6 +62,16 @@ try {
     const msg = conv?.messages?.find((m) => m.id === mid);
     if (msg?.feedback !== 'up') throw new Error('feedback was not persisted');
   });
+  await check('variant patch', async () => {
+    const variants = [{ content: 'first', createdAt: 1 }, { content: 'second', createdAt: 2 }];
+    await ok(await fetch(`${BASE}/api/conversations/${cid}/messages/${mid}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ variants, variantIndex: 1 }),
+    }));
+    const state = await json(await ok(await fetch(`${BASE}/api/state`)));
+    const msg = (state.conversations || []).find((c) => c.id === cid)?.messages?.find((m) => m.id === mid);
+    if (msg?.variants?.length !== 2 || msg?.variantIndex !== 1) throw new Error('variants were not persisted');
+  });
 } finally {
   await fetch(`${BASE}/api/conversations/${cid}`, { method: 'DELETE' }).catch(() => {});
 }
