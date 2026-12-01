@@ -692,7 +692,7 @@ export function ChatApp({
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
                   className="flex items-center justify-center gap-1 rounded-lg transition-colors hover:bg-white/10"
-                  style={{ height: 34, paddingInline: 12, color: 'var(--c-text)', fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
+                  style={{ height: 34, paddingInline: narrow ? 4 : 12, color: 'var(--c-text)', fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
                 >
                   <LiveIcon name="gift" size={20} style={{ color: 'rgb(74, 158, 247)' }} />
                   Free offer

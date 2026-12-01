@@ -34,6 +34,7 @@ Cloudflare and is not counted as tested.
 | File preview edges | PASS — 250 KB text renders with 200,000-char truncation notice; application/octet-stream shows explicit no-preview + Download |
 | Secure dictation | PASS — tailnet HTTP :5180 redirects to HTTPS :8457; Dictate replaces the field with a 140-bar waveform + X/stop/send controls |
 | Sidebar reference | PASS — 240px default; no Codex row or visible section chevrons, matching live 950/1440 captures |
+| Mobile header | PASS — at 390px, Free offer sits at x=243 with the temporary-chat icon at x=346, matching live-mobile.png |
 | Sidebar resize | PASS — drag 240→420, stored in localStorage; 600 clamps at 480; drag below 240 collapses to 52 |
 | Temporary chat entry | PASS — ghost icon remains in threads; Continue shows ghost + “Temporary chat” in the header; API omitted sent message and reload cleared it |
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |
