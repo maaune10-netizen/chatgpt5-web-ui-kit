@@ -577,7 +577,9 @@ export function ChatApp({
       toastTimer.current = window.setTimeout(() => setErrorToast(''), 4500);
     });
     return () => { if (toastTimer.current) window.clearTimeout(toastTimer.current); };
-  }, [store]);
+    // يُثبَّت مرة واحدة: onError يكتب في مرجع، ولا يحتاج كائن store الجديد.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const setCfg = (c: Config) => {
     setConfig(c);
