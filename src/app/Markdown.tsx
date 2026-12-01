@@ -141,7 +141,7 @@ function parse(src: string): Block[] {
 /** التنسيق داخل السطر: **عريض** *مائل* `كود` [رابط](url) */
 function Inline({ text }: { text: string }) {
   const parts = useMemo(() => {
-    const re = /(\$\$[^$]+\$\$|\$[^$\n]+\$|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+    const re = /(\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*[^\s$])?\$|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
     return text.split(re).filter((s) => s !== '');
   }, [text]);
 
@@ -149,7 +149,7 @@ function Inline({ text }: { text: string }) {
     <>
       {parts.map((p, i) => {
         if (/^\$\$[^$]+\$\$$/.test(p)) return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(p.slice(2, -2), { displayMode: true, throwOnError: false }) }} />;
-        if (/^\$[^$\n]+\$$/.test(p)) return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(p.slice(1, -1), { throwOnError: false }) }} />;
+        if (/^\$[^\s$](?:[^$\n]*[^\s$])?\$$/.test(p)) return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(p.slice(1, -1), { throwOnError: false }) }} />;
         if (/^\*\*[^*]+\*\*$/.test(p)) return <strong key={i} style={{ fontWeight: 600 }}>{p.slice(2, -2)}</strong>;
         if (/^\*[^*\n]+\*$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;
         if (/^`[^`]+`$/.test(p))
