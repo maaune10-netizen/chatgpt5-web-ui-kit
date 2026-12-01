@@ -304,13 +304,13 @@ function CodeBlock({ text, lang }: { text: string; lang?: string }) {
 }
 
 export function Markdown({ text, mono }: { text: string; mono?: boolean }) {
+  const blocks = useMemo(() => parse(text), [text]);
+
   if (mono) {
     return (
       <pre style={{ margin: 0, fontFamily: FONT.mono, fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{text}</pre>
     );
   }
-
-  const blocks = useMemo(() => parse(text), [text]);
 
   return (
     <div style={{ fontSize: T.body.size, lineHeight: `${T.body.lh}px`, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
