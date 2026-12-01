@@ -88,6 +88,7 @@ run.
 | Share revoke | PASS — modal shows Revoke link, then Link revoked |
 | Tab focus sync | PASS — conversation created in another request appears after focus |
 | Scheduled delete | PASS — custom task disappears and stays gone after reload |
+| Message edit | PASS — restores text, removes later messages, new response streams |
 
 ## Not tested / blocked
 
