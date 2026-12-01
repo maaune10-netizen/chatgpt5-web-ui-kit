@@ -170,6 +170,29 @@ function sessionId(conversationId) {
   return sid;
 }
 
+/*
+ * الصور المرفقة تُرسل بيانات لا روابط محلية.
+ * المزوّد لا يستطيع قراءة `/api/files/...`، فتُحوَّل إلى data URL عند الحدّ.
+ */
+function inlineLocalImages(messages) {
+  if (!Array.isArray(messages)) return messages;
+  for (const msg of messages) {
+    if (!Array.isArray(msg?.content)) continue;
+    msg.content = msg.content.map((part) => {
+      if (part?.type !== 'image_url') return part;
+      const u = part.image_url?.url;
+      if (typeof u !== 'string' || !u.startsWith('/api/files/')) return part;
+      const m = /^\/api\/files\/([^/?#]+)\/raw/.exec(u);
+      const row = m ? db.prepare('SELECT * FROM files WHERE id = ?').get(m[1]) : null;
+      if (!row || !existsSync(row.path)) return null;
+      const buf = readFileSync(row.path);
+      if (!buf.length || buf.length > 12 * 1024 * 1024) return null;
+      return { ...part, image_url: { url: `data:${row.mime || 'image/jpeg'};base64,${buf.toString('base64')}` } };
+    }).filter(Boolean);
+  }
+  return messages;
+}
+
 function upstreamHeaders(conversationId) {
   return {
     'Content-Type': 'application/json',
@@ -729,6 +752,7 @@ const server = createServer(async (req, res) => {
     if (path === '/api/chat' && req.method === 'POST') {
       const body = await readJson(req);
       const model = body.model || env.model;
+      inlineLocalImages(body.messages);
       const started = now();
 
       const up = await fetch(env.baseUrl.replace(/\/$/, '') + '/chat/completions', {

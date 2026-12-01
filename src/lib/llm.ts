@@ -43,9 +43,13 @@ export interface Config {
 
 export type ReasoningEffort = 'auto' | 'off' | 'low' | 'high' | 'max';
 
+export type ChatPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string } };
+
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
-  content: string;
+  content: string | ChatPart[];
   /**
    * النموذج يعلن `requiresReasoningContentOnAssistantMessages: true`.
    * ولم يُخطئ حين حذفته في الاختبار — لكنّ إعادته هي المطلوب المعلَن،

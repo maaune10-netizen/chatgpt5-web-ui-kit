@@ -263,12 +263,17 @@ export function ChatApp({
   const history = useCallback(
     (messages: Message[]): ChatMessage[] =>
       messages
-        .filter((m) => !m.error && ((m.content || '').trim() || m.files?.length))
+        .filter((m) => !m.error && (m.role !== 'assistant' || (m.content || '').trim()) && ((m.content || '').trim() || m.files?.length || m.image))
         .map((m) => {
           /* المرفق وحده لا نصّ له؛ يُعرَّف باسمه حتى يعرف النموذج أنه أُرسل. */
-          const content = (m.content || '').trim()
+          const text = (m.content || '').trim()
             ? m.content
-            : `Attached file${m.files && m.files.length > 1 ? 's' : ''}: ${(m.files || []).map((f) => f.name).join(', ')}`;
+            : m.image
+              ? 'Attached image'
+              : `Attached file${m.files && m.files.length > 1 ? 's' : ''}: ${(m.files || []).map((f) => f.name).join(', ')}`;
+          const content = m.role === 'user' && m.image
+            ? [{ type: 'text' as const, text }, { type: 'image_url' as const, image_url: { url: m.image } }]
+            : text;
           return m.role === 'assistant' && m.reasoning
             ? { role: m.role, content, reasoning_content: m.reasoning }
             : { role: m.role, content };
@@ -441,7 +446,7 @@ export function ChatApp({
       setInput('');
       try { localStorage.removeItem(draftKey(conv?.id)); } catch {}
       setStick(true);
-      const userMsg: Message = { id: 'tmp', role: 'user', content: body, createdAt: Date.now() };
+      const userMsg: Message = { id: 'tmp', role: 'user', content: body, image: img, files: docs.length ? docs : undefined, createdAt: Date.now() };
       if (tool === 'image') {
         setTool(null);
         const assistantId = await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
