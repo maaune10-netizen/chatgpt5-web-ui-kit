@@ -72,7 +72,6 @@ export function AccountMenu({
   /* لم تبقَ في التصميم بعد الحذف — تُثبَّت كمراجع لاستخدامها لاحقًا */
   void onLibrary;
   void email;
-  void Org;
 
   return (
     <div ref={ref} style={style} role="menu">
@@ -134,28 +133,6 @@ function Item({ icon, label, onClick }: { icon: string; label: string; onClick: 
     >
       <Icon name={icon} size={20} />
       <span style={{ fontSize: 14 }}>{label}</span>
-    </button>
-  );
-}
-
-function Org({ initials, color, label, check }: { initials: string; color: string; label: string; check?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      className="flex w-full items-center gap-2 rounded-[10px] px-2.5 text-start transition-colors hover:bg-white/[0.07]"
-      style={{ height: 36 }}
-    >
-      <span
-        className="grid shrink-0 place-items-center rounded-md"
-        style={{ width: 20, height: 20, background: color, fontSize: 9, fontWeight: 600, color: '#fff' }}
-      >
-        {initials}
-      </span>
-      <span className="flex-1 truncate" style={{ fontSize: 14 }}>
-        {label}
-      </span>
-      {check ? <Icon name="check" size={20} /> : null}
     </button>
   );
 }

@@ -67,8 +67,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-074 | Profile | Profile page and token activity | PASS | Prior parity run |
 | F-075 | Search | Search chats modal and keyboard navigation | PASS | Prior parity run |
 | F-076 | Share | Conversation share/copy link and link management | PASS | Token API, `/s/:token` read-only page, revoke 404, clipboard fallback, Data controls list/revoke verified |
-| F-077 | Auth | Login modal and signed-out state | PARTIAL | Local auth only; private routes gated; account deletion is explicitly unavailable and does not delete data |
-| F-078 | Settings | Settings sections and routed pages | PARTIAL | 23 captured sections; profile token tabs and location feedback now functional; remaining visual-only controls under audit |
+| F-077 | Auth | Login modal and signed-out state | PARTIAL | Local auth only; email is validated/persisted, private routes gated, local account deletion works |
+| F-078 | Settings | Settings sections and routed pages | PARTIAL | 23 captured sections; all settings buttons/inputs have handlers; empty-list searches respond; provider-backed controls stay local or disabled |
 | F-079 | Upgrade | Upgrade page | PASS | Prior visual pass |
 | F-080 | Persistence | Conversations and messages in SQLite | PASS | API round-trip test |
 | F-081 | Persistence | Message file attachments | PASS | `messages.files` migration; reload test |
