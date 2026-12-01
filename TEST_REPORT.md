@@ -202,6 +202,7 @@ run.
 | Recents menu clamp | PASS — 192×370 at 390→y248, 360→y202, 1280→y248; all inside the viewport; Escape closed it |
 | Explore menu clamp | PASS — 172×56 at x210/180/239 on 390/360/1280; Escape closed it |
 | Image card menu | PASS — 180×180 at 390/360/1280; Escape closed it; top clamp reserves 190px |
+| Mixed RTL + long content | PASS — Arabic/English, table, 200-char code token, 80 repeated phrases at 360/390/1280/1920: page never overflowed; code block scrolled internally at 360/390 |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |
