@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, ModalButton } from './Modal';
 
 const PETS = [
@@ -24,6 +24,13 @@ export default function Pets() {
   const [selected, setSelected] = useState<string | null>(() => {
     try { return localStorage.getItem('settings:pet'); } catch { return null; }
   });
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'settings:pet') setSelected(e.newValue);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const choose = (v: string) => { setSelected(v); try { localStorage.setItem('settings:pet', v); } catch {} };
 
   return (

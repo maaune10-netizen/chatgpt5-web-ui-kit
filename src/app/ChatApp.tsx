@@ -116,6 +116,18 @@ export function ChatApp({
     const fallback = window.innerWidth >= 1024 ? 340 : 240;
     return v >= 240 && v <= 480 ? v : fallback;
   });
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'gpt5.sidebar.width') {
+        const n = Number(e.newValue);
+        if (n >= 240 && n <= 480) setSidebarW(n);
+      } else if (e.key === 'gpt5.sidebar.collapsed') {
+        setCollapsed(e.newValue === '1');
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   /* عرض الشريط في متغيّر — تقرأه العناصر الثابتة كي تتوسّط المحتوى لا الشاشة */
   useEffect(() => {
     document.documentElement.style.setProperty('--gpt5-sidebar-w', `${collapsed ? 52 : sidebarW}px`);

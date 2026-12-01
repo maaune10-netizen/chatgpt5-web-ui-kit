@@ -893,6 +893,15 @@ function PersonalizationPage() {
     return () => window.removeEventListener('keydown', onEsc);
   }, [memOpen]);
   const flags = ['Fast answers', 'Suggested prompts', 'Reference record history', 'Web search', 'ChatGPT Voice', 'Library search', 'Connector search'];
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'settings:customInstructions') setCiText(e.newValue || '');
+      else if (e.key === 'settings:refPhoto') setRefPhoto(e.newValue || '');
+      else if (e.key === 'settings:fullPhoto') setFullPhoto(e.newValue || '');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   return (
     <section>
       <h2 style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>ChatGPT memory</h2>
@@ -977,6 +986,17 @@ function KeyboardPage() {
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState('');
 
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'settings:keyboard') return;
+      try {
+        const saved = JSON.parse(e.newValue || '{}') as Record<string, string>;
+        setData((d) => d ? { ...d, items: d.items.map((x) => ({ ...x, keys: saved[x.label] || x.keys })) } : d);
+      } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   useEffect(() => {
     fetch('/settings/keyboard-data.json').then((r) => r.json()).then((d) => {
       try { const raw = localStorage.getItem('settings:keyboard'); if (raw) { const saved = JSON.parse(raw) as Record<string, string>; d.items = d.items.map((x: KItem) => saved[x.label] ? { ...x, keys: saved[x.label] } : x); } } catch {}

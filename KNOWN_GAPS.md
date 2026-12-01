@@ -18,7 +18,6 @@ Last reviewed: 2026-12-01.
 |---|---|---|---|
 | GAP-010 | Plugins loading skeleton | Library skeleton exists; live Plugins skeleton not captured | Capture the reference loading state, then reproduce |
 | GAP-011 | Settings controls | 23 settings pages captured; some controls are visual or local-only | Audit each section against the capture and wire or disable explicitly |
-| GAP-013 | Cross-tab settings | Conversations, theme, account, Toggle/SelectPill, notifications, appearance, voice shortcut, Git provider, and cookie toggles sync | Add assertions for custom instruction drafts, pet, keyboard remap, and sidebar width |
 | GAP-014 | Branching / regenerate | Inline edit preserves until send then truncates; Retry regenerates; Branch in new chat copies messages | Add fixtures for variant counters / branch switching if reference shows them |
 | GAP-015 | File previews | Text, image, PDF, audio, video, unknown fallback exist | Re-check uncommon MIME types and large files |
 | GAP-016 | Voice settings | Some advanced voice settings are local | Verify against captured states or label limitations |

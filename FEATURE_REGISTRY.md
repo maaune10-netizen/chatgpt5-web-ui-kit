@@ -74,7 +74,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-081 | Persistence | Message file attachments | PASS | `messages.files` migration; reload test |
 | F-082 | Persistence | Files in library | PASS | Upload/list/raw/delete API |
 | F-083 | Persistence | Drafts, theme, sidebar state | PASS | Prior parity run |
-| F-084 | Persistence | Cross-tab synchronization | PARTIAL | API writes reload other tabs; sync verified for theme, account, Toggle/SelectPill, notifications, appearance, voice, Git provider, cookies |
+| F-084 | Persistence | Cross-tab synchronization | PASS | API writes reload other tabs; storage sync verified for theme, account, toggles, notifications, appearance, voice, Git provider, cookies, custom instructions, pet, keyboard, sidebar width |
 | F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
 | F-086 | Voice | Realtime conversation and TTS | PARTIAL | Web Speech STT + `speechSynthesis` TTS; authorized realtime provider still missing |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
@@ -85,8 +85,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
-- PASS: 54
-- PARTIAL: 16
+- PASS: 55
+- PARTIAL: 15
 - BLOCKED: 3
 - NOT TESTED: 0
 - Total registered: 73
