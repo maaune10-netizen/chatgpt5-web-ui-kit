@@ -929,6 +929,10 @@ export function ChatApp({
           title={shareTarget.title}
           body={shareTarget.messages.map((m) => `${m.role === 'user' ? 'You' : 'ChatGPT'}: ${m.content}`).join('\n\n')}
           onCreate={() => store.createShare(shareTarget.id).then((token) => token ? `${location.origin}/s/${token}` : null)}
+          onRevoke={(url) => {
+            const token = url.split('/s/')[1];
+            return token ? store.revokeShare(token) : Promise.resolve(false);
+          }}
         />
       )}
       {upgradeOpen && <UpgradePage onClose={() => setUpgradeOpen(false)} />}

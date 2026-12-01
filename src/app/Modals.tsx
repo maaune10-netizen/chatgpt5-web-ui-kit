@@ -82,9 +82,10 @@ export function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin:
 }
 
 /* ————— نافذة المشاركة — 646x627 ————— */
-export function ShareModal({ onClose, title, body, onCreate }: { onClose: () => void; title: string; body: string; onCreate?: () => Promise<string | null> }) {
+export function ShareModal({ onClose, title, body, onCreate, onRevoke }: { onClose: () => void; title: string; body: string; onCreate?: () => Promise<string | null>; onRevoke?: (url: string) => Promise<boolean> }) {
   const [copied, setCopied] = useState(false);
   const [shareLink, setShareLink] = useState('');
+  const [revoked, setRevoked] = useState(false);
   useEffect(() => {
     let alive = true;
     if (!shareLink && onCreate) void onCreate().then((url) => { if (alive && url) setShareLink(url); });
@@ -97,6 +98,7 @@ export function ShareModal({ onClose, title, body, onCreate }: { onClose: () => 
       icon: 'link',
       label: 'Copy link',
       act: () => {
+        if (revoked) return;
         void copyText(link).then((ok) => {
           setCopied(ok);
           if (ok) window.setTimeout(() => setCopied(false), 1500);
@@ -156,6 +158,24 @@ export function ShareModal({ onClose, title, body, onCreate }: { onClose: () => 
           <p className="mt-3 text-center" style={{ fontSize: 12, color: 'var(--c-ok)' }}>
             Link copied
           </p>
+        )}
+        {shareLink.includes('/s/') && (
+          <div className="mt-4 text-center">
+            {revoked ? (
+              <p style={{ fontSize: 12, color: 'var(--c-muted)' }}>Link revoked</p>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!onRevoke) return;
+                  void onRevoke(shareLink).then((ok) => { if (ok) setRevoked(true); });
+                }}
+                style={{ fontSize: 12, color: 'var(--c-muted)', textDecoration: 'underline' }}
+              >
+                Revoke link
+              </button>
+            )}
+          </div>
         )}
       </div>
     </Overlay>
