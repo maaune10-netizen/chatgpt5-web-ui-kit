@@ -159,6 +159,7 @@ run.
 | Clipboard fallback | PASS — `navigator.clipboard` undefined and `isSecureContext` false; Copy still showed Copied |
 | Message feedback | PASS — Good response persisted `feedback=up`; reload showed the checkmark |
 | Upload failure | PASS — mocked 500 showed the server message and removed the optimistic file; a real upload still attached |
+| Search failure | PASS — mocked 503 showed `Web search failed: search down` and cleared the chip |
 
 ## Not tested / blocked
 

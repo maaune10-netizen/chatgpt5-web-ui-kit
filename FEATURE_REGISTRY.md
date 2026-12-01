@@ -91,13 +91,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-098 | Clipboard | Copy on insecure HTTP | PASS | 2026-12-01: `navigator.clipboard` undefined and `isSecureContext` false on :5180; Copy still flipped to Copied via the execCommand fallback |
 | F-099 | Feedback | Message rating persistence | PASS | 2026-12-01: Good response wrote `feedback=up`; reload reopened the menu with a checkmark |
 | F-100 | Errors | Upload failure feedback | PASS | 2026-12-01: mocked 500 surfaced the server message in a toast, dropped the optimistic file; a real text upload still attached |
+| F-101 | Errors | Search failure feedback | PASS | 2026-12-01: mocked 503 produced an assistant error card with `Web search failed: search down` and cleared the tool chip |
 
 ## Counts
 
-- PASS: 70
+- PASS: 71
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 82
+- Total registered: 83
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
