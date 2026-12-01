@@ -187,7 +187,7 @@ run.
 | Continue after stop | PASS — seeded stopped row; continuation appended into the same message and cleared Stopped |
 | Stopped label contrast | PASS — switched from dim #696969 to muted #cdcdcd in dark; 12px text now passes |
 | Settings empty-state search | PASS — Passwords/Plugins/Code Review searches changed the empty text to “No … match …” |
-| Login email | PASS — Continue disabled until valid; stored `user@example.com` in `gpt5.email` and reload kept the session |
+| Login email | PASS — empty Continue stayed on `/auth/login` with `validity=false`; `page@example.com` stored and signed in |
 | Account deletion | PASS — isolated API seeded 1/1/1/1; guard returned 400; confirmed delete returned counts and `/api/state` plus file read were empty. UI failure showed “Boom”; success cleared storage, set `signedIn=0`, and landed on `/` |
 | Delete dialog responsive | PASS — width 328 at 360, 358 at 390, 520 at 768/1280; x stayed inside the viewport |
 | Search modal responsive | PASS — 331×460 at 360×640, 331×448 at 360×480, 359×460 at 390, 720×460 at 1280; stayed inside |
