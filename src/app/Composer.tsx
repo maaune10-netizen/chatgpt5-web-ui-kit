@@ -42,6 +42,7 @@ export function Composer({
   variant = 'thread',
   tool = null,
   onTool,
+  onSketch,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -70,6 +71,7 @@ export function Composer({
   variant?: 'home' | 'thread';
   tool?: 'image' | 'search' | 'deep' | null;
   onTool?: (v: 'image' | 'search' | 'deep' | null) => void;
+  onSketch?: () => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -401,7 +403,7 @@ export function Composer({
                 ['globe', 'Web search', 'Find real-time news and info', () => (onTool ? onTool('search') : onChange('Search the web for '))],
                 ['folderOpen', 'Work in a project', 'Start a chat in a project', () => window.dispatchEvent(new CustomEvent('gpt5:project'))],
                 ['research', 'Deep research', 'Get a detailed report', () => (onTool ? onTool('deep') : onChange('Do deep research on '))],
-                ['sketch', 'Sketch', 'Draw and attach an image', () => onChange('Draw ')],
+                ['sketch', 'Sketch', 'Draw and attach an image', () => (onSketch ? onSketch() : onChange('Draw '))],
                 ['brain2', 'Thinking', thinking === 'high' || thinking === 'max' ? 'Selected' : 'Get a smarter answer', () => onThinking?.(thinking === 'high' || thinking === 'max' ? 'auto' : 'high')],
                 ['plugins', 'OpenAI Platform', 'Manage OpenAI API keys and view organization billing and API usage.', () => window.open('https://platform.openai.com', '_blank', 'noopener')],
               ].filter(([, title, desc]) => !plusQuery.trim() || `${title} ${desc}`.toLowerCase().includes(plusQuery.trim().toLowerCase())).map(([icon, title, desc, run]) => (

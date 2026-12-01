@@ -3,6 +3,7 @@ import { Images } from './Images';
 import { Scheduled } from './Scheduled';
 import { PluginsPage } from './Plugins';
 import { VoiceMode } from './VoiceMode';
+import { SketchPad } from './SketchPad';
 
 const draftKey = (id?: string | null) => `gpt5.draft.${id || 'new'}`;
 import { TempChatModal } from './TempChatModal';
@@ -134,6 +135,7 @@ export function ChatApp({
   const [pendingFiles, setPendingFiles] = useState<LibraryItem[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
+  const [sketchOpen, setSketchOpen] = useState(false);
   const [tool, setTool] = useState<'image' | 'search' | 'deep' | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -584,6 +586,7 @@ export function ChatApp({
       streaming={streaming || imageBusy}
       tool={tool}
       onTool={setTool}
+      onSketch={() => setSketchOpen(true)}
       onAttach={(f) => void onAttach(f)}
       onAttachText={(t) => void attachText(t)}
       onPasteImage={pasteImage}
@@ -890,6 +893,7 @@ export function ChatApp({
               onSuggestion={(t) => updateInput(t)}
               tool={tool}
               onTool={setTool}
+              onSketch={() => setSketchOpen(true)}
               onAttach={(f) => void onAttach(f)}
               onAttachText={(t) => void attachText(t)}
               onPasteImage={pasteImage}
@@ -1054,6 +1058,12 @@ export function ChatApp({
             store.signIn();
             setLoginOpen(false);
           }}
+        />
+      )}
+      {sketchOpen && (
+        <SketchPad
+          onClose={() => setSketchOpen(false)}
+          onAttach={(file) => { setSketchOpen(false); void onAttach([file]); }}
         />
       )}
       {viewer && <ImageViewer src={viewer.src} title={viewer.title} onClose={() => setViewer(null)} />}

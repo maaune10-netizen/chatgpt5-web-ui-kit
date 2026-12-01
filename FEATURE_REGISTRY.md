@@ -85,13 +85,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-092 | Tools | Web search from the composer | PASS | 2026-12-01: Wikipedia search results injected as system context; live answer cited two Wikipedia URLs; Sources row rendered |
 | F-093 | Tools | Create image from the composer | PASS | 2026-12-01: chip, busy state, JPEG generation, assistant image persisted through reload and opened in the viewer |
 | F-094 | Tools | Deep research from the composer | PASS | 2026-12-01: chip, Wikipedia context, 3328-char report with four source links |
+| F-095 | Tools | Sketch pad | PASS | 2026-12-01: modal canvas accepted pointer strokes; Attach produced a PNG pending attachment. Live Sketch chrome was not captured |
 
 ## Counts
 
-- PASS: 64
+- PASS: 65
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 76
+- Total registered: 77
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

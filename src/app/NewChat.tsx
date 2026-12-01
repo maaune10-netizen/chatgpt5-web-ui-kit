@@ -74,6 +74,7 @@ export function NewChat({
   onThinking,
   tool,
   onTool,
+  onSketch,
 }: {
   signedIn: boolean;
   value: string;
@@ -93,6 +94,7 @@ export function NewChat({
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
   tool?: 'image' | 'search' | 'deep' | null;
   onTool?: (v: 'image' | 'search' | 'deep' | null) => void;
+  onSketch?: () => void;
 }) {
   const [title] = useState(pickTitle);
   return (
@@ -165,6 +167,7 @@ export function NewChat({
               onThinking={signedIn ? onThinking : undefined}
               tool={tool}
               onTool={onTool}
+              onSketch={onSketch}
             />
           </div>
 
