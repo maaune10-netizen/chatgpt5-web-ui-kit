@@ -49,6 +49,8 @@ Cloudflare and is not counted as tested.
 | Composer autogrow/draft | PASS — six lines grow the textarea to 156px; full draft survives reload |
 | Arabic live reply | PASS — Arabic prompt returned “مرحبا”; assistant wrapper dir=rtl |
 | Voice typed turn | PASS — typing in voice mode returned live “VOICE-OK” into the thread with no console errors |
+| Voice states | PASS — fake mic reaches “Listening…”, mute toggles to “Unmute microphone”, X and Escape close the overlay |
+| Composer plus menu | PASS — 9 items render; Escape closes the menu |
 | Light theme | PASS — darker muted/dim/link/danger tokens; axe serious/critical cleared on home, account, and profile |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
