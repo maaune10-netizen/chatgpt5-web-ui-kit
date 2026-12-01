@@ -617,7 +617,7 @@ export function useStore() {
       },
 
       /* ————— الملفات ————— */
-      async uploadFile(file: File | Blob, name: string, kind: 'image' | 'file') {
+      async uploadFile(file: File | Blob, name: string, kind: 'image' | 'file', onProgress?: (fraction: number) => void) {
         /* تُعرض فورًا بمصدر محلي، ثم يُستبدل برابط الخادم */
         const localUrl = URL.createObjectURL(file);
         const tempId = uid('f');
@@ -629,17 +629,29 @@ export function useStore() {
           ],
         }));
         try {
-          const r = await fetch(`${API}/files?name=${encodeURIComponent(name)}&kind=${kind}`, {
-            method: 'POST',
-            headers: { 'Content-Type': file.type || 'application/octet-stream' },
-            body: file,
+          const saved = await new Promise<LibraryItem>((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${API}/files?name=${encodeURIComponent(name)}&kind=${kind}`);
+            xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+            xhr.upload.onprogress = (e) => {
+              if (e.lengthComputable && e.total > 0) onProgress?.(e.loaded / e.total);
+            };
+            xhr.onload = () => {
+              let data: unknown = null;
+              try { data = JSON.parse(xhr.responseText); } catch { /* ليس JSON */ }
+              if (xhr.status >= 200 && xhr.status < 300 && data) {
+                resolve(data as LibraryItem);
+              } else {
+                const msg = (data as { error?: { message?: string } } | null)?.error?.message || `HTTP ${xhr.status}`;
+                reject(new Error(msg));
+              }
+            };
+            xhr.onerror = () => reject(new Error('network error'));
+            xhr.onabort = () => reject(new Error('upload cancelled'));
+            xhr.send(file);
           });
-          if (!r.ok) {
-            const j = (await r.json().catch(() => null)) as { error?: { message?: string } } | null;
-            throw new Error(j?.error?.message || `HTTP ${r.status}`);
-          }
-          const saved = (await r.json()) as LibraryItem;
           patch((s) => ({ ...s, files: s.files.map((f) => (f.id === tempId ? saved : f)) }));
+          onProgress?.(1);
           return saved;
         } catch (e) {
           patch((s) => ({ ...s, files: s.files.filter((f) => f.id !== tempId) }));

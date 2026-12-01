@@ -142,6 +142,7 @@ export function ChatApp({
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [projectPickerOpen, setProjectPickerOpen] = useState(false);
   const [errorToast, setErrorToast] = useState('');
+  const [uploadStatus, setUploadStatus] = useState<{ name: string; percent: number } | null>(null);
   const [tool, setTool] = useState<ComposerTool | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -574,7 +575,11 @@ export function ChatApp({
     const uploaded: LibraryItem[] = [];
     for (const f of files) {
       const kind = f.type.startsWith('image/') ? 'image' : 'file';
-      const saved = await store.uploadFile(f, f.name, kind);
+      setUploadStatus({ name: f.name, percent: 0 });
+      const saved = await store.uploadFile(f, f.name, kind, (fraction) => {
+        setUploadStatus({ name: f.name, percent: Math.round(fraction * 100) });
+      });
+      setUploadStatus(null);
       if (!saved) continue;
       if (kind === 'image') { if (!firstImage) firstImage = saved.url; }
       else uploaded.push(saved);
@@ -1269,6 +1274,20 @@ export function ChatApp({
       {errorToast ? (
         <div role="alert" className="fixed left-1/2 z-[260] max-w-[min(520px,90vw)] -translate-x-1/2 rounded-xl px-4 py-3" style={{ bottom: 92, background: 'var(--c-menu-solid)', border: '1px solid color-mix(in srgb, var(--c-danger) 45%, var(--c-line))', color: 'var(--c-text)', fontSize: 14, lineHeight: '20px', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
           {errorToast}
+        </div>
+      ) : null}
+      {uploadStatus ? (
+        <div role="status" className="fixed left-1/2 z-[260] w-[min(360px,86vw)] -translate-x-1/2 rounded-xl px-4 py-3" style={{ bottom: 150, background: 'var(--c-menu-solid)', border: '1px solid var(--c-line)', color: 'var(--c-text)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+          <div className="flex items-center gap-3" style={{ fontSize: 13, lineHeight: '18px' }}>
+            <span className="min-w-0 flex-1 truncate">Uploading {uploadStatus.name}</span>
+            <span style={{ color: 'var(--c-muted)' }}>{uploadStatus.percent > 0 ? `${uploadStatus.percent}%` : '…'}</span>
+          </div>
+          <div style={{ marginTop: 8, height: 4, borderRadius: 9999, background: 'var(--c-active)', overflow: 'hidden' }}>
+            <div
+              className={uploadStatus.percent > 0 ? undefined : 'upload-bar-indeterminate'}
+              style={{ width: uploadStatus.percent > 0 ? `${uploadStatus.percent}%` : '40%', height: '100%', borderRadius: 9999, background: 'var(--c-link)', transition: 'width 120ms linear' }}
+            />
+          </div>
         </div>
       ) : null}
     </div>

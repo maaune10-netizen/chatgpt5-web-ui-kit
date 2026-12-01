@@ -55,6 +55,8 @@ Latest target run: 2026-12-01.
 | ATT-007 | Composer → PPTX | Upload, ask for its code | Extract slide text into the turn | 110 chars; answer `PPTX-321` | PASS |
 | ERR-005 | Error card | Try again | Retry a failed chat | First call 500; second SSE recovered `RECOVERED` | PASS |
 | ERR-006 | Image error card | Inspect | Hide unsafe retry | Image 503 card had no Try again button | PASS |
+| UPLOAD-001 | Attachment upload | Slow request | Show progress, then attach | Status + bar visible; file chip appeared after completion | PASS |
+| UPLOAD-002 | Attachment upload | 500 | Toast and no chip | Alert `upload failed`; no `bad.txt` | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |
