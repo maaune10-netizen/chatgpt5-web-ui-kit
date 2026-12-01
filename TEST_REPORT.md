@@ -156,6 +156,7 @@ run.
 | Sketch pad | PASS — pointer strokes → Attach → PNG pending attachment; no console errors |
 | Library picker | PASS — 16 rows, search filtered to one image, picking closed the dialog and attached it |
 | Project picker | PASS — listed New project and `h`; picking `h` opened a new chat with `project_id` in SQLite |
+| Clipboard fallback | PASS — `navigator.clipboard` undefined and `isSecureContext` false; Copy still showed Copied |
 
 ## Not tested / blocked
 

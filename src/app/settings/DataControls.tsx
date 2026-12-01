@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { copyText } from '../../lib/clipboard';
 import { ChevronRight } from 'lucide-react';
 import { Modal, ModalButton } from './Modal';
 import { Button, Link, Row, Toggle } from './ui';
@@ -257,7 +258,7 @@ export default function DataControls({ view = null, onView }: { view?: string | 
                       <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{link.title}</p>
                       <p style={{ fontSize: 13, lineHeight: '18px', color: 'var(--c-muted)' }}>Shared {new Date(link.createdAt).toLocaleDateString()}</p>
                     </div>
-                    <button type="button" onClick={() => { void navigator.clipboard.writeText(url).then(() => { setCopied(link.token); window.setTimeout(() => setCopied(''), 1500); }); }} style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: '1px solid var(--c-line)', background: 'transparent', color: 'var(--c-text)', fontSize: 13 }}>
+                    <button type="button" onClick={() => { void copyText(url).then((ok) => { if (ok) { setCopied(link.token); window.setTimeout(() => setCopied(''), 1500); } }); }} style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: '1px solid var(--c-line)', background: 'transparent', color: 'var(--c-text)', fontSize: 13 }}>
                       {copied === link.token ? 'Copied' : 'Copy link'}
                     </button>
                     <a href={url} target="_blank" rel="noopener" style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: '1px solid var(--c-line)', display: 'inline-flex', alignItems: 'center', fontSize: 13 }}>Open</a>

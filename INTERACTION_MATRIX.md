@@ -33,6 +33,7 @@ Latest target run: 2026-12-01.
 | TOOL-005 | Composer → Sketch | Draw, attach | Canvas strokes become an image attachment | Sketch dialog closed; PNG preview appeared above the composer | PASS |
 | TOOL-006 | Composer → Add from library | Search, pick | Attach the chosen library item | Search "paper boat" filtered to one row; picking it showed the pending image | PASS |
 | TOOL-007 | Composer → Work in a project | Pick existing project | Start a chat in that project | Picker showed New project and `h`; picking `h` opened `/c/:id`, DB `project_id` set | PASS |
+| COPY-001 | Message copy | Click on HTTP :5180 | Copy without `navigator.clipboard` | Clipboard API absent; label changed to Copied through the fallback | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

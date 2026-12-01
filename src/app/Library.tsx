@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialogFocus } from '../lib/useDialogFocus';
 import { Icon } from './Icon';
+import { copyText } from '../lib/clipboard';
 import { C, FONT } from '../lib/tokens';
 import type { LibraryItem, Store } from './store';
 
@@ -293,7 +294,8 @@ export function FileViewer({ item, onClose }: { item: LibraryItem; onClose: () =
 
   const copy = () => {
     if (text == null) return;
-    void navigator.clipboard.writeText(text).then(() => {
+    void copyText(text).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     });

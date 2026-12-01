@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { copyText } from '../lib/clipboard';
 import { Orb } from 'orb-ui';
 import { speechLanguage } from '../lib/speech';
 import { LiveIcon } from './LiveIcon';
@@ -211,7 +212,7 @@ export function VoiceMode({ onClose, onSend, onAttach, onUpgrade, lastReply = ''
             <LiveIcon name="gift" size={20} style={{ color: 'rgb(74, 158, 247)' }} />
             Free offer
           </button>
-          <button type="button" aria-label="Share" onClick={async () => { try { await navigator.clipboard.writeText(location.href); } catch {} setShared(true); window.setTimeout(() => setShared(false), 1600); }} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
+          <button type="button" aria-label="Share" onClick={async () => { const ok = await copyText(location.href); setShared(ok); window.setTimeout(() => setShared(false), 1600); }} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
             <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M10 13V4M6.5 7.5L10 4l3.5 3.5M4 12v4h12v-4" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           <button type="button" aria-label="Settings" onClick={() => setSettingsOpen((v) => !v)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>

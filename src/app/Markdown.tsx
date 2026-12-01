@@ -1,4 +1,5 @@
 import { Suspense, useMemo, useState } from 'react';
+import { copyText } from '../lib/clipboard';
 import { C, FONT, T } from '../lib/tokens';
 import { GenUIBlock, isGenUILang } from './genui-shared';
 
@@ -244,9 +245,9 @@ function CodeBlock({ text, lang }: { text: string; lang?: string }) {
             type="button"
             aria-label="Copy code"
             onClick={() => {
-              void navigator.clipboard.writeText(text);
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1400);
+              void copyText(text).then((ok) => {
+                if (ok) { setCopied(true); window.setTimeout(() => setCopied(false), 1400); }
+              });
             }}
             className="grid place-items-center rounded-full hover:bg-white/10"
             style={{ width: 36, height: 36, color: copied ? 'rgb(74, 222, 128)' : 'var(--c-text)' }}

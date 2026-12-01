@@ -88,13 +88,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-095 | Tools | Sketch pad | PASS | 2026-12-01: modal canvas accepted pointer strokes; Attach produced a PNG pending attachment. Live Sketch chrome was not captured |
 | F-096 | Tools | Add from library | PASS | 2026-12-01: picker listed files, search filtered to one image, picking it closed the modal and showed the pending attachment |
 | F-097 | Tools | Work in a project | PASS | 2026-12-01: picker listed New project and `h`; picking `h` opened `/c/:id` with `project_id` set in SQLite |
+| F-098 | Clipboard | Copy on insecure HTTP | PASS | 2026-12-01: `navigator.clipboard` undefined and `isSecureContext` false on :5180; Copy still flipped to Copied via the execCommand fallback |
 
 ## Counts
 
-- PASS: 67
+- PASS: 68
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 79
+- Total registered: 80
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

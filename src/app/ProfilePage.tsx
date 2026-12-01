@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { copyText } from '../lib/clipboard';
 import { Lock, Pencil, Upload } from 'lucide-react';
 import { useAccount } from '../lib/accountStore';
 
@@ -18,7 +19,7 @@ export function ProfilePage({ onEdit, onOpenSidebar }: { onEdit: () => void; onO
   const initials = name.replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || 'AS';
 
   const share = () => {
-    void navigator.clipboard?.writeText(`${location.origin}/u/${name}`).catch(() => {});
+    void copyText(`${location.origin}/u/${name}`);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   };

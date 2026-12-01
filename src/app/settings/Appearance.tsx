@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Copy, Download } from 'lucide-react';
 import { Row, SectionTitle } from './ui';
+import { copyText } from '../../lib/clipboard';
 import PREVIEWS from './colorPreviews';
 
 const pillStyle = {
@@ -95,13 +96,7 @@ export default function Appearance({
 
   const copyTheme = async () => {
     const themeJson = JSON.stringify({ mode, background: '#000000', foreground: '#EDEDED', accent: '#0285ff' }, null, 2);
-    try { await navigator.clipboard.writeText(themeJson); flash('Copied'); }
-    catch {
-      const ta = document.createElement('textarea');
-      ta.value = themeJson; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); flash('Copied'); } catch { flash('Copy failed'); }
-      ta.remove();
-    }
+    flash((await copyText(themeJson)) ? 'Copied' : 'Copy failed');
   };
 
   const groups: string[][] = [[PREVIEWS[0], PREVIEWS[2]], [PREVIEWS[0], PREVIEWS[1]], [PREVIEWS[1], PREVIEWS[3]]];

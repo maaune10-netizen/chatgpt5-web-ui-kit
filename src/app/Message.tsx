@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { copyText } from '../lib/clipboard';
 import { Markdown } from './Markdown';
 import { C, FONT } from '../lib/tokens';
 import type { Message } from './store';
@@ -104,7 +105,7 @@ export function MessageRow({
             {m.content}
           </div> : null}
           {!editing && <div className="mt-1 flex justify-end gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
-            <button type="button" aria-label="Copy message" onClick={() => { void navigator.clipboard.writeText(m.content); setCopied(true); window.setTimeout(() => setCopied(false), 1400); }} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: copied ? 'rgb(74,222,128)' : C.muted }}>
+            <button type="button" aria-label="Copy message" onClick={() => { void copyText(m.content).then((ok) => { if (ok) { setCopied(true); window.setTimeout(() => setCopied(false), 1400); } }); }} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: copied ? 'rgb(74,222,128)' : C.muted }}>
               <Icon name="copy" size={16} />
             </button>
             {onEdit ? <button type="button" aria-label="Edit message" onClick={onEdit} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: C.muted }}><Icon name="edit" size={16} /></button> : null}
@@ -164,9 +165,9 @@ export function MessageRow({
             sprite="codex-icon-clipboard-light-20"
             label={copied ? 'Copied' : 'Copy'}
             onClick={() => {
-              void navigator.clipboard.writeText(m.content);
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1400);
+              void copyText(m.content).then((ok) => {
+                if (ok) { setCopied(true); window.setTimeout(() => setCopied(false), 1400); }
+              });
               onCopy();
             }}
           />

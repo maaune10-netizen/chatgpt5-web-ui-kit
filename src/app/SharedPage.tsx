@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import { copyText } from '../lib/clipboard';
 import { MessageRow } from './Message';
 import { CHATGPT_WORDMARK } from '../lib/wordmark';
 import { C } from '../lib/tokens';
@@ -39,8 +40,8 @@ export function SharedPage({
               <MessageRow
                 key={m.id}
                 m={m}
-                onCopy={() => { void navigator.clipboard.writeText(m.content); }}
-                onShare={() => { void navigator.clipboard.writeText(location.href); }}
+                onCopy={() => { void copyText(m.content); }}
+                onShare={() => { void copyText(location.href); }}
                 onOpenImage={(src) => window.open(src, '_blank', 'noopener')}
               />
             ))
