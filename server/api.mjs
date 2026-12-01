@@ -181,6 +181,7 @@ function upstreamHeaders(conversationId) {
 
 /* ترحيل: أعمدة أُضيفت بعد إنشاء الجداول الأولى */
 addColumn('messages', 'usage', 'TEXT');
+addColumn('messages', 'feedback', 'TEXT');
 
 const log = (kind, detail) => {
   try {
@@ -232,6 +233,7 @@ const msgOut = (r) => {
   citations: r.citations ? JSON.parse(r.citations) : undefined,
   error: r.error || undefined,
   stopped: !!r.stopped,
+  feedback: r.feedback || undefined,
   image: r.image || undefined,
   files: r.files ? JSON.parse(r.files) : undefined,
   model: r.model || undefined,
@@ -433,7 +435,7 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const sets = [];
             const vals = [];
-            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['image', 'image']]) {
+            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['image', 'image'], ['feedback', 'feedback']]) {
               if (k in b) { sets.push(`${col} = ?`); vals.push(b[k] ?? null); }
             }
             if ('stopped' in b) { sets.push('stopped = ?'); vals.push(b.stopped ? 1 : 0); }

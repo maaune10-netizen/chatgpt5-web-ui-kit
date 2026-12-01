@@ -41,6 +41,8 @@ export interface Message {
   citations?: Citation[];
   model?: string;
   image?: string;
+  /** تقييم المستخدم للردّ — يُحفظ على الخادم */
+  feedback?: 'up' | 'down';
   /** ملفات أُرفقت بالرسالة — تبقى بعد إعادة التحميل */
   files?: LibraryItem[];
   /** استهلاك هذا الردّ من النموذج */
@@ -460,6 +462,15 @@ export function useStore() {
             usage: m.usage ?? null,
             image: m.image ?? null,
           });
+        } catch (e) {
+          errors.current?.((e as Error).message);
+        }
+      },
+
+      async setFeedback(convId: string, msgId: string, feedback: 'up' | 'down') {
+        patchMessage(convId, msgId, (m) => ({ ...m, feedback }));
+        try {
+          await req('PATCH', `/conversations/${convId}/messages/${msgId}`, { feedback });
         } catch (e) {
           errors.current?.((e as Error).message);
         }

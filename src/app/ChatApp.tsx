@@ -931,6 +931,7 @@ export function ChatApp({
                     m={m}
                     onCopy={() => {}}
                     onShare={() => shareLink(conv!.id)}
+                    onFeedback={(v) => void store.setFeedback(conv!.id, m.id, v)}
                     onRetry={() => {
                       const before = conv!.messages.slice(0, mi);
                       store.removeMessagesFrom(conv!.id, m.id);

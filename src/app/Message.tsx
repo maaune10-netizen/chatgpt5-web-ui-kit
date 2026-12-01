@@ -22,6 +22,7 @@ export function MessageRow({
   editing,
   onEditSave,
   onEditCancel,
+  onFeedback,
 }: {
   m: Message;
   onCopy: () => void;
@@ -33,8 +34,9 @@ export function MessageRow({
   editing?: boolean;
   onEditSave?: (text: string) => void;
   onEditCancel?: () => void;
+  onFeedback?: (v: 'up' | 'down') => void;
 }) {
-  const [vote, setVote] = useState<'up' | 'down' | null>(null);
+  const [vote, setVote] = useState<'up' | 'down' | null>(m.feedback ?? null);
   const [copied, setCopied] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [fbOpen, setFbOpen] = useState(false);
@@ -43,6 +45,7 @@ export function MessageRow({
   const [editText, setEditText] = useState(m.content);
   const editRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (editing) { setEditText(m.content); requestAnimationFrame(() => editRef.current?.focus()); } }, [editing, m.content]);
+  useEffect(() => { setVote(m.feedback ?? null); }, [m.feedback]);
   const arabic = (m.content.match(/[\u0600-\u06FF]/g) || []).length;
   const latin = (m.content.match(/[A-Za-z]/g) || []).length;
   const rtl = arabic > 0 && arabic >= latin * 0.5;
@@ -187,7 +190,7 @@ export function MessageRow({
               <div className="fixed inset-0 z-[190]" onClick={() => setFbOpen(false)} />
               <div role="menu" className="fixed z-[191] rounded-xl p-1" style={{ left: fbPos.left, top: fbPos.top, width: 159, background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
                 {[['up', 'Good response'], ['down', 'Bad response']].map(([v, label]) => (
-                  <button key={v} type="button" role="menuitem" onClick={() => { setVote(v as 'up' | 'down'); setFbOpen(false); }} className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 40, fontSize: 14 }}>
+                  <button key={v} type="button" role="menuitem" onClick={() => { setVote(v as 'up' | 'down'); setFbOpen(false); onFeedback?.(v as 'up' | 'down'); }} className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 40, fontSize: 14 }}>
                     {label}
                     {vote === v ? <span style={{ marginInlineStart: 'auto' }}>✓</span> : null}
                   </button>
