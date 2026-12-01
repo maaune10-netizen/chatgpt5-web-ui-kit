@@ -210,6 +210,8 @@ run.
 | Account modals theming | PASS — name/email/delete dialogs use `--c-modal`/`--c-active`; input has `aria-label`; axe 0 in light+dark |
 | Nested settings a11y | PASS — security views (sessions/passkeys/PIN/history/sign-in/password), data-controls views, profile/billing/pets/parental/trusted/keyboard/personalization modals: axe 0 in light+dark |
 | Account edit modal responsive | PASS — 328px at 360, 358 at 390, 520 at 768/1280; all inside |
+| Public pages responsive | PASS — `/u/:handle`, `/s/:token`, `/project/:id` at 360/390/768/1280: no horizontal overflow; each exposed one h1 |
+| Nested views at 360 | PASS — Active sessions, passkeys, PIN, security history, sign-in, Manage, app access, Ads controls: no horizontal overflow |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |
