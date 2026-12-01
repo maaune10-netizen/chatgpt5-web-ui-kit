@@ -24,6 +24,7 @@ export function MessageRow({
   onEditCancel,
   onFeedback,
   onVariant,
+  onContinue,
 }: {
   m: Message;
   onCopy: () => void;
@@ -37,6 +38,7 @@ export function MessageRow({
   onEditCancel?: () => void;
   onFeedback?: (v: 'up' | 'down') => void;
   onVariant?: (index: number) => void;
+  onContinue?: () => void;
 }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(m.feedback ?? null);
   const [copied, setCopied] = useState(false);
@@ -262,9 +264,14 @@ export function MessageRow({
       )}
 
       {m.stopped && (
-        <p className="mt-1" style={{ fontSize: 12, color: C.dim }}>
-          Stopped
-        </p>
+        <div className="mt-1 flex items-center gap-2" style={{ fontSize: 12, color: C.dim }}>
+          <span>Stopped</span>
+          {onContinue && m.content.trim() ? (
+            <button type="button" onClick={onContinue} className="rounded-full px-2 py-0.5 hover:bg-white/10" style={{ fontSize: 12, color: 'var(--c-link)' }}>
+              Continue generating
+            </button>
+          ) : null}
+        </div>
       )}
 
     </div>

@@ -287,7 +287,11 @@ export function ChatApp({
   );
 
   const run = useCallback(
-    async (convId: string, msgs: Message[], target?: { id: string; variants: MessageVariant[] }) => {
+    async (
+      convId: string,
+      msgs: Message[],
+      target?: { id: string; variants?: MessageVariant[]; append?: { content: string; reasoning?: string } },
+    ) => {
       if (!isConfigured(config)) {
         openSettings('developer');
         return;
@@ -296,16 +300,25 @@ export function ChatApp({
         ? target.id
         : await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
       if (target) {
-        store.patchMessage(convId, assistantId, (m) => ({
-          ...m,
-          content: '',
-          reasoning: '',
-          streaming: true,
-          error: undefined,
-          stopped: false,
-          citations: undefined,
-          usage: undefined,
-        }));
+        if (target.append) {
+          store.patchMessage(convId, assistantId, (m) => ({
+            ...m,
+            streaming: true,
+            error: undefined,
+            stopped: false,
+          }));
+        } else {
+          store.patchMessage(convId, assistantId, (m) => ({
+            ...m,
+            content: '',
+            reasoning: '',
+            streaming: true,
+            error: undefined,
+            stopped: false,
+            citations: undefined,
+            usage: undefined,
+          }));
+        }
       }
       const stream = new ChatStream();
       streamRef.current = stream;
@@ -314,15 +327,15 @@ export function ChatApp({
       /*
        * البثّ يُجمَّع قبل الإرسال.
        * إرسال كل حرف يعني مئات الطلبات في الرد الواحد — فالنص يُحدَّث محليًا
-       * فورًا، ويُرسل للخادم كل ٤٠٠ ملي ثانية وعند الانتهاء.
+       * فورًا، ويُرسل للخادم كل ٤٠٠ مللي ثانية وعند الانتهاء.
        */
       /*
        * التجميع محلي لا من الحالة.
        * قراءة `store.state` داخل هذا الإغلاق تعطي **لقطة قديمة** من لحظة
        * إنشاء الدالة، فلا تُجد الرسالة أبدًا ولا يُحفظ شيء. فنجمع هنا.
        */
-      let acc = '';
-      let accReasoning = '';
+      let acc = target?.append?.content ?? '';
+      let accReasoning = target?.append?.reasoning ?? '';
       let final: { content: string; citations: ReturnType<typeof citationsFrom>; stopped: boolean } | null = null;
       /*
        * الاستهلاك يُحفظ في متغيّر محليّ لا في الحالة.
@@ -396,7 +409,7 @@ export function ChatApp({
                     ? ''
                     : 'No response.');
             final = { content, citations: citationsFrom(content), stopped: finish === 'stopped' };
-            if (target) {
+            if (target && !target.append && target.variants) {
               finalVariants = [...target.variants, {
                 content,
                 reasoning: accReasoning || undefined,
@@ -427,12 +440,22 @@ export function ChatApp({
           },
           onError: (e) => {
             finalError = e.message;
-            if (target) {
-              const last = target.variants[target.variants.length - 1];
+            if (target?.append) {
+              final = { content: target.append.content, citations: [], stopped: false };
+              store.patchMessage(convId, assistantId, (m) => ({
+                ...m,
+                content: target.append!.content,
+                reasoning: target.append!.reasoning,
+                streaming: false,
+                error: e.message,
+              }));
+            } else if (target?.variants) {
+              const vars = target.variants;
+              const last = vars[vars.length - 1];
               final = last ? { content: last.content, citations: last.citations || [], stopped: !!last.stopped } : final;
               finalUsage = last?.usage;
-              finalVariants = target.variants;
-              finalVariantIndex = target.variants.length - 1;
+              finalVariants = vars;
+              finalVariantIndex = vars.length - 1;
               store.patchMessage(convId, assistantId, (m) => ({
                 ...m,
                 content: last?.content || '',
@@ -442,8 +465,8 @@ export function ChatApp({
                 stopped: last?.stopped,
                 streaming: false,
                 error: e.message,
-                variants: target.variants,
-                variantIndex: target.variants.length - 1,
+                variants: vars,
+                variantIndex: vars.length - 1,
               }));
             } else {
               store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, error: e.message }));
@@ -1043,6 +1066,19 @@ export function ChatApp({
                     onShare={() => shareLink(conv!.id)}
                     onFeedback={(v) => void store.setFeedback(conv!.id, m.id, v)}
                     onVariant={(index) => void store.setVariant(conv!.id, m.id, index)}
+                    onContinue={m.stopped && m.content.trim() ? () => {
+                      const before = conv!.messages.slice(0, mi);
+                      const continuation: Message = {
+                        id: 'tmp-cont',
+                        role: 'system',
+                        content: 'Continue the previous assistant message exactly from where it stopped. Do not repeat completed text and do not add a preamble.',
+                        createdAt: Date.now(),
+                      };
+                      void run(conv!.id, [...before, continuation, m], {
+                        id: m.id,
+                        append: { content: m.content, reasoning: m.reasoning },
+                      });
+                    } : undefined}
                     onRetry={() => {
                       const before = conv!.messages.slice(0, mi);
                       if (m.role !== 'assistant' || m.error || !m.content.trim()) {

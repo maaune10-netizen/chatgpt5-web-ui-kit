@@ -184,6 +184,7 @@ run.
 | PPTX extraction | PASS — generated deck reached the model; answer `PPTX-321` |
 | Error retry | PASS — mocked 500 showed Try again; second mocked SSE recovered `RECOVERED`; image errors hid the button |
 | Upload progress | PASS — delayed upload showed the status/indeterminate bar, then attached; a 500 toast removed the chip |
+| Continue after stop | PASS — seeded stopped row; continuation appended into the same message and cleared Stopped |
 
 ## Not tested / blocked
 
