@@ -570,6 +570,25 @@ export function useStore() {
         }
       },
 
+      async generateImage(prompt: string, signal?: AbortSignal) {
+        const r = await fetch(`${API}/images/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt }),
+          signal,
+        });
+        const text = await r.text();
+        let data: unknown = null;
+        try { data = JSON.parse(text); } catch { /* نصّ خام */ }
+        if (!r.ok) {
+          const msg = (data as { error?: string } | null)?.error || text.slice(0, 200) || `HTTP ${r.status}`;
+          throw new Error(msg);
+        }
+        const saved = data as LibraryItem;
+        patch((s) => ({ ...s, files: [saved, ...s.files.filter((f) => f.id !== saved.id)] }));
+        return saved;
+      },
+
       /* ————— الحساب والوضع ————— */
       setTheme(t: Theme) {
         patch((s) => ({ ...s, theme: t }));

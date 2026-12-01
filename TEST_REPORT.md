@@ -149,6 +149,7 @@ run.
 | Scheduled delete | PASS — custom task disappears and stays gone after reload |
 | Inline message edit | PASS — Edit opens a 576px textarea without deleting; Cancel/Escape preserves; Enter replaces content and truncates later messages via `?after=` (DB verified) |
 | Retry / branch | PASS — Retry streams again; Branch opens `/c/:id` with copied messages |
+| Image generation | PASS — typed prompt → status + Stop → 201 JPEG card in My images; abort cleared status; mocked 502 showed `provider down` and Try again |
 
 ## Not tested / blocked
 
@@ -156,7 +157,7 @@ run.
   CDP-controlled browser.
 - Live model streaming against the upstream provider: not re-run; the UI test used a controlled SSE
   response.
-- Image generation: no authorized image provider.
+- Image generation: works through the public Pollinations endpoint; provider watermark remains.
 - OAuth plugin authorization: provider flow unavailable; Connect is disabled and explained.
 - Realtime voice/TTS: external provider not connected.
 - Automated multi-tab persistence.

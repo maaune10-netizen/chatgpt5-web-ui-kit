@@ -9,7 +9,16 @@ import { Composer } from './Composer';
  * وثباته في `Image` و`Sketch` وغيرهما — والموضع واحد: داخل الإطار،
  * بين حدّ الشريط وحدّ النافذة، بـ16 على الجانبين.
  */
-export function PageComposer({ placeholder, value, onChange }: { placeholder: string; value?: string; onChange?: (v: string) => void }) {
+export function PageComposer({
+  placeholder, value, onChange, onSend, busy, onStop,
+}: {
+  placeholder: string;
+  value?: string;
+  onChange?: (v: string) => void;
+  onSend?: (text: string) => void;
+  busy?: boolean;
+  onStop?: () => void;
+}) {
   const [internal, setInternal] = React.useState('');
   const text = value ?? internal;
   const setText = onChange ?? setInternal;
@@ -36,9 +45,13 @@ export function PageComposer({ placeholder, value, onChange }: { placeholder: st
         <Composer
           value={text}
           onChange={setText}
-          onSend={(t) => { setText(''); try { window.dispatchEvent(new CustomEvent('gpt5:prompt', { detail: t || '' })); } catch {} }}
-          onStop={() => {}}
-          streaming={false}
+          onSend={(t) => {
+            if (onSend) { onSend(t || ''); return; }
+            setText('');
+            try { window.dispatchEvent(new CustomEvent('gpt5:prompt', { detail: t || '' })); } catch {}
+          }}
+          onStop={onStop || (() => {})}
+          streaming={!!busy}
           placeholder={placeholder}
           thinking={effort}
           onThinking={setEffort}

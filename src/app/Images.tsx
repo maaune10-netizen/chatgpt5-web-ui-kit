@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { copyText } from '../lib/clipboard';
 import type { Store } from './store';
@@ -70,6 +70,28 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
   );
   const [menu, setMenu] = useState<{ id: string; name: string; url: string; x: number; y: number } | null>(null);
   const [copied, setCopied] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
+  const generate = async (text: string) => {
+    const q = text.trim();
+    if (!q || busy) return;
+    setError('');
+    setBusy(true);
+    const ac = new AbortController();
+    abortRef.current = ac;
+    try {
+      await store.generateImage(q, ac.signal);
+      setTab('mine');
+      setPrompt('');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setError((e as Error).message || 'تعذّر توليد الصورة');
+    } finally {
+      setBusy(false);
+      if (abortRef.current === ac) abortRef.current = null;
+    }
+  };
   useEffect(() => {
     if (!menu) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); };
@@ -87,11 +109,25 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
           <Tab label="My images" active={tab === 'mine'} onClick={() => setTab('mine')} />
         </div>
 
+        {busy ? (
+          <div role="status" className="flex items-center gap-2" style={{ marginTop: 14, fontSize: 14, color: 'var(--c-muted)' }}>
+            <span aria-hidden className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            Creating image…
+          </div>
+        ) : null}
+        {error ? (
+          <div role="alert" className="flex items-center gap-3 rounded-xl px-3 py-2" style={{ marginTop: 14, fontSize: 14, background: 'rgba(255,103,100,0.12)', color: 'var(--c-text)' }}>
+            <span className="min-w-0 flex-1 truncate">{error}</span>
+            <button type="button" className="shrink-0 font-medium hover:underline" onClick={() => void generate(prompt || 'Create an image')}>
+              Try again
+            </button>
+          </div>
+        ) : null}
         {tab === 'mine' ? (
           mine.length === 0 ? (
             <div className="flex flex-col items-center justify-center" style={{ minHeight: 420, textAlign: 'center' }}>
-              <p style={{ fontSize: 16, lineHeight: '26px', fontWeight: 500 }}>No images yet</p>
-              <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Images you create will appear here.</p>
+              <p style={{ fontSize: 16, lineHeight: '26px', fontWeight: 500 }}>{busy ? 'Creating image…' : 'No images yet'}</p>
+              <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>{busy ? 'This usually takes a few seconds.' : 'Images you create will appear here.'}</p>
             </div>
           ) : (
             <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8 }}>
@@ -167,7 +203,14 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
           </div>
         )}
       </div>
-      <PageComposer placeholder="Describe a new image" value={prompt} onChange={setPrompt} />
+      <PageComposer
+        placeholder="Describe a new image"
+        value={prompt}
+        onChange={setPrompt}
+        onSend={(t) => void generate(t)}
+        busy={busy}
+        onStop={() => abortRef.current?.abort()}
+      />
       {menu ? (
         <>
           <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />

@@ -41,6 +41,8 @@ function loadEnv() {
     baseUrl: out.VITE_LLM_BASE_URL || 'https://opencode.ai/inference/go/v1',
     apiKey: out.VITE_LLM_API_KEY || '',
     model: out.VITE_LLM_MODEL || 'deepseek-v4.1-flash',
+    imageApi: out.VITE_IMAGE_API_URL || 'https://image.pollinations.ai/prompt',
+    imageKey: out.VITE_IMAGE_API_KEY || '',
   };
 }
 const env = loadEnv();
@@ -620,6 +622,54 @@ const server = createServer(async (req, res) => {
       const text = await r.text();
       res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
       return res.end(text);
+    }
+
+    /* ===== توليد الصور ===== */
+    if (path === '/api/images/generate' && req.method === 'POST') {
+      const body = await readJson(req);
+      const prompt = String(body.prompt || '').trim().slice(0, 1000);
+      if (!prompt) return fail(res, 400, 'وصف الصورة مطلوب');
+      const base = env.imageApi.replace(/\/$/, '');
+      const u = new URL(base + '/' + encodeURIComponent(prompt));
+      u.searchParams.set('width', String(Math.min(1536, Math.max(256, Number(body.width) || 1024))));
+      u.searchParams.set('height', String(Math.min(1536, Math.max(256, Number(body.height) || 1024))));
+      u.searchParams.set('nologo', 'true');
+      u.searchParams.set('seed', String(Math.floor(Math.random() * 1e9)));
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 120000);
+      res.on('close', () => { if (!res.writableEnded) ac.abort(); });
+      const started = now();
+      try {
+        const up = await fetch(u, {
+          signal: ac.signal,
+          headers: env.imageKey ? { Authorization: `Bearer ${env.imageKey}` } : {},
+        });
+        const mime = String(up.headers.get('content-type') || '').split(';')[0];
+        if (!up.ok || !mime.startsWith('image/')) {
+          const detail = (await up.text().catch(() => '')).slice(0, 300);
+          log('image.error', { status: up.status, detail });
+          return fail(res, 502, detail || 'تعذّر توليد الصورة');
+        }
+        const buf = Buffer.from(await up.arrayBuffer());
+        if (!buf.length) return fail(res, 502, 'الصورة فارغة');
+        if (buf.length > 12 * 1024 * 1024) return fail(res, 502, 'الصورة أكبر من الحد');
+        const fid = uid('f');
+        const ext = mime === 'image/png' ? '.png' : mime === 'image/webp' ? '.webp' : '.jpg';
+        const disk = join(FILES, fid + ext);
+        writeFileSync(disk, buf);
+        const name = (prompt.slice(0, 80).replace(/[\\/:*?"<>|]/g, ' ') || 'image') + ext;
+        db.prepare('INSERT INTO files (id, name, mime, size, path, kind, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
+          fid, name, mime, buf.length, disk, 'image', now(),
+        );
+        log('image.generate', { id: fid, ms: now() - started, bytes: buf.length, prompt });
+        return send(res, 201, fileOut(db.prepare('SELECT * FROM files WHERE id = ?').get(fid)));
+      } catch (e) {
+        if (e.name === 'AbortError') return fail(res, 499, 'أُلغي التوليد');
+        log('image.error', { message: e.message });
+        return fail(res, 502, e.message || 'تعذّر توليد الصورة');
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     /* ===== المحادثة مع النموذج ===== */
