@@ -65,6 +65,7 @@ Latest target run: 2026-12-01.
 | HOME-001 | Home | Toggle Think | Suggestions hide/show | off: 1 block; on: 0; off again: 1 | PASS |
 | MENU-004 | Sidebar chat row | Delete | Confirm then delete | `Confirm delete` appears; API 404 after | PASS |
 | SCHED-003 | Scheduled | Create task then reload | Persist custom task | Task still visible after reload | PASS |
+| MENU-005 | Sidebar chat row | Move to project | Assign project | API `projectId` matches selected project | PASS |
 | A11Y-001 | Dialogs | Tab | Trap focus, restore on close | Prior pass | PASS |
 | A11Y-002 | Icon buttons | Screen reader | Accessible name | Most labelled; static icon buttons reviewed | PARTIAL |
 

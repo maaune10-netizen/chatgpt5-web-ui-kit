@@ -84,6 +84,7 @@ run.
 | Think suggestions | PASS — off: 1 suggestion block; on: 0; off again: 1 |
 | Conversation delete | PASS — Delete asks for confirm, then API returns 404 |
 | Scheduled persistence | PASS — created task survives reload via localStorage |
+| Move to project | PASS — submenu lists projects; selection writes `projectId` |
 
 ## Not tested / blocked
 
