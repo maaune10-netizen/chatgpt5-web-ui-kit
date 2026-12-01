@@ -27,6 +27,7 @@ without adding real authentication and per-user isolation.
 | GET | `/api/state` | Boot payload: non-temporary, non-archived conversations with messages, projects, files, model |
 | GET | `/api/archived` | Archived conversations |
 | GET | `/api/export` | Full export for inspection |
+| DELETE | `/api/account` | Guarded local wipe (`x-confirm-delete: account`): projects, conversations, messages, files, shares, events |
 | GET | `/api/events?limit=100` | Recent operation log, max 500 |
 | GET | `/api/models` | Upstream model list |
 | POST | `/api/chat` | SSE proxy to the model |
