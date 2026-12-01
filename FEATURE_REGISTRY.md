@@ -101,13 +101,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-108 | Testing | API smoke suite | PASS | `npm run smoke:api`: health, models, search, conversation/message create, feedback persistence; one temp conversation removed |
 | F-109 | Accessibility | Focus trap in tool dialogs | PASS | 2026-12-01: Library, Project, and Sketch dialogs moved focus inside and closed on Escape |
 | F-110 | Security | Markdown URL sanitization | PASS | 2026-12-01: `javascript:` link rendered as `#`, HTTPS link kept; unsafe image sources are skipped |
+| F-111 | Testing | Cross-width route sweep | PASS | 2026-12-01: 8 routes at 390 and 1280 had 0 page errors and 0 horizontal overflow |
 
 ## Counts
 
-- PASS: 80
+- PASS: 81
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 92
+- Total registered: 93
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

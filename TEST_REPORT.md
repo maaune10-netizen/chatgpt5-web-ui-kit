@@ -169,6 +169,7 @@ run.
 | API smoke suite | PASS — `npm run smoke:api` checks health, models, search, CRUD, and feedback; temp conversation deleted |
 | Tool dialog focus | PASS — Library, Project, and Sketch each focused an inner button and closed on Escape |
 | Markdown URL safety | PASS — `javascript:` link became `#`; HTTPS link remained; image sources are protocol-filtered |
+| Cross-width sweep | PASS — 8 routes at 390 and 1280: 0 page errors, 0 horizontal overflow |
 
 ## Not tested / blocked
 
