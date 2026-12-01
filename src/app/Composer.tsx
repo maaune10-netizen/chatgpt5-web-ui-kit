@@ -433,6 +433,7 @@ export function Composer({
         )}
         <textarea
           ref={ref}
+          aria-label="Message ChatGPT"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setFocused(true)}

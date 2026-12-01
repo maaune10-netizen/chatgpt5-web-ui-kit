@@ -28,6 +28,8 @@ Cloudflare and is not counted as tested.
 | Composer control cluster | PASS — 950: Think 736–827, mic 831–867, orb 871–907 (capture 737/831/871), 8px inset; 390/768/1280 no overflow |
 | Menu keyboard | PASS — Account/Plus/chat menus move focus; App language selects Bahasa Melayu; thinking menu selects Auto; search stays on its input |
 | Chat menu keyboard | PASS — 7 main/3 project-submenu items exposed as menuitem; ArrowUp/Down/Home/End wrap; Escape returns from submenu then closes |
+| Accessible names | PASS — 0 unnamed visible controls on /, account, keyboard, library, images, plugins, scheduled, voice, data-controls |
+| Dialog focus | PASS — temporary chat, image viewer, file viewer, and work dialog use aria-modal, focus inside, wrap Tab, Escape, and restore focus |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
 | Voice mode send | PASS — typed turn stays open, sends to `/api/chat`, reply persists, state returns to Listening |

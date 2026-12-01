@@ -1021,7 +1021,7 @@ function KeyboardPage() {
   return (
     <section>
       <div className="relative">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search shortcuts"
+        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search shortcuts" placeholder="Search shortcuts"
           style={{ width: '100%', height: 44, borderRadius: 22, border: 'none', background: 'rgb(48,48,48)', color: 'var(--c-text)', fontSize: 14, paddingInline: 40 }} />
         <span className="pointer-events-none absolute inset-y-0 grid place-items-center" style={{ insetInlineStart: 14, color: 'var(--c-muted)' }}><Icon name="search" size={16} /></span>
         <span className="absolute grid place-items-center" style={{ insetInlineEnd: 8, top: 8, width: 28, height: 28, borderRadius: 8, background: 'rgba(255,255,255,0.08)', color: 'var(--c-muted)' }}><Keyboard size={16} /></span>

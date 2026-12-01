@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
 /*
  * نافذة المحادثة المؤقتة — مقاسة من الالتقاط الحيّ:
@@ -7,16 +7,13 @@ import { useEffect } from 'react';
  *   وسطر السلامة أسفل يمين الشاشة 12/16.
  */
 export function TempChatModal({ onClose, onContinue }: { onClose: () => void; onContinue: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const ref = useDialogFocus(onClose);
 
   return (
-    <div className="fixed inset-0 z-[210]" style={{ background: 'rgba(0,0,0,0.35)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div ref={ref} className="fixed inset-0 z-[210]" style={{ background: 'rgba(0,0,0,0.35)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         role="dialog"
+        aria-modal="true"
         aria-label="Temporary chat"
         className="absolute overflow-hidden"
         style={{ width: 481, maxWidth: '92vw', height: 407, left: '50%', top: 248, transform: 'translateX(-50%)', borderRadius: 16, background: 'var(--c-modal)', boxShadow: '0 20px 60px rgba(0,0,0,0.65)' }}

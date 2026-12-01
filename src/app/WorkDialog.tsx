@@ -1,4 +1,5 @@
 import { C } from '../lib/tokens';
+import { useDialogFocus } from '../lib/useDialogFocus';
 import { Icon } from './Icon';
 
 /**
@@ -15,10 +16,12 @@ import { Icon } from './Icon';
  * والنصّ حرفيًّا من الملفّ، لا مصاغًا من عندي.
  */
 export function WorkDialog({ onClose }: { onClose: () => void }) {
+  const ref = useDialogFocus(onClose);
   return (
     <>
       <div className="fixed inset-0 z-[70]" style={{ background: 'rgba(0,0,0,0.5)' }} onClick={onClose} />
       <div
+        ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label="Meet ChatGPT Work"

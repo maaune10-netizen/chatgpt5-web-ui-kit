@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogFocus } from '../lib/useDialogFocus';
 import { Icon } from './Icon';
 import { C, FONT } from '../lib/tokens';
 import type { LibraryItem, Store } from './store';
@@ -236,15 +237,9 @@ export function Library({
 
 /** عارض الصور — خلفية سوداء، وإغلاق بالنقر خارجها أو Esc */
 export function ImageViewer({ src, title, onClose }: { src: string; title: string; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const ref = useDialogFocus(onClose);
   return (
-    <div className="fixed inset-0 z-[150] flex flex-col bg-black/95" onClick={onClose}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[150] flex flex-col bg-black/95" onClick={onClose}>
       <div className="flex items-center justify-between px-4 py-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2">
           <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10" aria-label="Close">
@@ -275,14 +270,7 @@ export function FileViewer({ item, onClose }: { item: LibraryItem; onClose: () =
   const [text, setText] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const ref = useDialogFocus(onClose);
 
   /* النصّ يُجلب من الخادم — لا من الذاكرة، فالمكتبة تبقى بعد إغلاق المتصفح */
   useEffect(() => {
@@ -312,7 +300,7 @@ export function FileViewer({ item, onClose }: { item: LibraryItem; onClose: () =
   };
 
   return (
-    <div className="fixed inset-0 z-[160] flex flex-col" style={{ background: 'rgba(0,0,0,0.72)' }} onClick={onClose}>
+    <div ref={ref} role="dialog" aria-modal="true" aria-label={`Preview ${item.name}`} className="fixed inset-0 z-[160] flex flex-col" style={{ background: 'rgba(0,0,0,0.72)' }} onClick={onClose}>
       <div
         className="mx-auto my-6 flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl"
         style={{ maxWidth: 900, background: 'var(--c-modal)', border: '1px solid var(--c-line)' }}
