@@ -50,6 +50,7 @@ Latest target run: 2026-12-01.
 | SYNC-001 | Two tabs | Send in tab A | Tab B updates | B chat rows 13→14 and shows the new title in 1.2s without focus | PASS |
 | SYNC-002 | Two tabs | Change theme in A | B follows | B `dataset.theme` changed dark→light→dark within 500ms | PASS |
 | SYNC-003 | Two tabs | Change a settings toggle/select | B follows | Dictation switch true→false and App language → Bahasa Melayu in B within 400ms | PASS |
+| SYNC-004 | Two tabs | Change notification/accent | B follows | B Push,Email pills 3→2; Accent shows Green in B | PASS |
 | DATA-001 | Data controls | Export | Download account data | 16 conversations, 1 project, 9 files, settings and archive in JSON | PASS |
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
 | PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |

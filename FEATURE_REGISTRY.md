@@ -74,7 +74,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-081 | Persistence | Message file attachments | PASS | `messages.files` migration; reload test |
 | F-082 | Persistence | Files in library | PASS | Upload/list/raw/delete API |
 | F-083 | Persistence | Drafts, theme, sidebar state | PASS | Prior parity run |
-| F-084 | Persistence | Cross-tab synchronization | PARTIAL | API writes reload other tabs; theme and account sync via storage; notification/voice settings parity not audited |
+| F-084 | Persistence | Cross-tab synchronization | PARTIAL | API writes reload other tabs; theme, account, Toggle/SelectPill, notifications, and accent sync; a few custom settings remain audited |
 | F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
 | F-086 | Voice | Realtime conversation and TTS | PARTIAL | Web Speech STT + `speechSynthesis` TTS; authorized realtime provider still missing |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |

@@ -51,6 +51,26 @@ export default function Appearance({
   const [foreground, setForeground] = useState(() => { try { return localStorage.getItem('settings:appearance:foreground') || '#EDEDED'; } catch { return '#EDEDED'; } });
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || !e.key.startsWith('settings:appearance:')) return;
+      try {
+        const next = {
+          accent: localStorage.getItem('settings:appearance:accent') || accent,
+          background: localStorage.getItem('settings:appearance:background') || background,
+          foreground: localStorage.getItem('settings:appearance:foreground') || foreground,
+        };
+        const presetName = localStorage.getItem('settings:appearance:preset');
+        if (presetName) setPreset(presetName);
+        setAccent(next.accent);
+        setBackground(next.background);
+        setForeground(next.foreground);
+        applyAppearance(next);
+      } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [accent, background, foreground]);
+  useEffect(() => {
     if (!menu) return;
     const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('[data-appearance-menu]')) setMenu(null); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); };

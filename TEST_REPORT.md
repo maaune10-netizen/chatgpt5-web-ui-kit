@@ -103,6 +103,7 @@ run.
 | Cross-tab sync | PASS — tab A send created a chat; tab B grew 13→14 rows and showed “cross tab check” within 1.2s without refocus |
 | Cross-tab theme | PASS — switching Appearance to Light/Dark in tab A changed tab B dataset.theme to light/dark within 500ms |
 | Cross-tab settings | PASS — Enable Dictation true→false and App language → Bahasa Melayu propagated to tab B within 400ms |
+| Cross-tab custom settings | PASS — notification Push, Email pills in B dropped 3→2 after A; Accent Green propagated to B |
 | Offline banner | PASS — `/api/state` 503 shows “Can’t reach the server. offline test”; Retry after recovery removes it |
 | Data export | PASS — `chatgpt-export.json` has exportedAt/settings/conversations/archived/projects/files (16 chats, 1 project, 9 files) |
 | Account deletion guard | PASS — typing y and clicking Delete account shows “not available… data was not deleted”; dialog stays; chats 16→16 |

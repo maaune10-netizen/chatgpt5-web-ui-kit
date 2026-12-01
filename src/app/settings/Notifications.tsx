@@ -22,6 +22,14 @@ export default function Notifications() {
   });
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'settings:notifications' || !e.newValue) return;
+      try { setChannels(JSON.parse(e.newValue) as Record<string, string[]>); } catch {}
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+  useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('[data-notification-menu]')) setOpen(null); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
