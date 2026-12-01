@@ -118,7 +118,7 @@ const NODES: Node[] = [
   P('v-modal', COL.a, 4, 'Login modal', 'AuthForm · بلا ترويسة · مطابق', 'live'),
 
   /* ————— البوابة ————— */
-  P('login', COL.b, 0, '/auth/login', 'صفحة كاملة · AuthForm جاهز', 'missing', 'صفحة تغلّف AuthForm'),
+  P('login', COL.b, 0, '/auth/login', 'صفحة كاملة · AuthForm جاهز', 'live', 'صفحة كاملة بمسارها'),
   P('social', COL.b, 1, 'Google · Apple · phone', 'مبنيّ داخل AuthForm', 'live'),
   P('email', COL.b, 2, 'Email + Continue', 'مبنيّ داخل AuthForm', 'live'),
 
@@ -126,26 +126,26 @@ const NODES: Node[] = [
   P('home', COL.c, 0, '/', 'What\'s on your mind · Chat|Work · ✦Upgrade · Think', 'live'),
   P('thread', COL.c, 1, '/c/:id', 'الخيط والردود والأفعال', 'live'),
   P('s-sidebar', COL.c, 2, 'Sidebar (مسجَّل)', '٧ عناصر + Recents + بحث في الترويسة', 'live'),
-  P('s-images', COL.c, 3, '/images', 'صفحة توليد صور', 'missing', 'لقطة — تُعرض صفحة صريحة الآن'),
-  P('scheduled', COL.c, 4, '/scheduled', 'محادثات مجدولة', 'missing', 'لقطة — تُعرض صفحة صريحة الآن'),
+  P('s-images', COL.c, 3, '/images', 'صفحة توليد صور', 'live', 'مكتبة + مولد + عارض'),
+  P('scheduled', COL.c, 4, '/scheduled', 'محادثات مجدولة', 'live', 'مهام محفوظة'),
   P('library', COL.c, 5, '/library', '٥ تبويبات · بحث · New', 'stale', 'Suggested · Favorites · Folders · Images · All'),
-  P('plugins', COL.c, 6, '/plugins', 'Plugins | Skills · Installed', 'missing', 'لقطة — تُعرض صفحة صريحة الآن'),
+  P('plugins', COL.c, 6, '/plugins', 'Plugins | Skills · Installed', 'live', 'دليل + مثبت + OAuth معطّل صراحة'),
   P('codex', COL.c, 7, '/codex', 'سطح Codex', 'missing', 'لقطة — تُعرض صفحة صريحة الآن'),
   P('explore', COL.c, 8, '/explore', 'Explore', 'missing', 'لقطة — تُعرض صفحة صريحة الآن'),
 
   /* ————— مشاريع وبروفايل ————— */
   P('projects', COL.d, 0, 'Projects', 'قسم في الشريط · «No projects»', 'live'),
-  P('newproj', COL.d, 1, 'Create project', 'اسم · ٧ ألوان · شبكة أيقونات', 'missing', 'لقطة أوضح للنافذة'),
-  P('profile', COL.d, 2, '/u/:handle', 'إحصاءات · Showcase · Token activity', 'missing', 'لقطة (موجودة)'),
+  P('newproj', COL.d, 1, 'Create project', 'اسم · ٧ ألوان · شبكة أيقونات', 'live', 'نافذة إنشاء تعمل'),
+  P('profile', COL.d, 2, '/u/:handle', 'إحصاءات · Showcase · Token activity', 'live', 'صفحة حية'),
   P('showcase', COL.d, 3, 'Showcase', 'بطاقات المواقع', 'missing', 'لقطة'),
 
   /* ————— إعدادات ————— */
-  P('settings', COL.e, 0, '/settings/*', 'شريط أيسر ٣٣٥px + بحث', 'missing', 'هيكل + ١٧ صفحة'),
+  P('settings', COL.e, 0, '/settings/*', 'شريط أيسر ٣٣٥px + بحث', 'live', '٢٣ صفحة موجّهة'),
   P('s-account', COL.e, 1, 'Account', 'Name · Email · Age · Delete', 'stale', 'صفوف داخل صفحة لا نافذة'),
   P('s-appearance', COL.e, 2, 'Appearance', 'Mode ٣ صور · Accent · Background', 'stale', 'ثلاثة عناصر ناقصة'),
-  P('s-usage', COL.e, 3, 'Usage', 'Overview/Analytics · Limits', 'missing', 'لقطة (موجودة)'),
-  P('s-storage', COL.e, 4, 'Storage', '2.67 of 512 MB', 'missing', 'لقطة (موجودة)'),
-  P('s-more', COL.e, 5, '١٤ صفحة أخرى', 'Notifications · Security · Pets…', 'missing', 'لقطات'),
+  P('s-usage', COL.e, 3, 'Usage', 'Overview/Analytics · Limits', 'live', 'أرقام حقيقية'),
+  P('s-storage', COL.e, 4, 'Storage', '2.67 of 512 MB', 'live', 'مقاسة'),
+  P('s-more', COL.e, 5, '١٤ صفحة أخرى', 'Notifications · Security · Pets…', 'live', '٢٣ صفحة'),
 
   /* ————— نوافذ ————— */
   P('o-search', COL.f, 0, 'Search chats', 'بحث · في الموقع أيقونة في الترويسة', 'live'),
