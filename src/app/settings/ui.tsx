@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDismiss } from '../../lib/useDismiss';
 
 export function Toggle({ label, initial = false }: { label: string; initial?: boolean }) {
@@ -6,6 +6,14 @@ export function Toggle({ label, initial = false }: { label: string; initial?: bo
   const [on, setOn] = useState(() => {
     try { const v = localStorage.getItem(key); return v === null ? initial : v === '1'; } catch { return initial; }
   });
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== key) return;
+      setOn(e.newValue === '1');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [key]);
   const flip = () => setOn((v) => { const n = !v; try { localStorage.setItem(key, n ? '1' : '0'); } catch {} return n; });
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={flip}
@@ -49,6 +57,14 @@ export function SelectPill({ label, initial, options, selected = false, chevron 
   const key = 'settings:select:' + label;
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(() => { try { return localStorage.getItem(key) || initial; } catch { return initial; } });
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== key) return;
+      setValue(e.newValue || initial);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [key, initial]);
   const boxRef = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), boxRef);
   return (

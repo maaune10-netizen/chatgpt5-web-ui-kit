@@ -18,7 +18,7 @@ Last reviewed: 2026-12-01.
 |---|---|---|---|
 | GAP-010 | Plugins loading skeleton | Library skeleton exists; live Plugins skeleton not captured | Capture the reference loading state, then reproduce |
 | GAP-011 | Settings controls | 23 settings pages captured; some controls are visual or local-only | Audit each section against the capture and wire or disable explicitly |
-| GAP-013 | Cross-tab settings | Conversations, theme, and account sync; notification/voice settings are not fully audited | Add assertions for each remaining localStorage-backed setting |
+| GAP-013 | Cross-tab settings | Conversations, theme, account, Toggle, and SelectPill sync; custom menus (notifications/appearance) are not fully audited | Add assertions for the remaining custom controls |
 | GAP-014 | Branching / regenerate | Edit path exists; full branch navigation is not exhaustively tested | Add fixtures and assertions for branches |
 | GAP-015 | File previews | Text, image, PDF, audio, video, unknown fallback exist | Re-check uncommon MIME types and large files |
 | GAP-016 | Voice settings | Some advanced voice settings are local | Verify against captured states or label limitations |
