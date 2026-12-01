@@ -1008,7 +1008,11 @@ export function ChatApp({
         {/*
          * **المحتوى وحده ينزلق.** بلا هذه الحاوية ينمو المستند فينزلق الشريط
          * الجانبي معه — وهو ثابت في الموقع.
+         *
+         * و`display: contents` يمنح قارئ الشاشة معلم main بلا صندوق جديد،
+         * فلا يتغيّر أي تخطيط.
          */}
+        <main style={{ display: 'contents' }}>
         {profileOpen ? (
           <ProfilePage onEdit={() => openSettings('profile')} onOpenSidebar={() => setCollapsed(false)} />
         ) : state.view === 'images' ? (
@@ -1204,6 +1208,7 @@ export function ChatApp({
             </div>
           </>
         )}
+        </main>
       </div>
 
       {shareToast && conv ? (

@@ -18,13 +18,13 @@ export function NotBuilt({ title, needs, onLibrary }: { title: string; needs: st
         >
           <Icon name="placeholder" size={22} />
         </span>
-        <h2 className="mt-4" style={{ fontSize: 20, fontWeight: 600 }}>
+        <h1 className="mt-4" style={{ fontSize: 20, fontWeight: 600 }}>
           {title}
-        </h2>
+        </h1>
         <p className="mt-2" style={{ fontSize: 14, lineHeight: '21px', color: C.muted }}>
           هذا السطح موجود في ChatGPT، ولم يُبنَ في هذه النسخة بعد.
         </p>
-        <p className="mt-2" style={{ fontSize: 13, lineHeight: '19px', color: C.dim }}>
+        <p className="mt-2" style={{ fontSize: 13, lineHeight: '19px', color: C.muted }}>
           يحتاج: {needs}
         </p>
         {onLibrary && (

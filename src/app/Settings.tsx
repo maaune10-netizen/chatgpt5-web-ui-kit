@@ -201,6 +201,7 @@ export function SettingsBody({
             <div className="mb-2 flex items-center justify-between">
               <p style={{ fontSize: 13, fontWeight: 600 }}>System prompt</p>
               <select
+                aria-label="System prompt preset"
                 className="rounded-lg px-2 py-1"
                 style={{ fontSize: 12, background: C.raised, color: C.text, border: `1px solid ${C.line}` }}
                 value={SYSTEM_PROMPT_PRESETS.some((x) => x.value === draft.systemPrompt) ? draft.systemPrompt : '__custom'}

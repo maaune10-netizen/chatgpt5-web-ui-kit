@@ -646,6 +646,7 @@ function ProfilePage() {
   };
   return (
     <section>
+      <h1 className="sr-only">Profile</h1>
       <div className="flex justify-end gap-5" style={{ height: 28, fontSize: 14 }}>
         <button type="button" onClick={() => setPrivateOn((v) => !v)} className="flex items-center gap-1.5"><Lock size={14} /> {privateOn ? 'Private' : 'Public'}</button>
         <button type="button" aria-label="Share profile" onClick={() => { setShareOpen(true); setShareLoaded(false); setTimeout(() => setShareLoaded(true), 700); }} className="flex items-center gap-1.5"><Upload size={14} /> Share</button>
