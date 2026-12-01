@@ -22,7 +22,7 @@ Cloudflare and is not counted as tested.
 | Think suggestions | PASS — 3 suggestions before and after enabling Think |
 | Dictation over HTTP | PASS — shows "Microphone needs a secure page (HTTPS)" and an Open secure page link |
 | Dictation over HTTPS | PASS — `isSecureContext`, `webkitSpeechRecognition` present, composer enters listening state |
-| Dictation controls | PASS — document-shaped live-transcription button removed; Listening…/stop/send remain |
+| Dictation controls | PASS — document-shaped live-transcription button removed; waveform/stop/send shown while dictating |
 | Settings sidebar rhythm | PASS — rows 221×35 at x=6; labels 14px above rows; groups 28px; General at y=557 (capture 556) |
 | Settings responsive | PASS — 360/390/768/950/1280; mobile drawer 240; overflow 0; no console errors |
 | Composer control cluster | PASS — 950: Think 736–827, mic 831–867, orb 871–907 (capture 737/831/871), 8px inset; 390/768/1280 no overflow |
@@ -32,7 +32,7 @@ Cloudflare and is not counted as tested.
 | Responsive overflow | PASS — 10 routes × 360/390/768/1024/1280/1440/1920; no horizontal overflow, no page errors |
 | Dialog focus | PASS — temporary chat, image viewer, file viewer, and work dialog use aria-modal, focus inside, wrap Tab, Escape, and restore focus |
 | File preview edges | PASS — 250 KB text renders with 200,000-char truncation notice; application/octet-stream shows explicit no-preview + Download |
-| Secure dictation | PASS — tailnet HTTP :5180 redirects to HTTPS :8446; Dictate shows Listening… + Cancel dictation instead of the secure-page error |
+| Secure dictation | PASS — tailnet HTTP :5180 redirects to HTTPS :8457; Dictate replaces the field with a 140-bar waveform + X/stop/send controls |
 | Home header match | PASS — 222×38 Chat/Work tablist at x=774; top-right contains only the temporary-chat icon; promo buttons removed to match capture |
 | Chat/Work switch | PASS — 179×38 tablist at 768/1024/1280; Work opens aria-modal 520×440; Escape resets to Chat; Unlock with Plus opens Upgrade |
 | Sidebar reference | PASS — 240px at 1530, Codex row restored, Pinned/Projects/Recents chevrons visible and collapsible |

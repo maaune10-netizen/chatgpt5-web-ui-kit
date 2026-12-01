@@ -9,7 +9,7 @@ Last reviewed: 2026-12-01.
 | GAP-001 | Live reference comparison | CDP-controlled browser met Cloudflare “Just a moment…” on 2026-12-01 | Uses stored 2026-11-30 captures; no new live measurements claimed |
 | GAP-002 | Live model streaming | No successful live provider comparison this pass | Client SSE path tested with a controlled stream |
 | GAP-003 | Image generation | No authorized image provider | Gallery and viewer work; generation is not claimed |
-| GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice mode send/TTS are wired in a secure context; tailnet HTTP :5180 auto-redirects to HTTPS :8446. Realtime audio is still not claimed |
+| GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice mode send/TTS are wired in a secure context; tailnet HTTP :5180 auto-redirects to HTTPS :8457. Realtime audio is still not claimed |
 | GAP-005 | Plugin OAuth | No provider authorization flow | Public directory works; Connect is disabled with an OAuth-not-configured notice, and legacy local Connected flags are discarded |
 
 ## Unfinished / partial

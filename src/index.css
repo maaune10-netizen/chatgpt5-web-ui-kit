@@ -313,6 +313,11 @@ aside[data-collapsed='true'] .side-section {
 .composer-root[data-dictating='true'] .composer-send,
 .composer-root[data-dictating='true'] .composer-send-empty { display: none !important; }
 .composer-root[data-dictating='true'] .composer-dict-controls { display: flex; align-items: center; gap: 8px; }
+.composer-root[data-dictating='true'] .composer-input { display: none !important; }
+@keyframes dictationBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.55; }
+  50% { transform: scaleY(1); opacity: 0.95; }
+}
 @media (min-width: 768px) and (max-width: 899px) {
   .composer-root[data-variant='home'] .composer-think { display: none !important; }
   .composer-root[data-variant='home'] .composer-orb { display: none !important; }

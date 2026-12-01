@@ -22,5 +22,5 @@ export function speechLanguage(): string {
 
 export function secureVoiceUrl(): string {
   if (typeof location === 'undefined') return '';
-  return `https://${location.hostname}:8446${location.pathname}${location.search}`;
+  return `https://${location.hostname}:8457${location.pathname}${location.search}`;
 }

@@ -36,7 +36,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-034 | Composer | Image upload, paste, drag/drop | PASS | Prior parity run |
 | F-035 | Composer | Document attachments | PASS | 2026-12-01: chips, file-only send, reload, project, temporary |
 | F-036 | Composer | Long-paste attachment | PASS | Prior flow test |
-| F-037 | Composer | Dictation controls and streaming transcript | PASS | Tailnet HTTP redirects to HTTPS; listening state and Cancel dictation verified over secure context |
+| F-037 | Composer | Dictation controls and streaming transcript | PASS | Tailnet HTTP redirects to HTTPS :8457; dictating replaces the field with a live 140-bar waveform and X/stop/send |
 | F-038 | Composer | Voice mode / orb | PARTIAL | Browser STT/TTS wired; typed/speech turn stays open and speaks; realtime provider not verified |
 | F-039 | Composer | Think toggle | PASS | Live computed style: `rgb(44,103,197)` at 10% |
 | F-040 | Composer | Model picker | PARTIAL | UI menu exists; no live provider comparison |

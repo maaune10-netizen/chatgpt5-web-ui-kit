@@ -348,8 +348,6 @@ export function Composer({
               <a href={secureVoiceUrl()} style={{ color: 'rgb(99,168,248)', textDecoration: 'underline', whiteSpace: 'nowrap' }}>Open secure page</a>
             ) : null}
           </div>
-        ) : dictating ? (
-          <div aria-live="polite" style={{ paddingInline: 10, paddingBottom: 4, fontSize: 13, color: C.muted }}>{interim || 'Listening…'}</div>
         ) : null}
 
         <div className="composer-row flex items-end gap-2">
@@ -427,7 +425,7 @@ export function Composer({
 
         {dictating && (
           <button type="button" title="Cancel dictation" aria-label="Cancel dictation" onClick={cancelDictation}
-            className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10" style={{ border: '1px solid rgba(255,255,255,0.15)' }}>
+            className="grid h-9 w-9 shrink-0 place-items-center self-center rounded-full hover:bg-white/10">
             <Icon name="close" size={20} />
           </button>
         )}
@@ -477,7 +475,7 @@ export function Composer({
            * `maxHeight` هنا يطابق سقف الكبر في `useEffect` (٢٠٠) فيتحوّل
            * إلى تمرير داخلي بدل أن يدفع الصفحة.
            */
-          className="flex-1 resize-none overflow-y-auto bg-transparent py-0 outline-none placeholder:text-[var(--c-placeholder)]"
+          className="composer-input flex-1 resize-none overflow-y-auto bg-transparent py-0 outline-none placeholder:text-[var(--c-placeholder)]"
           style={{
             fontFamily: FONT.sans,
             fontSize: 16,
@@ -491,6 +489,26 @@ export function Composer({
           }}
           disabled={disabled}
         />
+
+        {dictating ? (
+          <div className="flex min-w-0 flex-1 items-center justify-center overflow-hidden gap-[2px]" aria-hidden>
+            {Array.from({ length: 140 }, (_, i) => (
+              <span
+                key={i}
+                style={{
+                  width: 2,
+                  height: 6 + ((i * 7) % 12),
+                  flex: '0 0 auto',
+                  borderRadius: 1,
+                  background: 'rgba(237,237,237,0.58)',
+                  transformOrigin: 'center',
+                  animation: `dictationBar ${760 + (i % 5) * 70}ms ease-in-out ${(i % 13) * 55}ms infinite`,
+                }}
+              />
+            ))}
+            <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>{interim || 'Listening'}</span>
+          </div>
+        ) : null}
 
         <div className="composer-model relative shrink-0 items-center">
           <button type="button" aria-label="Select thinking effort" aria-haspopup="listbox" aria-expanded={modelOpen}

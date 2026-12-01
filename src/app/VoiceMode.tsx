@@ -265,7 +265,7 @@ export function VoiceMode({ onClose, onSend, onAttach, lastReply = '', streaming
               </button>
             )}
             {muted && !window.isSecureContext && (
-              <a href={`https://${location.hostname}:8446${location.pathname}?voice=1`} style={{ marginTop: 8, fontSize: 13, color: 'rgb(99,168,248)', textDecoration: 'underline' }}>
+              <a href={`https://${location.hostname}:8457${location.pathname}?voice=1`} style={{ marginTop: 8, fontSize: 13, color: 'rgb(99,168,248)', textDecoration: 'underline' }}>
                 Open the secure page to enable the microphone
               </a>
             )}
