@@ -1,4 +1,6 @@
 import { Suspense, useMemo, useState } from 'react';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
 import { copyText } from '../lib/clipboard';
 import { C, FONT, T } from '../lib/tokens';
 import { GenUIBlock, isGenUILang } from './genui-shared';
@@ -12,7 +14,7 @@ import { GenUIBlock, isGenUILang } from './genui-shared';
  */
 
 interface Block {
-  kind: 'p' | 'h1' | 'h2' | 'h3' | 'ul' | 'ol' | 'code' | 'quote' | 'hr' | 'table';
+  kind: 'p' | 'h1' | 'h2' | 'h3' | 'ul' | 'ol' | 'code' | 'quote' | 'hr' | 'table' | 'math';
   text?: string;
   items?: string[];
   lang?: string;
@@ -56,6 +58,22 @@ function parse(src: string): Block[] {
 
     if (/^\s*$/.test(line)) {
       i++;
+      continue;
+    }
+
+    if (/^\s*\$\$/.test(line)) {
+      const buf: string[] = [];
+      const first = line.replace(/^\s*\$\$/, '');
+      if (first.trim().endsWith('$$')) {
+        buf.push(first.trim().slice(0, -2));
+        i++;
+      } else {
+        if (first.trim()) buf.push(first);
+        i++;
+        while (i < lines.length && !/\$\$\s*$/.test(lines[i])) buf.push(lines[i++]);
+        if (i < lines.length) buf.push(lines[i++].replace(/\$\$\s*$/, ''));
+      }
+      out.push({ kind: 'math', text: buf.join('\n').trim() });
       continue;
     }
 
@@ -123,13 +141,15 @@ function parse(src: string): Block[] {
 /** التنسيق داخل السطر: **عريض** *مائل* `كود` [رابط](url) */
 function Inline({ text }: { text: string }) {
   const parts = useMemo(() => {
-    const re = /(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+    const re = /(\$\$[^$]+\$\$|\$[^$\n]+\$|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
     return text.split(re).filter((s) => s !== '');
   }, [text]);
 
   return (
     <>
       {parts.map((p, i) => {
+        if (/^\$\$[^$]+\$\$$/.test(p)) return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(p.slice(2, -2), { displayMode: true, throwOnError: false }) }} />;
+        if (/^\$[^$\n]+\$$/.test(p)) return <span key={i} dangerouslySetInnerHTML={{ __html: katex.renderToString(p.slice(1, -1), { throwOnError: false }) }} />;
         if (/^\*\*[^*]+\*\*$/.test(p)) return <strong key={i} style={{ fontWeight: 600 }}>{p.slice(2, -2)}</strong>;
         if (/^\*[^*\n]+\*$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;
         if (/^`[^`]+`$/.test(p))
@@ -360,6 +380,11 @@ export function Markdown({ text, mono }: { text: string; mono?: boolean }) {
               </div>
             );
           }
+          case 'math':
+            return (
+              <div key={i} className="my-4 overflow-x-auto" dir="ltr" style={{ textAlign: 'center' }}
+                dangerouslySetInnerHTML={{ __html: katex.renderToString(b.text || '', { displayMode: true, throwOnError: false }) }} />
+            );
           default:
             return <p key={i} style={{ margin: '10px 0' }}><Inline text={b.text || ''} /></p>;
         }

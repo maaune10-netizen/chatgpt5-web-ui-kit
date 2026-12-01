@@ -41,6 +41,7 @@ Latest target run: 2026-12-01.
 | ERR-004 | Composer → Create image | Image API 503 | Show the provider message | Error card read `image down`; no `[object Object]` | PASS |
 | ATT-001 | Composer → text file | Upload, ask for its code | Read the file into context | Model replied only `BANANA-42` | PASS |
 | ATT-002 | Composer → image | Upload, ask what it is | Send image data to the model | Model replied `Boat` for the paper-boat JPEG | PASS |
+| RICH-001 | Assistant message | `$$…$$` | Render a display equation | One `.katex` element; formula visible | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

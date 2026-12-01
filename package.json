@@ -20,6 +20,7 @@
     "@openuidev/react-lang": "^1.0.1",
     "@openuidev/react-ui": "^0.18.1",
     "@xyflow/react": "^12.12.0",
+    "katex": "^0.16.22",
     "lucide-react": "^1.57.0",
     "orb-ui": "^0.10.1",
     "react": "^19.2.8",
