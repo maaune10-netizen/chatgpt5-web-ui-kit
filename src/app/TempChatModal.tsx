@@ -15,8 +15,8 @@ export function TempChatModal({ onClose, onContinue }: { onClose: () => void; on
         role="dialog"
         aria-modal="true"
         aria-label="Temporary chat"
-        className="absolute overflow-hidden"
-        style={{ width: 481, maxWidth: '92vw', height: 407, left: '50%', top: 248, transform: 'translateX(-50%)', borderRadius: 16, background: 'var(--c-modal)', boxShadow: '0 20px 60px rgba(0,0,0,0.65)' }}
+        className="absolute overflow-y-auto"
+        style={{ width: 481, maxWidth: '92vw', height: 'min(407px, calc(100dvh - 32px))', left: '50%', top: 'min(248px, max(16px, calc(100dvh - 423px)))', transform: 'translateX(-50%)', borderRadius: 16, background: 'var(--c-modal)', boxShadow: '0 20px 60px rgba(0,0,0,0.65)' }}
       >
         <div
           aria-hidden
