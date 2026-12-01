@@ -102,6 +102,7 @@ export function SettingsBody({
   const lim = limitsFor(draft.model);
   const [test, setTest] = useState<{ ok: boolean; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [modelsOpen, setModelsOpen] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -137,12 +138,18 @@ export function SettingsBody({
             ثم أعد تشغيل الوسيط.
           </p>
           <Field label="Model" hint="deepseek-v4.1-flash هو الافتراضي">
-            <input
-              value={draft.model}
-              onChange={(e) => setDraft({ ...draft, model: e.target.value })}
-              className="w-full rounded-lg px-3 py-2 outline-none"
-              style={{ background: C.input, fontSize: 13, fontFamily: 'ui-monospace, monospace' }}
-            />
+            <div style={{ position: 'relative' }}>
+              <div className="flex gap-2">
+                <input
+                  value={draft.model}
+                  onChange={(e) => setDraft({ ...draft, model: e.target.value })}
+                  className="w-full rounded-lg px-3 py-2 outline-none"
+                  style={{ background: C.input, fontSize: 13, fontFamily: 'ui-monospace, monospace' }}
+                />
+                <button type="button" onClick={() => setModelsOpen((v) => !v)} className="shrink-0 rounded-lg px-3 text-sm" style={{ background: C.raised, border: '1px solid var(--c-line)' }}>Browse</button>
+              </div>
+              {modelsOpen ? <ModelMenu config={draft} onConfig={(c) => { setDraft(c); setModelsOpen(false); }} onClose={() => setModelsOpen(false)} /> : null}
+            </div>
           </Field>
 
           {test && (

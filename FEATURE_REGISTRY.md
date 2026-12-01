@@ -39,7 +39,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-037 | Composer | Dictation controls and streaming transcript | PASS | Tailnet HTTP redirects to HTTPS :8457; dictating replaces the field with a live 140-bar waveform and X/stop/send |
 | F-038 | Composer | Voice mode / orb | PARTIAL | Browser STT/TTS wired; typed/speech turn stays open and speaks; realtime provider not verified |
 | F-039 | Composer | Think toggle | PASS | Live computed style: `rgb(44,103,197)` at 10% |
-| F-040 | Composer | Model picker | PARTIAL | UI menu exists; no live provider comparison |
+| F-040 | Composer | Model picker | PARTIAL | Settings model browser lists live provider models and saves selection; per-chat switching/descriptions still missing |
 | F-050 | Chat | Progressive streaming | PASS | Live opencode-go stream rendered `LIVE-CHECK-42` progressively in the thread |
 | F-051 | Chat | Stop generation and preserved text | PASS | Mock SSE test |
 | F-052 | Chat | Auto-scroll and reading-position hold | PASS | Prior parity run |
