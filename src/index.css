@@ -287,6 +287,16 @@ aside[data-collapsed='true'] .side-section {
  */
 /* عرض الكومبوزر: داخل المحتوى الواسع، وكامل الشاشة على الجوال. */
 .composer-width, .thread-width { max-width: min(768px, calc(100vw - var(--gpt5-sidebar-w, 240px) - 70px)); }
+
+/*
+ * الاقتراحات بعرض الكومبوزر نفسه وموسّطة معه.
+ * كانت تمتدّ على عرض المحتوى كله، فيتعلّق النصّ بحدّ الشريط الجانبي
+ * بينما الصندوق موسّط — وهو ما ظهر عند 1280/1440/1920.
+ */
+.home-suggestions {
+  width: min(768px, calc(100vw - var(--gpt5-sidebar-w, 240px) - 70px));
+  margin-inline: auto;
+}
 @media (min-width: 900px) { .profile-mobile-menu { display: none; } }
 @media (max-width: 899px) { .profile-action-label { display: none; } .account-age-row { display: none; } }
 
