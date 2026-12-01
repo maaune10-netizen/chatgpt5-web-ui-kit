@@ -11,7 +11,6 @@ Last reviewed: 2026-12-01.
 | GAP-003 | Image generation | No authorized image provider | Gallery and viewer work; generation is not claimed |
 | GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice UI exist; realtime audio is not claimed |
 | GAP-005 | Plugin OAuth | No provider authorization flow | Public directory and local Connected state only |
-| GAP-006 | Shared conversation page | No authorized public-share endpoint comparison | Link copy is local; public page not claimed |
 
 ## Unfinished / partial
 

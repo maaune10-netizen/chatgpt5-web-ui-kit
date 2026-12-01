@@ -66,7 +66,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-073 | Projects | Project instructions / context | PASS | Stored in SQLite; saved from project page; injected as a system message; mock request verified |
 | F-074 | Profile | Profile page and token activity | PASS | Prior parity run |
 | F-075 | Search | Search chats modal and keyboard navigation | PASS | Prior parity run |
-| F-076 | Share | Conversation share/copy link | PARTIAL | Local link copy verified; public shared page not verified |
+| F-076 | Share | Conversation share/copy link | PASS | Token API, `/s/:token` read-only page, revoke 404, clipboard fallback verified |
 | F-077 | Auth | Login modal and signed-out state | PARTIAL | Local auth only; no real identity provider |
 | F-078 | Settings | Settings sections and routed pages | PARTIAL | 23 captured sections; controls are a mix of wired and visual |
 | F-079 | Upgrade | Upgrade page | PASS | Prior visual pass |
@@ -83,8 +83,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
-- PASS: 51
-- PARTIAL: 16
+- PASS: 52
+- PARTIAL: 15
 - BLOCKED: 3
 - NOT TESTED: 1
 - Total registered: 71

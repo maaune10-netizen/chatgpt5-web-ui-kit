@@ -39,6 +39,9 @@ without adding real authentication and per-user isolation.
 | GET | `/api/conversations/:id` | Conversation with messages |
 | PATCH | `/api/conversations/:id` | Update `title`, `projectId`, `pinned`, `archived`, `temporary`, `model` |
 | DELETE | `/api/conversations/:id` | Delete conversation and cascade messages |
+| POST | `/api/conversations/:id/share` | Create a revocable share token |
+| GET | `/api/shares/:token` | Read-only shared conversation |
+| DELETE | `/api/shares/:token` | Revoke a share link |
 | POST | `/api/conversations/:id/messages` | Create message (`role`, `content`, `reasoning?`, `citations?`, `image?`, `files?`, `model?`) |
 | PATCH | `/api/conversations/:id/messages/:mid` | Update `content`, `reasoning`, `error`, `stopped`, `citations`, `usage` |
 | DELETE | `/api/conversations/:id/messages/:mid` | Delete one message |
@@ -69,6 +72,13 @@ without adding real authentication and per-user isolation.
 5. Reload reads the same records through `/api/state` and `/api/conversations/:id`.
 6. A file-only message titles the conversation from the first filename.
 
+### Share
+
+1. `POST /api/conversations/:id/share` creates a token and returns `{ token, url }`.
+2. `/s/:token` loads `GET /api/shares/:token` and renders messages without a composer.
+3. `DELETE /api/shares/:token` revokes it; deleting the conversation cascades the link.
+4. Share copy uses the Clipboard API with a textarea fallback for plain HTTP.
+
 ### Projects
 
 - Conversations carry `projectId`; project pages read from `/api/state`.
@@ -82,6 +92,7 @@ projects(id, name, instructions, created_at, updated_at)
 conversations(id, title, project_id, pinned, temporary, archived, sort_order, model, created_at, updated_at)
 messages(id, conversation_id, role, content, reasoning, usage, citations, error, stopped, image, files, model, created_at)
 files(id, name, mime, size, path, kind, created_at)
+shared_links(token, conversation_id, created_at)
 events(id, at, kind, detail)
 ```
 

@@ -19,6 +19,9 @@ Cloudflare and is not counted as tested.
 | Temporary chat attachment | PASS — card shown, chat absent after reload |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
+| Share API | PASS — create token, GET returns conversation/messages, revoke returns 404 |
+| Shared page | PASS — `/s/:token` renders title and 2 messages with no composer |
+| Share copy | PASS — copy fallback shows the copied toast in plain HTTP |
 | Plugin Personal tab | PASS — empty state, add custom plugin, appears in list |
 | Plugin section disclosure | PASS — `aria-expanded` true/false, rows hide/show |
 | Scheduled Advanced disclosure | PASS — expands time zone and notification rows |

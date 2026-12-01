@@ -274,6 +274,57 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /conversations/{id}/share:
+    post:
+      tags: [conversations]
+      summary: Create a share link
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '201':
+          description: Share token and URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  url: { type: string }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /shares/{token}:
+    get:
+      tags: [conversations]
+      summary: Read a shared conversation
+      parameters:
+        - $ref: '#/components/parameters/ShareToken'
+      responses:
+        '200':
+          description: Read-only conversation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  conversation: { $ref: '#/components/schemas/ConversationWithMessages' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [conversations]
+      summary: Revoke a share link
+      parameters:
+        - $ref: '#/components/parameters/ShareToken'
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ok' }
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /conversations/{id}/messages:
     post:
       tags: [messages]
@@ -480,6 +531,11 @@ components:
     MessageId:
       in: path
       name: mid
+      required: true
+      schema: { type: string }
+    ShareToken:
+      in: path
+      name: token
       required: true
       schema: { type: string }
 
