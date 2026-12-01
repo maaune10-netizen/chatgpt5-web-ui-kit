@@ -409,16 +409,59 @@ function AccountDetails() {
   const [delText, setDelText] = useState('');
   const [delNotice, setDelNotice] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const delDialogRef = useRef<HTMLDivElement>(null);
+  const editDialogRef = useRef<HTMLDivElement>(null);
+  const deletingRef = useRef(deleting);
+  deletingRef.current = deleting;
   useEffect(() => {
     document.body.style.overflow = editing || delOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [editing, delOpen]);
   useEffect(() => {
     if (!delOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDelOpen(false); };
+    const prev = document.activeElement as HTMLElement | null;
+    const raf = requestAnimationFrame(() => delDialogRef.current?.querySelector<HTMLInputElement>('input')?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (!deletingRef.current) setDelOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const f = Array.from(delDialogRef.current?.querySelectorAll<HTMLElement>('button, input, a, select') ?? []).filter((x) => !x.hasAttribute('disabled'));
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
   }, [delOpen]);
+
+  useEffect(() => {
+    if (!editing) return;
+    const prev = document.activeElement as HTMLElement | null;
+    const raf = requestAnimationFrame(() => editDialogRef.current?.querySelector<HTMLInputElement>('input')?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); setEditing(null); return; }
+      if (e.key !== 'Tab') return;
+      const f = Array.from(editDialogRef.current?.querySelectorAll<HTMLElement>('button, input, a, select') ?? []).filter((x) => !x.hasAttribute('disabled'));
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
+  }, [editing]);
 
   const deleteAccount = async () => {
     if (delText.trim() !== 'y' || deleting) return;
@@ -493,19 +536,11 @@ function AccountDetails() {
           style={{ background: 'rgba(0,0,0,0.5)' }}
         >
           <div
+            ref={delDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-account-title"
             aria-busy={deleting}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') { if (!deleting) setDelOpen(false); return; }
-              if (e.key !== 'Tab') return;
-              const f = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button, input, a, select')).filter((x) => !x.hasAttribute('disabled'));
-              if (!f.length) return;
-              const first = f[0], last = f[f.length - 1];
-              if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-              else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            }}
             style={{ width: 'min(520px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', borderRadius: 24, background: 'var(--c-modal)', color: 'var(--c-text)', boxShadow: '0 0 0 0.5px var(--c-line), 0 4px 8px -2px rgba(0,0,0,0.1)', padding: 20 }}
           >
             <div className="flex items-start justify-between">
@@ -546,18 +581,10 @@ function AccountDetails() {
           style={{ background: 'rgba(0,0,0,0.5)' }}
         >
           <div
+            ref={editDialogRef}
             role="dialog"
             aria-modal="true"
             aria-label={EDIT_META[editing].title}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') { setEditing(null); return; }
-              if (e.key !== 'Tab') return;
-              const f = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button, input, a, select')).filter((x) => !x.hasAttribute('disabled'));
-              if (!f.length) return;
-              const first = f[0], last = f[f.length - 1];
-              if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-              else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            }}
             style={{
               width: editing === 'username' ? 'min(480px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))',
               maxHeight: 'calc(100dvh - 32px)',
@@ -581,11 +608,10 @@ function AccountDetails() {
             <div className="flex items-center gap-2" style={{ marginTop: editing === 'username' ? 9 : 8 }}>
               {EDIT_META[editing].prefix ? <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>@</span> : null}
               <input
-                autoFocus
                 aria-label={EDIT_META[editing].label}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(null); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') save(); }}
                 style={{ flex: 1, height: EDIT_META[editing].prefix ? 34 : 36, borderRadius: 6, border: '1px solid rgb(2,133,255)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }}
               />
             </div>

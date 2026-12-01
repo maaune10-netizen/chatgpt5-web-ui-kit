@@ -81,7 +81,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-088 | API | Live model response | PASS | Authorized opencode-go key returned a live chat completion through `/api/chat` and the UI |
 | F-089 | API | Attachment context | PASS | Text files are injected; user images become data URLs and reach the model |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
-| F-091 | Accessibility | Names and dialog focus | PARTIAL | Axe 0 on 23 settings routes, 8 shell routes, login, project, profile, conversation, and share page (light+dark); dialogs named; manual screen-reader pass pending |
+| F-091 | Accessibility | Names and dialog focus | PARTIAL | Axe 0 on 23 settings routes, 8 shell routes, login, project, profile, conversation, and share page (light+dark); dialogs named and restore focus; manual screen-reader pass pending |
 | F-092 | Tools | Web search from the composer | PASS | 2026-12-01: Wikipedia search results injected as system context; live answer cited two Wikipedia URLs; Sources row rendered |
 | F-093 | Tools | Create image from the composer | PASS | 2026-12-01: chip, busy state, JPEG generation, assistant image persisted through reload and opened in the viewer |
 | F-094 | Tools | Deep research from the composer | PASS | 2026-12-01: chip, Wikipedia context, 3328-char report with four source links |
