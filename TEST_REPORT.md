@@ -37,7 +37,7 @@ Cloudflare and is not counted as tested.
 | Chat/Work switch | PASS — 179×38 tablist at 768/1024/1280; Work opens aria-modal 520×440; Escape resets to Chat; Unlock with Plus opens Upgrade |
 | Sidebar reference | PASS — 240px at 1530, Codex row restored, Pinned/Projects/Recents chevrons visible and collapsible |
 | Sidebar resize | PASS — drag 240→420, stored in localStorage; 600 clamps at 480; drag below 240 collapses to 52 |
-| Temporary chat entry | PASS — ghost icon remains beside Share/More inside a thread; opens dialog; API omitted sent temp message and reload cleared it |
+| Temporary chat entry | PASS — ghost icon remains in threads; Continue shows ghost + “Temporary chat” in the header; API omitted sent message and reload cleared it |
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |

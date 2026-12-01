@@ -23,7 +23,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-012 | Sidebar | Recents and chat rows | PASS | Prior parity run |
 | F-013 | Sidebar | Pinned and Projects sections | PASS | Prior parity run |
 | F-014 | Sidebar | Account menu | PASS | 224×316 capture |
-| F-015 | Sidebar | Temporary chat entry and modal | PASS | Ghost icon stays visible inside threads; modal 481×407; sent message excluded from API and cleared on reload |
+| F-015 | Sidebar | Temporary chat entry and modal | PASS | Ghost icon stays visible inside threads; active mode shows ghost + title in header; sent message excluded from API and cleared on reload |
 | F-016 | Sidebar | Explore menu | PARTIAL | Menu exists; only the observed Maps item is covered |
 | F-020 | Menus | Conversation three-dot menu | PASS | Rebuilt from live capture |
 | F-021 | Menus | Message actions menu | PASS | Prior parity run |

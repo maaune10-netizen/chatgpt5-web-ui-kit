@@ -675,8 +675,11 @@ export function ChatApp({
                 <Icon name="sidebar" size={20} />
               </button>
             )}
-            {!isEmpty && conv ? (
-              <div className="min-w-0 flex-1 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>{conv.title}</div>
+            {state.temporary || (!isEmpty && conv) ? (
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 truncate" style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500, paddingInlineStart: 8 }}>
+                {state.temporary ? <LiveIcon name="incognito" size={16} style={{ color: C.muted }} /> : null}
+                <span className="truncate">{state.temporary ? 'Temporary chat' : conv?.title}</span>
+              </div>
             ) : null}
             {/*
               لا شعار ولا منتقي نموذج في ترويسة المحتوى: الموقع يضع الشعار في
