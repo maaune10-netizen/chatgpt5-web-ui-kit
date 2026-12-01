@@ -180,12 +180,18 @@ export function VoiceMode({ onClose, onSend, onAttach, lastReply = '', streaming
 
   useEffect(() => {
     const t = window.setTimeout(() => setState('listening'), 900);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setSettingsOpen(false); onClose(); }
+      if (e.key !== 'Escape') return;
+      if (settingsOpen) { setSettingsOpen(false); return; }
+      onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => { window.clearTimeout(t); window.removeEventListener('keydown', onKey); };
-  }, [onClose]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, settingsOpen]);
 
   const submit = () => {
     const t = text.trim();
