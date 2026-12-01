@@ -506,7 +506,7 @@ function AccountDetails() {
               if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
               else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             }}
-            style={{ width: 'min(520px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', borderRadius: 24, background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)', color: 'var(--c-text)', boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px', padding: 20 }}
+            style={{ width: 'min(520px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', borderRadius: 24, background: 'var(--c-modal)', color: 'var(--c-text)', boxShadow: '0 0 0 0.5px var(--c-line), 0 4px 8px -2px rgba(0,0,0,0.1)', padding: 20 }}
           >
             <div className="flex items-start justify-between">
               <h2 id="delete-account-title" style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Delete account—are you sure?</h2>
@@ -527,12 +527,12 @@ function AccountDetails() {
               disabled={deleting}
               onChange={(e) => setDelText(e.target.value)}
               aria-label="Type y to confirm"
-              style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }}
+              style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid var(--c-line)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }}
             />
-            {delNotice ? <p role="status" style={{ marginTop: 12, fontSize: 13, lineHeight: '19px', color: 'rgb(255, 179, 96)' }}>{delNotice}</p> : null}
+            {delNotice ? <p role="status" style={{ marginTop: 12, fontSize: 13, lineHeight: '19px', color: 'var(--c-danger)' }}>{delNotice}</p> : null}
             <div className="flex justify-end gap-2" style={{ marginTop: 48 }}>
-              <button type="button" disabled={deleting} onClick={() => setDelOpen(false)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 16, opacity: deleting ? 0.5 : 1 }}>Cancel</button>
-              <button type="button" disabled={delText.trim() !== 'y' || deleting} onClick={() => void deleteAccount()} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: delText.trim() === 'y' ? 'rgb(224,46,42)' : 'rgba(255,255,255,0.05)', color: delText.trim() === 'y' ? '#fff' : 'rgb(237,237,237)', fontSize: 16, opacity: deleting ? 0.7 : 1 }}>{deleting ? 'Deleting…' : delText.trim() === 'y' ? 'Delete account' : 'Locked'}</button>
+              <button type="button" disabled={deleting} onClick={() => setDelOpen(false)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'var(--c-active)', color: 'var(--c-text)', fontSize: 16, opacity: deleting ? 0.5 : 1 }}>Cancel</button>
+              <button type="button" disabled={delText.trim() !== 'y' || deleting} onClick={() => void deleteAccount()} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: delText.trim() === 'y' ? 'rgb(224,46,42)' : 'var(--c-active)', color: delText.trim() === 'y' ? '#fff' : 'var(--c-text)', fontSize: 16, opacity: deleting ? 0.7 : 1 }}>{deleting ? 'Deleting…' : delText.trim() === 'y' ? 'Delete account' : 'Locked'}</button>
             </div>
           </div>
         </div>
@@ -561,9 +561,9 @@ function AccountDetails() {
             style={{
               width: editing === 'username' ? 480 : 520,
               borderRadius: 24,
-              background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)',
+              background: 'var(--c-modal)',
               color: 'var(--c-text)',
-              boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px',
+              boxShadow: '0 0 0 0.5px var(--c-line), 0 4px 8px -2px rgba(0,0,0,0.1)',
               padding: 20,
             }}
           >
@@ -580,6 +580,7 @@ function AccountDetails() {
               {EDIT_META[editing].prefix ? <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>@</span> : null}
               <input
                 autoFocus
+                aria-label={EDIT_META[editing].label}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setEditing(null); }}
@@ -587,8 +588,8 @@ function AccountDetails() {
               />
             </div>
             <div className="flex justify-end gap-2" style={{ marginTop: editing === 'username' ? 45 : editing === 'email' ? 20 : 16 }}>
-              <button type="button" onClick={() => setEditing(null)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 16 }}>Cancel</button>
-              <button type="button" disabled={!valid} onClick={save} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: valid ? 'rgb(237,237,237)' : 'rgba(255,255,255,0.05)', color: valid ? 'rgb(13,13,13)' : 'rgb(237,237,237)', fontSize: 16 }}>{EDIT_META[editing].save}</button>
+              <button type="button" onClick={() => setEditing(null)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'var(--c-active)', color: 'var(--c-text)', fontSize: 16 }}>Cancel</button>
+              <button type="button" disabled={!valid} onClick={save} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: valid ? 'var(--c-text)' : 'var(--c-active)', color: valid ? 'var(--c-body)' : 'var(--c-muted)', fontSize: 16 }}>{EDIT_META[editing].save}</button>
             </div>
           </div>
         </div>
