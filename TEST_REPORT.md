@@ -33,6 +33,7 @@ Cloudflare and is not counted as tested.
 | Voice speech wiring | PARTIAL — Web Speech STT and `speechSynthesis` TTS are wired; real audio output and live transcription are not verifiable headless |
 | Message order | PASS — mocked SSE + reload renders `user` then `assistant`; user message is awaited before generation |
 | Voice Escape layering | PASS — Escape closes the orb settings menu first; a second Escape leaves voice mode |
+| Notification preferences | PASS — Personalized tips Push/Email → Email; Email remains selected after reload |
 | Route/console sweep | PASS — 8 routes × 7 widths (360–1920): 0 horizontal overflow, 0 console/page errors |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
