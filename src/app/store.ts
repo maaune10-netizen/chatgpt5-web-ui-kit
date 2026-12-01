@@ -122,6 +122,31 @@ const syncUrl = (path: string) => {
   } catch {}
 };
 
+const PAGE_VIEWS = ['library', 'images', 'scheduled', 'plugins', 'codex', 'explore'] as const;
+type PageView = (typeof PAGE_VIEWS)[number];
+
+/** المسار → الصفحة. تُستخدم عند الإقلاع وعند الرجوع/التقدّم لا عند النقر فقط. */
+export function routeFromPath(pathname: string): { view: PageView | 'project'; arg: string | null } | null {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  const page = /^\/(library|images|scheduled|plugins|codex|explore)$/.exec(path);
+  if (page) return { view: page[1] as PageView, arg: null };
+  const project = /^\/project\/([^/]+)$/.exec(path);
+  if (project) {
+    try {
+      return { view: 'project', arg: decodeURIComponent(project[1]) };
+    } catch {
+      return { view: 'project', arg: project[1] };
+    }
+  }
+  return null;
+}
+
+export function pathFromView(view: AppState['view'], arg: string | null): string {
+  if (view === 'project' && arg) return `/project/${encodeURIComponent(arg)}`;
+  if ((PAGE_VIEWS as readonly string[]).includes(view)) return `/${view}`;
+  return '/';
+}
+
 export const uid = (p = 'id'): string =>
   `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 
@@ -129,8 +154,9 @@ export function useStore() {
   const [state, setState] = useState<AppState>({
     theme: (typeof localStorage !== 'undefined' ? (localStorage.getItem('gpt5.theme') as Theme) : null) || 'auto',
     activeId: null,
-    view: 'chat',
-    viewArg: null,
+    /* المسار المباشر هو المصدر: فتح /library يعرض المكتبة لا الرئيسية. */
+    view: (typeof location !== 'undefined' ? routeFromPath(location.pathname)?.view : null) ?? 'chat',
+    viewArg: (typeof location !== 'undefined' ? routeFromPath(location.pathname)?.arg : null) ?? null,
     signedIn: typeof localStorage !== 'undefined' ? localStorage.getItem('gpt5.signedIn') !== '0' : true,
     email: 'hello@interactionfaction.com',
     temporary: false,
@@ -497,6 +523,11 @@ export function useStore() {
         view: 'chat' | 'library' | 'project' | 'image' | 'images' | 'scheduled' | 'plugins' | 'codex' | 'explore',
         arg: string | null = null,
       ) {
+        syncUrl(pathFromView(view, arg));
+        patch((s) => ({ ...s, view, viewArg: arg }));
+      },
+      /** تبديل الصفحة من عنوان المتصفح من غير إضافة سجل جديد. */
+      setView(view: AppState['view'], arg: string | null = null) {
         patch((s) => ({ ...s, view, viewArg: arg }));
       },
       reload: load,

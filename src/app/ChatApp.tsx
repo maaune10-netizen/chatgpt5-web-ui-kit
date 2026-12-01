@@ -23,7 +23,7 @@ import { UpgradePage } from './Upgrade';
 import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
 import { GenUIContext, GenUIPanel, preloadGenUI } from './genui-shared';
 import { NotBuilt } from './NotBuilt';
-import { useStore, type Citation, type LibraryItem, type Message } from './store';
+import { useStore, routeFromPath, type Citation, type LibraryItem, type Message } from './store';
 import { useAccount } from '../lib/accountStore';
 import { C, L } from '../lib/tokens';
 import { ChatStream, loadConfig, saveConfig, isConfigured, type Config, type ChatMessage } from '../lib/llm';
@@ -133,6 +133,9 @@ export function ChatApp({
     const onPop = () => {
       setSettingsSection(settingsSectionFromPath());
       setProfileOpen(/^\/(?:u\/|profile)/.test(location.pathname));
+      const route = routeFromPath(location.pathname);
+      if (route) store.setView(route.view, route.arg);
+      else if (location.pathname === '/' || /^\/c\/[^/]+/.test(location.pathname)) store.setView('chat', null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -534,7 +537,8 @@ export function ChatApp({
           className="relative flex shrink-0 items-center justify-between px-2"
           style={{
             height: profileOpen || (['images', 'scheduled', 'library', 'plugins', 'explore'].includes(state.view) && !narrow) ? 0 : L.headerH,
-            overflow: 'hidden',
+            /* التلميحات تنزل تحت الترويسة؛ فلا تُقصّ وهي ظاهرة. */
+            overflow: profileOpen || (['images', 'scheduled', 'library', 'plugins', 'explore'].includes(state.view) && !narrow) ? 'hidden' : 'visible',
           }}
         >
           <div className="flex min-w-0 flex-1 items-center gap-1">
