@@ -107,13 +107,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-114 | Tools | Search context survives retry | PASS | 2026-12-01: 3959-char search context stored; retry cited Satya Nadella's Wikipedia page and built `2/2` |
 | F-115 | Errors | Error card persistence | PASS | 2026-12-01: mocked chat 500 stored `error='mock chat down'` and the active variant index |
 | F-116 | Chat | Scroll to latest message | PASS | 2026-12-01: scrolling up showed the button; clicking it returned to the bottom and hid the button at 1280 and 390 |
+| F-117 | Chat | Read aloud stop | PASS | 2026-12-01: stubbed TTS showed `Stop reading` pressed; clicking stopped and restored `Read aloud` |
 
 ## Counts
 
-- PASS: 86
+- PASS: 87
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 98
+- Total registered: 99
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

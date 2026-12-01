@@ -40,6 +40,7 @@ export function MessageRow({
 }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(m.feedback ?? null);
   const [copied, setCopied] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [fbOpen, setFbOpen] = useState(false);
   const [fbPos, setFbPos] = useState<{ left: number; top: number } | null>(null);
@@ -215,13 +216,18 @@ export function MessageRow({
           <Action
             name="speaker"
             sprite="codex-icon-speaker-sound-wave-2-light-20"
-            label="Read aloud"
+            label={speaking ? 'Stop reading' : 'Read aloud'}
+            active={speaking}
             onClick={() => {
               try {
+                if (speaking) { speechSynthesis.cancel(); setSpeaking(false); return; }
                 const u = new SpeechSynthesisUtterance(m.content);
+                u.onend = () => setSpeaking(false);
+                u.onerror = () => setSpeaking(false);
                 speechSynthesis.cancel();
+                setSpeaking(true);
                 speechSynthesis.speak(u);
-              } catch {}
+              } catch { setSpeaking(false); }
             }}
           />
           <Action name="share" sprite="codex-icon-square-and-arrow-up-right-light-16" label="Share" onClick={onShare} />
