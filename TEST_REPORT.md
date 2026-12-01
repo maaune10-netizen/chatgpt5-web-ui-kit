@@ -198,6 +198,7 @@ run.
 | Axe shell + settings | PASS — 0 violations at every severity on 23 settings routes (light) and 8 shell routes (light+dark); added the `main` landmark, a profile h1, a select name, and fixed NotBuilt contrast |
 | Full login page | PASS — `/auth/login` at 1280/390/360 light+dark: 0 axe, no horizontal overflow; social buttons at y212/278/344, Continue y533, Try it first y605; Try it first stayed signed out, valid email signed in |
 | Document titles | PASS — `/` ChatGPT; `/images` Images; `/settings/account` Settings; `/auth/login` Log in; `/c/:id` conversation title |
+| Seven viewport widths | PASS — `/`, `/settings/account`, `/images`, `/auth/login`, `/c/:id` at 360/390/768/1024/1280/1440/1920: no horizontal overflow; 768 recheck console clean |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |
