@@ -26,11 +26,14 @@ const PRESETS: Task[] = [
 export function Scheduled() {
   const [query, setQuery] = useState('');
   const [addOpen, setAddOpen] = useState(false);
-  const [custom, setCustom] = useState<Task[]>([]);
+  const [custom, setCustom] = useState<Task[]>(() => { try { const raw = localStorage.getItem('gpt5.scheduled.tasks'); return raw ? (JSON.parse(raw) as Task[]) : []; } catch { return []; } });
   const [draft, setDraft] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
   const [freq, setFreq] = useState<'all' | 'daily' | 'weekly'>('all');
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  useEffect(() => {
+    try { localStorage.setItem('gpt5.scheduled.tasks', JSON.stringify(custom)); } catch {}
+  }, [custom]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFilterOpen(false);
     window.addEventListener('keydown', onKey);
