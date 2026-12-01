@@ -106,7 +106,12 @@ export function ChatApp({
    */
   const [sidebarW, setSidebarW] = useState(() => {
     const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem('gpt5.sidebar.width')) : 0;
-    return v >= 240 && v <= 480 ? v : 240; // عرض الشريط متغيّر ويُحفظ
+    /*
+     * الافتراضي يتغيّر مع عرض النافذة: 340 على سطح المكتب (مقيس عند 1280)،
+     * و240 على الضيّق (مقيس عند 950). والعرض المسحوب من المستخدم يتقدّمه.
+     */
+    const fallback = window.innerWidth >= 1024 ? 340 : 240;
+    return v >= 240 && v <= 480 ? v : fallback;
   });
   /* عرض الشريط في متغيّر — تقرأه العناصر الثابتة كي تتوسّط المحتوى لا الشاشة */
   useEffect(() => {
@@ -640,7 +645,7 @@ export function ChatApp({
           <div className="flex shrink-0 items-center gap-2">
             {signedIn ? (
               <>
-                {((conv && !isEmpty) || narrow) && <button
+                {<button
                   type="button"
                   onClick={() => setUpgradeOpen(true)}
                   className="flex items-center justify-center gap-1 rounded-lg transition-colors hover:bg-white/10"
