@@ -746,7 +746,7 @@ export function ChatApp({
           </div>
          ) : state.view === 'plugins' ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <PluginsPage />
+            <PluginsPage ready={state.ready} />
           </div>
         ) : (['codex', 'explore'] as const).includes(state.view as never) ? (
           <NotBuilt

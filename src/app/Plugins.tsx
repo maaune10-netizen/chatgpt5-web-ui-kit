@@ -74,7 +74,7 @@ function PersonalPlugins({
   );
 }
 
-export function PluginsPage() {
+export function PluginsPage({ ready = true }: { ready?: boolean }) {
   const [tab, setTab] = useState<'plugins' | 'skills'>('plugins');
   const [audience, setAudience] = useState<'public' | 'personal'>('public');
   const [closed, setClosed] = useState<Record<string, boolean>>({});
@@ -92,6 +92,27 @@ export function PluginsPage() {
     const q = query.trim().toLowerCase();
     return q ? list.filter((p) => (p.name + ' ' + p.desc).toLowerCase().includes(q)) : list;
   };
+
+  if (!ready) {
+    return (
+      <div className="h-full overflow-y-auto" aria-busy="true" aria-label="Loading plugins">
+        <div className="page-pad" style={{ paddingInline: '21px 29px', paddingTop: 28 }}>
+          <div style={{ width: 120, height: 36, borderRadius: 8, background: 'var(--c-raised)' }} />
+          <div style={{ width: 460, maxWidth: '100%', height: 26, borderRadius: 6, background: 'var(--c-raised)', marginTop: 10 }} />
+          <div style={{ width: '100%', height: 36, borderRadius: 9999, background: 'var(--c-raised)', marginTop: 20 }} />
+          <div style={{ width: 160, height: 36, borderRadius: 9999, background: 'var(--c-raised)', marginTop: 36 }} />
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ marginTop: i === 0 ? 61 : 28 }}>
+              <div style={{ width: 180, height: 24, borderRadius: 6, background: 'var(--c-raised)' }} />
+              <div className="plugins-grid" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 24, rowGap: 8 }}>
+                {[0, 1, 2, 3].map((j) => <div key={j} style={{ height: 64, borderRadius: 12, background: 'var(--c-raised)' }} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full overflow-y-auto">
