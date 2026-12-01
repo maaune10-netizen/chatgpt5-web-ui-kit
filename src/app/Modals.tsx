@@ -81,9 +81,15 @@ export function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin:
 }
 
 /* ————— نافذة المشاركة — 646x627 ————— */
-export function ShareModal({ onClose, title, body }: { onClose: () => void; title: string; body: string }) {
+export function ShareModal({ onClose, title, body, onCreate }: { onClose: () => void; title: string; body: string; onCreate?: () => Promise<string | null> }) {
   const [copied, setCopied] = useState(false);
-  const link = typeof location !== 'undefined' ? location.href : '';
+  const [shareLink, setShareLink] = useState('');
+  useEffect(() => {
+    let alive = true;
+    if (!shareLink && onCreate) void onCreate().then((url) => { if (alive && url) setShareLink(url); });
+    return () => { alive = false; };
+  }, []);
+  const link = shareLink || (typeof location !== 'undefined' ? location.href : '');
 
   const options: Array<{ icon: string; label: string; act: () => void }> = [
     {

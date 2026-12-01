@@ -94,6 +94,12 @@ db.exec(`
     created_at INTEGER NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS shared_links (
+    token TEXT PRIMARY KEY,
+    conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     at INTEGER NOT NULL,
@@ -378,6 +384,13 @@ const server = createServer(async (req, res) => {
         const row = db.prepare('SELECT * FROM conversations WHERE id = ?').get(id);
         if (!row) return fail(res, 404, 'المحادثة غير موجودة');
 
+        if (seg[3] === 'share' && req.method === 'POST') {
+          const token = randomUUID();
+          db.prepare('INSERT INTO shared_links (token, conversation_id, created_at) VALUES (?, ?, ?)').run(token, id, now());
+          log('conversation.share', { conversationId: id, token });
+          return send(res, 201, { token, url: `/s/${token}` });
+        }
+
         /*
          * مسارات الرسائل تُفحص **قبل** مسارات المحادثة.
          * وإلا التقط `PATCH /conversations/:id/messages/:mid` معالج تعديل
@@ -487,6 +500,28 @@ const server = createServer(async (req, res) => {
     }
 
     /* ===== الملفات ===== */
+    /* ===== الروابط المشتركة ===== */
+    if (seg[1] === 'shares' && seg[2]) {
+      const link = db.prepare('SELECT * FROM shared_links WHERE token = ?').get(seg[2]);
+      if (!link) return fail(res, 404, 'الرابط غير موجود');
+      if (req.method === 'GET') {
+        const row = db.prepare('SELECT * FROM conversations WHERE id = ?').get(link.conversation_id);
+        if (!row) return fail(res, 404, 'المحادثة غير موجودة');
+        return send(res, 200, {
+          token: link.token,
+          conversation: {
+            ...convOut(row),
+            messages: db.prepare('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at').all(row.id).map(msgOut),
+          },
+        });
+      }
+      if (req.method === 'DELETE') {
+        db.prepare('DELETE FROM shared_links WHERE token = ?').run(seg[2]);
+        log('conversation.unshare', { token: seg[2] });
+        return send(res, 200, { ok: true });
+      }
+    }
+
     if (seg[1] === 'files') {
       if (req.method === 'GET' && !seg[2]) {
         return send(res, 200, db.prepare('SELECT * FROM files ORDER BY created_at DESC').all().map(fileOut));

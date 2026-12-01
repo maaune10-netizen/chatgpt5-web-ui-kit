@@ -18,6 +18,7 @@ import { MessageRow } from './Message';
 import { AccountMenu } from './AccountMenu';
 import { SettingsPage } from './SettingsPage';
 import { ProfilePage } from './ProfilePage';
+import { SharedPage } from './SharedPage';
 import { LoginModal, SearchModal, ShareModal } from './Modals';
 import { UpgradePage } from './Upgrade';
 import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
@@ -176,6 +177,8 @@ export function ChatApp({
   }, [store.state.ready, store.state.conversations]);
   const [loginOpen, setLoginOpen] = useState(false);
   const [viewer, setViewer] = useState<{ src: string; title: string } | null>(null);
+  const [shared, setShared] = useState<{ title: string; messages: Message[] } | null>(null);
+  const [sharedState, setSharedState] = useState<'idle' | 'loading' | 'error'>('idle');
   const [fileViewer, setFileViewer] = useState<LibraryItem | null>(null);
   /** برنامج OpenUI مفتوح في اللوحة الواسعة */
   const [canvas, setCanvas] = useState<string | null>(null);
@@ -185,9 +188,26 @@ export function ChatApp({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [stick, setStick] = useState(true);
 
-  const shareLink = useCallback((id: string) => {
-    try { void navigator.clipboard.writeText(`${location.origin}/c/${id}`); } catch {}
+  const shareLink = useCallback(async (id: string) => {
+    const token = await store.createShare(id);
+    if (!token) return;
+    try { await navigator.clipboard.writeText(`${location.origin}/s/${token}`); } catch {}
     setShareToast(true);
+  }, [store]);
+
+  useEffect(() => {
+    const m = /^\/s\/([^/]+)\/?$/.exec(location.pathname);
+    if (!m) return;
+    setSharedState('loading');
+    let alive = true;
+    void fetch(`/api/shares/${encodeURIComponent(m[1])}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error('This shared link is unavailable.');
+        return r.json() as Promise<{ conversation: { title: string; messages: Message[] } }>;
+      })
+      .then((d) => { if (alive) { setShared({ title: d.conversation.title, messages: d.conversation.messages }); setSharedState('idle'); } })
+      .catch(() => { if (alive) setSharedState('error'); });
+    return () => { alive = false; };
   }, []);
 
   const conv = store.active;
@@ -501,6 +521,20 @@ export function ChatApp({
       onThinking={(v: Config['reasoningEffort']) => setCfg({ ...config, reasoningEffort: v })}
     />
   );
+
+  if (sharedState !== 'idle' || shared) {
+    if (shared) return <SharedPage title={shared.title} messages={shared.messages} onHome={() => { window.location.href = '/'; }} />;
+    return (
+      <div className="grid h-full place-items-center" style={{ background: C.body, color: C.text }}>
+        <div className="text-center">
+          <p style={{ fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{sharedState === 'error' ? 'This shared link is unavailable.' : 'Loading shared conversation…'}</p>
+          {sharedState === 'error' && (
+            <button type="button" onClick={() => { window.location.href = '/'; }} className="mt-4 rounded-full px-4" style={{ height: 36, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>Open ChatGPT</button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (settingsSection) {
     return (
@@ -890,6 +924,7 @@ export function ChatApp({
           onClose={() => setShareFor(null)}
           title={shareTarget.title}
           body={shareTarget.messages.map((m) => `${m.role === 'user' ? 'You' : 'ChatGPT'}: ${m.content}`).join('\n\n')}
+          onCreate={() => store.createShare(shareTarget.id).then((token) => token ? `${location.origin}/s/${token}` : null)}
         />
       )}
       {upgradeOpen && <UpgradePage onClose={() => setUpgradeOpen(false)} />}

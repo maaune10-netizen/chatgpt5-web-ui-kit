@@ -392,6 +392,26 @@ export function useStore() {
 
       patchMessage,
 
+      async createShare(id: string): Promise<string | null> {
+        try {
+          const r = await req<{ token: string }>('POST', `/conversations/${id}/share`);
+          return r.token || null;
+        } catch (e) {
+          errors.current?.((e as Error).message);
+          return null;
+        }
+      },
+
+      async revokeShare(token: string): Promise<boolean> {
+        try {
+          await req('DELETE', `/shares/${token}`);
+          return true;
+        } catch (e) {
+          errors.current?.((e as Error).message);
+          return false;
+        }
+      },
+
       /** يُرسل النص المتراكم للخادم — يُستدعى دوريًا وعند الانتهاء */
       async flushMessage(convId: string, msgId: string, m: Message) {
         try {
