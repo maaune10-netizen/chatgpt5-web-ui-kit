@@ -121,7 +121,7 @@ run.
 | Share revoke | PASS — modal shows Revoke link, then Link revoked |
 | Tab focus sync | PASS — conversation created in another request appears after focus |
 | Scheduled delete | PASS — custom task disappears and stays gone after reload |
-| Message edit | PASS — restores text, removes later messages, new response streams |
+| Inline message edit | PASS — Edit opens a 576px textarea without deleting; Cancel/Escape preserves; Enter replaces content and truncates later messages via `?after=` (DB verified) |
 | Retry / branch | PASS — Retry streams again; Branch opens `/c/:id` with copied messages |
 
 ## Not tested / blocked

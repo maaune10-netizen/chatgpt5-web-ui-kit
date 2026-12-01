@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { Markdown } from './Markdown';
 import { C, FONT } from '../lib/tokens';
@@ -18,6 +18,9 @@ export function MessageRow({
   onBranch,
   onOpenImage,
   onEdit,
+  editing,
+  onEditSave,
+  onEditCancel,
 }: {
   m: Message;
   onCopy: () => void;
@@ -26,6 +29,9 @@ export function MessageRow({
   onBranch?: () => void;
   onOpenImage?: (src: string) => void;
   onEdit?: () => void;
+  editing?: boolean;
+  onEditSave?: (text: string) => void;
+  onEditCancel?: () => void;
 }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(null);
   const [copied, setCopied] = useState(false);
@@ -33,6 +39,9 @@ export function MessageRow({
   const [fbOpen, setFbOpen] = useState(false);
   const [fbPos, setFbPos] = useState<{ left: number; top: number } | null>(null);
   const [morePos, setMorePos] = useState<{ left: number; top: number } | null>(null);
+  const [editText, setEditText] = useState(m.content);
+  const editRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { if (editing) { setEditText(m.content); requestAnimationFrame(() => editRef.current?.focus()); } }, [editing, m.content]);
   const arabic = (m.content.match(/[\u0600-\u06FF]/g) || []).length;
   const latin = (m.content.match(/[A-Za-z]/g) || []).length;
   const rtl = arabic > 0 && arabic >= latin * 0.5;
@@ -40,7 +49,7 @@ export function MessageRow({
   if (m.role === 'user') {
     return (
       <div data-message-author-role="user" data-message-id={m.id} className="group/row flex justify-end py-2">
-        <div className="max-w-[75%]">
+        <div className="max-w-[75%]" style={editing ? { width: '75%' } : undefined}>
           {m.image && (
             <button type="button" onClick={() => onOpenImage?.(m.image!)} className="mb-2 block overflow-hidden rounded-2xl">
               <img src={m.image} alt="" style={{ maxWidth: 320, maxHeight: 240, objectFit: 'cover', display: 'block' }} />
@@ -67,19 +76,39 @@ export function MessageRow({
               ))}
             </div>
           )}
-          {m.content ? <div
+          {editing ? (
+            <div className="flex flex-col gap-2" style={{ width: '100%', minWidth: 280 }}>
+              <textarea
+                ref={editRef}
+                aria-label="Edit message"
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') { e.preventDefault(); onEditCancel?.(); }
+                  if (e.key === 'Enter' && !e.shiftKey && editText.trim()) { e.preventDefault(); onEditSave?.(editText); }
+                }}
+                rows={1}
+                className="w-full resize-none outline-none"
+                style={{ background: 'var(--c-user-bubble)', borderRadius: 22, padding: '10px 16px', fontSize: 16, lineHeight: '26px', color: 'var(--c-bubble-text)', boxShadow: '0 0 0 1px var(--c-line)' }}
+              />
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={onEditCancel} style={{ height: 32, paddingInline: 12, borderRadius: 9999, fontSize: 13, background: 'var(--c-raised)', color: C.text }}>Cancel</button>
+                <button type="button" disabled={!editText.trim()} onClick={() => onEditSave?.(editText)} aria-label="Send edited message" style={{ height: 32, width: 32, borderRadius: 9999, background: editText.trim() ? 'var(--c-text)' : 'var(--c-raised)', color: editText.trim() ? 'var(--c-body)' : C.dim, opacity: editText.trim() ? 1 : 0.5 }}>↑</button>
+              </div>
+            </div>
+          ) : m.content ? <div
             className="px-4"
             dir="auto"
             style={{ background: 'var(--c-user-bubble)', borderRadius: 22, paddingBlock: 10, fontSize: 16, lineHeight: '26px', color: 'var(--c-bubble-text)', whiteSpace: 'pre-wrap' }}
           >
             {m.content}
           </div> : null}
-          <div className="mt-1 flex justify-end gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
+          {!editing && <div className="mt-1 flex justify-end gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
             <button type="button" aria-label="Copy message" onClick={() => { void navigator.clipboard.writeText(m.content); setCopied(true); window.setTimeout(() => setCopied(false), 1400); }} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: copied ? 'rgb(74,222,128)' : C.muted }}>
               <Icon name="copy" size={16} />
             </button>
             {onEdit ? <button type="button" aria-label="Edit message" onClick={onEdit} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: C.muted }}><Icon name="edit" size={16} /></button> : null}
-          </div>
+          </div>}
         </div>
       </div>
     );

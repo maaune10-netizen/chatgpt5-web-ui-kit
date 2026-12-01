@@ -6,6 +6,14 @@ import { Button, Link, Row, Toggle } from './ui';
 function CookieToggle({ label, locked }: { label: string; locked: boolean }) {
   const key = 'settings:cookie:' + label;
   const [on, setOn] = useState(() => { try { const v = localStorage.getItem(key); return locked || (v === null ? locked : v === '1'); } catch { return locked; } });
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== key || locked) return;
+      setOn(e.newValue === '1');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [key, locked]);
   const flip = () => { if (locked) return; setOn((v) => { const n = !v; try { localStorage.setItem(key, n ? '1' : '0'); } catch {} return n; }); };
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={locked}

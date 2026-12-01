@@ -452,6 +452,17 @@ const server = createServer(async (req, res) => {
             return send(res, 200, { ok: true });
           }
 
+          /* حذف ما بعد رسالة — يستعمله تعديل رسالة المستخدم */
+          if (req.method === 'DELETE' && !seg[4] && url.searchParams.get('after')) {
+            const after = url.searchParams.get('after');
+            const m = db.prepare('SELECT created_at FROM messages WHERE id = ?').get(after);
+            if (m) {
+              db.prepare('DELETE FROM messages WHERE conversation_id = ? AND created_at > ?').run(id, m.created_at);
+              log('message.truncate.after', { conversationId: id, after });
+            }
+            return send(res, 200, { ok: true });
+          }
+
           /* حذف من رسالة فصاعدًا — يستعمله «أعد المحاولة» */
           if (req.method === 'DELETE' && !seg[4] && url.searchParams.get('from')) {
             const from = url.searchParams.get('from');

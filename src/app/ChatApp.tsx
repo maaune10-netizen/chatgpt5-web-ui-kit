@@ -81,6 +81,7 @@ export function ChatApp({
   const [projectOpen, setProjectOpen] = useState(false);
   const [projectMoveId, setProjectMoveId] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [workOpen, setWorkOpen] = useState(false);
   /*
    * الشاشات الضيّقة: الشريط يصير درجًا منسدلًا لا عمودًا.
@@ -874,7 +875,15 @@ export function ChatApp({
                       })();
                     }}
                     onOpenImage={(src) => setViewer({ src, title: 'Image' })}
-                    onEdit={() => { updateInput(m.content); store.removeMessagesFrom(conv!.id, m.id); }}
+                    editing={editingId === m.id}
+                    onEdit={() => setEditingId(m.id)}
+                    onEditCancel={() => setEditingId(null)}
+                    onEditSave={(text) => {
+                      const before = conv!.messages.slice(0, mi).concat({ ...m, content: text });
+                      setEditingId(null);
+                      void store.editMessageAndTruncate(conv!.id, m.id, text.trim());
+                      void run(conv!.id, before);
+                    }}
                   />
                 ))}
                 <div ref={bottomRef} style={{ height: 24 }} />

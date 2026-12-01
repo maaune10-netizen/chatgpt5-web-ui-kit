@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Row, SectionTitle, SelectPill, Toggle } from './ui';
 import { Modal, ModalButton } from './Modal';
 
@@ -25,6 +25,17 @@ export default function Voice() {
   const [newWord, setNewWord] = useState('');
   const [query, setQuery] = useState('');
   const [words, setWords] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('settings:voiceWords') || '[]') as string[]; } catch { return []; } });
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'settings:dictateShortcut') setShortcut(e.newValue || 'Off');
+      else if (e.key === 'settings:voiceName') setVoice(e.newValue || 'Spruce');
+      else if (e.key === 'settings:voiceWords') {
+        try { setWords(JSON.parse(e.newValue || '[]') as string[]); } catch {}
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const addWord = () => {
     const w = newWord.trim();
     if (!w) return;

@@ -47,7 +47,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-054 | Chat | Code blocks, language labels, copy | PASS | Prior parity run |
 | F-055 | Chat | Tables and bidi cells | PASS | Prior parity run |
 | F-056 | Chat | Feedback, copy, read aloud, share | PASS | Prior interaction pass |
-| F-057 | Chat | Edit, regenerate, branch | PARTIAL | Edit path covered; branch/regenerate not exhaustively re-tested |
+| F-057 | Chat | Edit, regenerate, branch | PARTIAL | Inline edit preserves message until send, then replaces/truncates; Retry regenerates; Branch copies. No variant counter verified |
 | F-058 | Chat | Error card and retry | PASS | Prior parity run |
 | F-059 | Chat | Citations / sources | PASS | Prior parity run |
 | F-060 | Chat | Generative UI cards and canvas | PARTIAL | Component gallery exists; provider output not part of this pass |
@@ -75,6 +75,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-082 | Persistence | Files in library | PASS | Upload/list/raw/delete API |
 | F-083 | Persistence | Drafts, theme, sidebar state | PASS | Prior parity run |
 | F-084 | Persistence | Cross-tab synchronization | PARTIAL | API writes reload other tabs; theme, account, Toggle/SelectPill, notifications, and accent sync; a few custom settings remain audited |
+| F-084 | Persistence | Cross-tab synchronization | PARTIAL | API writes reload other tabs; sync verified for theme, account, Toggle/SelectPill, notifications, appearance, voice, Git provider, cookies |
 | F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
 | F-086 | Voice | Realtime conversation and TTS | PARTIAL | Web Speech STT + `speechSynthesis` TTS; authorized realtime provider still missing |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |

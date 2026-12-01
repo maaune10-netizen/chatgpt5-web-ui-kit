@@ -464,6 +464,20 @@ export function useStore() {
         }
       },
 
+      async editMessageAndTruncate(convId: string, msgId: string, content: string) {
+        patchConversation(convId, (c) => {
+          const i = c.messages.findIndex((m) => m.id === msgId);
+          if (i < 0) return c;
+          return { ...c, messages: c.messages.slice(0, i + 1).map((m) => (m.id === msgId ? { ...m, content } : m)) };
+        });
+        try {
+          await req('PATCH', `/conversations/${convId}/messages/${msgId}`, { content });
+          await req('DELETE', `/conversations/${convId}/messages?after=${encodeURIComponent(msgId)}`);
+        } catch (e) {
+          errors.current?.((e as Error).message);
+        }
+      },
+
       async removeMessagesFrom(convId: string, msgId: string) {
         patchConversation(convId, (c) => {
           const i = c.messages.findIndex((m) => m.id === msgId);

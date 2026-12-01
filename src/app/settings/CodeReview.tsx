@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDismiss } from '../../lib/useDismiss';
 import { ChevronDown, Search } from 'lucide-react';
 import { Row, SectionTitle, SelectPill, Toggle } from './ui';
@@ -8,6 +8,13 @@ export default function CodeReview() {
   const [open, setOpen] = useState(false);
   const providerRef = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), providerRef);
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'settings:gitProvider') setProvider(e.newValue || 'GitHub');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const pick = (v: string) => { setProvider(v); setOpen(false); try { localStorage.setItem('settings:gitProvider', v); } catch {} };
   return (
     <section>
