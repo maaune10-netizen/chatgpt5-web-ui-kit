@@ -155,6 +155,7 @@ run.
 | Deep research tool | PASS — chip → prompt → 3328-char report, four Wikipedia source links, no console errors |
 | Sketch pad | PASS — pointer strokes → Attach → PNG pending attachment; no console errors |
 | Library picker | PASS — 16 rows, search filtered to one image, picking closed the dialog and attached it |
+| Project picker | PASS — listed New project and `h`; picking `h` opened a new chat with `project_id` in SQLite |
 
 ## Not tested / blocked
 

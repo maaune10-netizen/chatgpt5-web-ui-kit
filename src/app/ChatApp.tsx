@@ -5,6 +5,7 @@ import { PluginsPage } from './Plugins';
 import { VoiceMode } from './VoiceMode';
 import { SketchPad } from './SketchPad';
 import { LibraryPicker } from './LibraryPicker';
+import { ProjectPicker } from './ProjectPicker';
 
 const draftKey = (id?: string | null) => `gpt5.draft.${id || 'new'}`;
 import { TempChatModal } from './TempChatModal';
@@ -138,6 +139,7 @@ export function ChatApp({
   const [imageBusy, setImageBusy] = useState(false);
   const [sketchOpen, setSketchOpen] = useState(false);
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
+  const [projectPickerOpen, setProjectPickerOpen] = useState(false);
   const [tool, setTool] = useState<'image' | 'search' | 'deep' | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -532,7 +534,7 @@ export function ChatApp({
     };
     window.addEventListener('gpt5:prompt', onPrompt as EventListener);
     const onLibrary = () => setLibraryPickerOpen(true);
-    const onProject = () => setProjectOpen(true);
+    const onProject = () => setProjectPickerOpen(true);
     const onArchiveAll = () => { void Promise.all(store.state.conversations.map((c) => store.archiveChat(c.id, true))); };
     const onDeleteAll = () => { void Promise.all(store.state.conversations.map((c) => store.deleteChat(c.id))); };
     window.addEventListener('gpt5:archive-all', onArchiveAll);
@@ -1076,6 +1078,23 @@ export function ChatApp({
             if (item.kind === 'image') setPendingImage(item.url);
             else setPendingFiles((prev) => (prev.some((f) => f.id === item.id) ? prev : [...prev, item]));
             setLibraryPickerOpen(false);
+          }}
+        />
+      )}
+      {projectPickerOpen && (
+        <ProjectPicker
+          projects={store.state.projects}
+          moving={Boolean(projectMoveId)}
+          onClose={() => { setProjectPickerOpen(false); setProjectMoveId(null); }}
+          onNew={() => { setProjectPickerOpen(false); setProjectOpen(true); }}
+          onPick={(id) => {
+            setProjectPickerOpen(false);
+            if (projectMoveId) {
+              void store.moveToProject(projectMoveId, id);
+              setProjectMoveId(null);
+            } else {
+              void store.newChat(id).then((cid) => store.openChat(cid));
+            }
           }}
         />
       )}

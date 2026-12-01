@@ -87,13 +87,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-094 | Tools | Deep research from the composer | PASS | 2026-12-01: chip, Wikipedia context, 3328-char report with four source links |
 | F-095 | Tools | Sketch pad | PASS | 2026-12-01: modal canvas accepted pointer strokes; Attach produced a PNG pending attachment. Live Sketch chrome was not captured |
 | F-096 | Tools | Add from library | PASS | 2026-12-01: picker listed files, search filtered to one image, picking it closed the modal and showed the pending attachment |
+| F-097 | Tools | Work in a project | PASS | 2026-12-01: picker listed New project and `h`; picking `h` opened `/c/:id` with `project_id` set in SQLite |
 
 ## Counts
 
-- PASS: 66
+- PASS: 67
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 78
+- Total registered: 79
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
