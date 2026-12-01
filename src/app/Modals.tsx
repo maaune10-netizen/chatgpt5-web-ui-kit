@@ -195,6 +195,7 @@ export function SearchModal({
   const [q, setQ] = useState('');
   const [idx, setIdx] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -208,6 +209,10 @@ export function SearchModal({
   }, [onClose]);
 
   useEffect(() => { setIdx(-1); }, [q]);
+  useEffect(() => {
+    if (idx < 0) return;
+    listRef.current?.querySelector<HTMLElement>(`[data-search-index="${idx}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [idx]);
 
   const needle = q.toLowerCase();
   const hits = conversations
@@ -253,7 +258,7 @@ export function SearchModal({
             <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
           </button>
         </div>
-        <div className="overflow-y-auto" style={{ maxHeight: 396, paddingInline: 8, paddingBottom: 12 }}>
+        <div ref={listRef} className="overflow-y-auto" style={{ maxHeight: 396, paddingInline: 8, paddingBottom: 12 }}>
           <p style={{ paddingInline: 16, marginTop: 12, marginBottom: 9, fontSize: 14, lineHeight: '20px', fontWeight: 500, color: 'var(--c-muted)' }}>{q ? 'Chats' : 'Recent chats'}</p>
           {hits.length === 0 ? (
             <p style={{ padding: '24px 16px', fontSize: 14, color: 'var(--c-dim)' }}>No chats found.</p>
@@ -261,6 +266,7 @@ export function SearchModal({
             <button
               key={c.id}
               type="button"
+              data-search-index={i}
               onClick={() => { onPick(c.id); onClose(); }}
               className="flex w-full items-center gap-3 rounded-xl px-4 text-start hover:bg-white/[0.07]"
               style={{ height: 50, fontSize: 16, lineHeight: '24px', background: i === idx ? 'rgba(255,255,255,0.08)' : undefined }}
