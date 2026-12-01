@@ -216,7 +216,7 @@ export function SettingsPage({
           {!collapsed && <span>Back to app</span>}
         </button>
 
-        {!collapsed && <label className="relative mx-1 mb-4 mt-3 block">
+        {!collapsed && <label className="relative mb-4 mt-3 block">
           <span className="pointer-events-none absolute inset-y-0 start-3 grid place-items-center" style={{ color: 'var(--c-dim)' }}>
             <Icon name="search" size={18} />
           </span>
@@ -241,8 +241,8 @@ export function SettingsPage({
         </label>}
 
         {groups.map((g) => (
-          <div key={g.label} className="mb-3">
-            {!collapsed && <p className="mb-1.5 px-2.5" style={{ fontSize: 14, lineHeight: '18px', fontWeight: 500, color: 'var(--c-dim)' }}>
+          <div key={g.label} className="mb-7">
+            {!collapsed && <p className="mb-3.5 px-2.5" style={{ fontSize: 14, lineHeight: '18px', fontWeight: 500, color: 'var(--c-dim)' }}>
               {g.label}
             </p>}
             {g.items.map((item) => {
@@ -255,7 +255,7 @@ export function SettingsPage({
                   onClick={() => { if (item.slug === 'profile') { window.open(`/u/${account.username.replace('@', '')}`, '_blank', 'noopener'); return; } onSection(item.slug); window.dispatchEvent(new Event('settings:view')); }}
                   aria-current={on ? 'page' : undefined}
                   className="settings-hover flex w-full items-center gap-2.5 rounded-lg px-2.5 text-start"
-                  style={{ height: 35, fontSize: 14, background: on ? 'var(--c-active)' : undefined }}
+                  style={{ height: 35, width: 'calc(100% - 6px)', fontSize: 14, background: on ? 'var(--c-active)' : undefined }}
                 >
                   {item.slug === 'profile' ? (
                     <img src="https://cdn.auth0.com/avatars/as.png" alt="" width={20} height={20} style={{ borderRadius: 999, flex: 'none' }} />

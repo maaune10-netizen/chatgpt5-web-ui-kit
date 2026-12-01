@@ -23,6 +23,8 @@ Cloudflare and is not counted as tested.
 | Dictation over HTTP | PASS — shows "Microphone needs a secure page (HTTPS)" and an Open secure page link |
 | Dictation over HTTPS | PASS — `isSecureContext`, `webkitSpeechRecognition` present, composer enters listening state |
 | Dictation controls | PASS — document-shaped live-transcription button removed; Listening…/stop/send remain |
+| Settings sidebar rhythm | PASS — rows 221×35 at x=6; labels 14px above rows; groups 28px; General at y=557 (capture 556) |
+| Settings responsive | PASS — 360/390/768/950/1280; mobile drawer 240; overflow 0; no console errors |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
 | Share API | PASS — create token, GET returns conversation/messages, revoke returns 404 |

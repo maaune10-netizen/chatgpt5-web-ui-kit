@@ -13,7 +13,7 @@ checks below are direct browser measurements.
 | 01 | Typography | PASS | 24/28.8 headings, 16/26 body, 16/26 messages from captured computed styles |
 | 02 | Colors | PASS | Dark/light tokens; measured muted, border, active, and user-bubble colors |
 | 03 | Icons | PASS | Captured SVG assets; sidebar 16/18/20; temporary-chat icon replaced from capture |
-| 04 | Spacing | PASS | Profile and gallery anchors within 1–2 CSS px |
+| 04 | Spacing | PASS | Profile and gallery anchors within 1–2 CSS px; settings nav rows 35px, group rhythm matches capture (General y=557 vs 556) |
 | 05 | Dimensions | PASS | Sidebar 340 (1280) / 240 (950), composer 768×52 (1280) / 640×52 (950) / 348 mobile, cards 316×153 |
 | 06 | Radius | PASS | Composer 26, cards 24, menus 16, pills 9999 |
 | 07 | Borders | PASS | Captured row separators and focus outlines |
