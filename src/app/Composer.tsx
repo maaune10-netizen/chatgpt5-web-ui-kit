@@ -76,7 +76,6 @@ export function Composer({
   const dictationBaseRef = useRef('');
   const [plusQuery, setPlusQuery] = useState('');
   const [plusOpen, setPlusOpen] = useState(false);
-  const [model, setModel] = useState('Auto');
   const [modelOpen, setModelOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const dictRef = useRef<{ stop: () => void } | null>(null);
@@ -458,23 +457,23 @@ export function Composer({
         />
 
         <div className="composer-model relative shrink-0 items-center">
-          <button type="button" aria-label="Select ChatGPT model" aria-haspopup="listbox" aria-expanded={modelOpen}
+          <button type="button" aria-label="Select thinking effort" aria-haspopup="listbox" aria-expanded={modelOpen}
             onClick={() => setModelOpen((v) => !v)}
             className="flex h-9 items-center gap-1 rounded-full px-2 transition-colors hover:bg-white/10"
             style={{ fontSize: 16, lineHeight: '26px', color: C.text }}>
-            {model}
+            {thinking === 'off' ? 'Instant' : thinking === 'high' || thinking === 'max' ? 'Thinking' : 'Auto'}
             <Icon name="chevronDown" size={14} style={{ color: C.muted }} />
           </button>
           {modelOpen ? (
             <>
               <div className="fixed inset-0 z-[70]" onClick={() => setModelOpen(false)} />
-              <div role="listbox" aria-label="Model" className="absolute bottom-11 end-0 z-[71] w-40 rounded-xl p-1"
+              <div role="listbox" aria-label="Thinking effort" className="absolute bottom-11 end-0 z-[71] w-40 rounded-xl p-1"
                 style={{ background: 'var(--c-menu-solid)', boxShadow: '0 12px 32px rgba(0,0,0,0.45)', border: '1px solid var(--c-line)' }}>
                 {['Auto', 'Instant', 'Thinking'].map((m) => (
-                  <button key={m} type="button" role="option" aria-selected={model === m}
-                    onClick={() => { setModel(m); setModelOpen(false); if (m === 'Thinking') onThinking?.('high'); else if (m === 'Instant') onThinking?.('off'); else onThinking?.('auto'); }}
+                  <button key={m} type="button" role="option" aria-selected={(thinking === 'off' ? 'Instant' : thinking === 'high' || thinking === 'max' ? 'Thinking' : 'Auto') === m}
+                    onClick={() => { setModelOpen(false); if (m === 'Thinking') onThinking?.('high'); else if (m === 'Instant') onThinking?.('off'); else onThinking?.('auto'); }}
                     className="flex w-full items-center rounded-lg px-2 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }}>
-                    <span style={{ width: 16 }}>{model === m ? '✓' : ''}</span>{m}
+                    <span style={{ width: 16 }}>{(thinking === 'off' ? 'Instant' : thinking === 'high' || thinking === 'max' ? 'Thinking' : 'Auto') === m ? '✓' : ''}</span>{m}
                   </button>
                 ))}
               </div>
