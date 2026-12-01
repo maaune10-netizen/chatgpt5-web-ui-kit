@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Search } from 'lucide-react';
 import { Button, Row, SelectPill } from './ui';
 
 export default function Plugins() {
+  const [query, setQuery] = useState('');
   return (
     <div style={{ position: 'relative' }}>
       <div style={{ position: 'absolute', insetInlineEnd: 0, top: -82 }}>
@@ -16,6 +18,8 @@ export default function Plugins() {
           type="search"
           placeholder="Search installed plugins"
           aria-label="Search installed plugins"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           className="w-full outline-none"
           style={{ height: 40, borderRadius: 20, border: '1px solid var(--c-line)', background: 'var(--c-raised)', color: 'var(--c-text)', fontSize: 14, paddingInlineStart: 40, paddingInlineEnd: 14 }}
         />
@@ -33,7 +37,7 @@ export default function Plugins() {
       </section>
 
       <p style={{ marginTop: 40, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)', textAlign: 'center' }}>
-        You haven&apos;t installed any plugins yet
+        {query.trim() ? `No installed plugins match “${query.trim()}”` : 'You haven’t installed any plugins yet'}
       </p>
     </div>
   );

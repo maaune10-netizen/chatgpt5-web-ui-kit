@@ -120,13 +120,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-127 | Settings | Tool activity from real turns | PASS | 2026-12-01: Analytics showed Web search 1 run and Image generation 3 runs from stored messages |
 | F-128 | Images | My images excludes uploads | PASS | 2026-12-01: source backfill marked 8 generated / 6 uploaded; My images showed 8 and no `sketch-*` upload |
 | F-129 | Images | Open chat and regenerate | PASS | 2026-12-01: card menu showed Open chat → `/c/:id`; mocked Regenerate showed Creating image and added a card |
+| F-130 | Settings | Empty-state search feedback | PASS | 2026-12-01: Passwords/Plugins/Code Review searches now update their empty-state text |
 
 ## Counts
 
-- PASS: 99
+- PASS: 100
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 111
+- Total registered: 112
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

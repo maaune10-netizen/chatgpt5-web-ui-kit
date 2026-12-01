@@ -4,6 +4,7 @@ import { Button, SectionTitle } from './ui';
 
 export default function Passwords() {
   const [refreshing, setRefreshing] = useState(false);
+  const [query, setQuery] = useState('');
   return (
     <div>
       <label className="relative block">
@@ -14,6 +15,8 @@ export default function Passwords() {
           type="search"
           placeholder="Search passwords"
           aria-label="Search passwords"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           className="w-full outline-none"
           style={{
             height: 44,
@@ -33,7 +36,7 @@ export default function Passwords() {
           <SectionTitle>Saved passwords (0)</SectionTitle>
           <Button onClick={() => { setRefreshing(true); setTimeout(() => setRefreshing(false), 700); }}>{refreshing ? 'Refreshing…' : 'Refresh'}</Button>
         </div>
-        <p style={{ paddingBlock: 12, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>No saved passwords</p>
+        <p style={{ paddingBlock: 12, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{query.trim() ? `No saved passwords match “${query.trim()}”` : 'No saved passwords'}</p>
       </section>
     </div>
   );

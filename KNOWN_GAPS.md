@@ -19,9 +19,9 @@ Last reviewed: 2026-12-01.
 | ID | Gap | Current state | Next action |
 |---|---|---|---|
 | GAP-010 | Plugins loading skeleton | Library skeleton exists; live Plugins skeleton not captured | Capture the reference loading state, then reproduce |
-| GAP-011 | Settings controls | 23 settings pages captured; some controls are visual or local-only | Audit each section against the capture and wire or disable explicitly |
+| GAP-011 | Settings controls | All settings buttons/inputs have handlers; empty-state searches respond; some controls persist locally only | Manually compare remaining local-only options with live captures |
 | GAP-016 | Voice settings | Some advanced voice settings are local | Verify against captured states or label limitations |
-| GAP-017 | Accessibility | Axe: 0 serious/critical on 9 routes; names, focus traps, and menu roles fixed | Run a manual screen-reader pass and review moderate landmark findings |
+| GAP-017 | Accessibility | Axe: 0 serious/critical on 26 routes × two themes and 4 overlays; names, focus traps, and menu roles fixed | Run a manual screen-reader pass and review moderate landmark findings |
 | GAP-018 | Account deletion | No account provider or deletion backend | UI explains the limitation and leaves data intact | Implement an authorized account-deletion flow |
 | GAP-019 | Plugin section disclosure | Now expands/collapses; exact live transition unknown | Compare timing and chevron behavior when reference is available |
 | GAP-020 | Scheduled Advanced | Time zone select and notification toggle now persist on the task | Compare option lists with a live capture |

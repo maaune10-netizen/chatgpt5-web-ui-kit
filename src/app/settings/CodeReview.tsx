@@ -6,6 +6,7 @@ import { Row, SectionTitle, SelectPill, Toggle } from './ui';
 export default function CodeReview() {
   const [provider, setProvider] = useState(() => { try { return localStorage.getItem('settings:gitProvider') || 'GitHub'; } catch { return 'GitHub'; } });
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const providerRef = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), providerRef);
   useEffect(() => {
@@ -40,10 +41,10 @@ export default function CodeReview() {
       <p style={{ marginTop: 8, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Choose a repository to configure its automatic reviews</p>
       <label className="relative block" style={{ marginTop: 12 }}>
         <span className="pointer-events-none absolute inset-y-0 start-3 grid place-items-center" style={{ color: 'var(--c-muted)' }}><Search size={18} /></span>
-        <input type="search" placeholder="Search repositories" aria-label="Search repositories"
+        <input type="search" placeholder="Search repositories" aria-label="Search repositories" value={query} onChange={(e) => setQuery(e.target.value)}
           style={{ width: '100%', height: 40, borderRadius: 20, border: '1px solid var(--c-line)', background: 'transparent', color: 'var(--c-text)', fontSize: 14, paddingInlineStart: 40, paddingInlineEnd: 16 }} />
       </label>
-      <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14, lineHeight: '20px' }}>Connect a GitHub account to configure repository reviews</p>
+      <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14, lineHeight: '20px' }}>{query.trim() ? `No repositories match “${query.trim()}”` : `Connect a ${provider} account to configure repository reviews`}</p>
 
       <div style={{ marginTop: 36 }}>
         <SectionTitle>Personal preferences</SectionTitle>
