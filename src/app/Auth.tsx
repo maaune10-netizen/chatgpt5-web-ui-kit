@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { C } from '../lib/tokens';
+import { CHATGPT_WORDMARK } from '../lib/wordmark';
 
 /**
  * نموذج الدخول — **من لقطة `/auth/login`** (٢١ أكتوبر)، لا من نافذة الـKit.
@@ -174,10 +175,11 @@ export function LoginPage({
     <main className="relative min-h-full" style={{ background: 'var(--c-body)', color: 'var(--c-text)' }}>
       <a
         href="/"
+        aria-label="ChatGPT"
         className="absolute inline-flex items-center"
-        style={{ top: 26, insetInlineStart: 30, fontSize: 26, lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--c-text)' }}
+        style={{ top: 26, insetInlineStart: 30, fontSize: 22, lineHeight: '24px', color: 'var(--c-text)' }}
       >
-        ChatGPT
+        <span aria-hidden dangerouslySetInnerHTML={{ __html: CHATGPT_WORDMARK }} />
       </a>
       <div className="mx-auto flex flex-col" style={{ width: 'min(392px, calc(100vw - 32px))', minHeight: '100dvh', padding: '154px 0 40px' }}>
         <AuthForm variant="page" onContinue={onContinue} onTryIt={onTryIt} />

@@ -196,7 +196,7 @@ run.
 | Login modal scrolling | PASS — at 360×480 the inner panel is 406px tall with 478px content; Continue scrolls into view, no horizontal overflow |
 | Dialog accessible names | PASS — axe serious/critical 0 on the delete dialog and login overlay after adding `aria-labelledby`/`aria-label` |
 | Axe shell + settings | PASS — 0 violations at every severity on 23 settings routes (light) and 8 shell routes (light+dark); added the `main` landmark, a profile h1, a select name, and fixed NotBuilt contrast |
-| Full login page | PASS — `/auth/login` at 1280/390/360 light+dark: 0 axe, no horizontal overflow; social buttons at y212/278/344, Continue y533, Try it first y605; Try it first stayed signed out, valid email signed in |
+| Full login page | PASS — `/auth/login` at 1300/1280/390/360 light+dark: wordmark 94×22 at 30/26; buttons y212/278/344; Continue y533; Try it first y605; 0 axe; Try it first stayed signed out, valid email signed in |
 | Document titles | PASS — `/` ChatGPT; `/images` Images; `/settings/account` Settings; `/auth/login` Log in; `/c/:id` conversation title |
 | Seven viewport widths | PASS — `/`, `/settings/account`, `/images`, `/auth/login`, `/c/:id` at 360/390/768/1024/1280/1440/1920: no horizontal overflow; 768 recheck console clean |
 | Recents menu clamp | PASS — 192×370 at 390→y248, 360→y202, 1280→y248; all inside the viewport; Escape closed it |
