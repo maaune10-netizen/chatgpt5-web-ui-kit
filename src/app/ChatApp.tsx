@@ -430,8 +430,12 @@ export function ChatApp({
           void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', image: saved.url, createdAt: Date.now() });
         } catch (e) {
           const aborted = (e as Error).name === 'AbortError' || ac.signal.aborted;
-          store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, stopped: aborted, error: aborted ? undefined : (e as Error).message }));
-          void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', stopped: aborted, error: aborted ? undefined : (e as Error).message, createdAt: Date.now() });
+          if (aborted) {
+            await store.removeMessagesFrom(convId, assistantId);
+          } else {
+            store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, error: (e as Error).message }));
+            void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', error: (e as Error).message, createdAt: Date.now() });
+          }
         } finally {
           if (imageAbortRef.current === ac) imageAbortRef.current = null;
           setImageBusy(false);

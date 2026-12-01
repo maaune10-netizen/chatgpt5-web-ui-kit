@@ -692,9 +692,14 @@ const server = createServer(async (req, res) => {
         });
         const mime = String(up.headers.get('content-type') || '').split(';')[0];
         if (!up.ok || !mime.startsWith('image/')) {
-          const detail = (await up.text().catch(() => '')).slice(0, 300);
-          log('image.error', { status: up.status, detail });
-          return fail(res, 502, detail || 'تعذّر توليد الصورة');
+          const detail = (await up.text().catch(() => '')).slice(0, 1200);
+          let msg = detail;
+          try {
+            const j = JSON.parse(detail);
+            msg = j?.error?.message || j?.message || detail;
+          } catch { /* ليس JSON */ }
+          log('image.error', { status: up.status, detail: detail.slice(0, 300) });
+          return fail(res, up.status === 402 ? 429 : 502, String(msg || 'تعذّر توليد الصورة').slice(0, 300));
         }
         const buf = Buffer.from(await up.arrayBuffer());
         if (!buf.length) return fail(res, 502, 'الصورة فارغة');
