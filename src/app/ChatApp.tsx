@@ -696,7 +696,7 @@ export function ChatApp({
                 role="tab"
                 aria-selected={chatMode === 'chat'}
                 onClick={() => setChatMode('chat')}
-                style={{ height: 30, paddingInline: 22, borderRadius: 9999, background: chatMode === 'chat' ? 'var(--c-active)' : 'transparent', color: chatMode === 'chat' ? C.text : C.muted, fontSize: 14, fontWeight: 500 }}
+                style={{ width: 100, height: 30, borderRadius: 9999, background: chatMode === 'chat' ? 'var(--c-active)' : 'transparent', color: chatMode === 'chat' ? C.text : C.muted, fontSize: 14, fontWeight: 500 }}
               >
                 Chat
               </button>
@@ -705,8 +705,8 @@ export function ChatApp({
                 role="tab"
                 aria-selected={chatMode === 'work'}
                 onClick={() => { setChatMode('work'); setWorkOpen(true); }}
-                className="flex items-center gap-1.5"
-                style={{ height: 30, paddingInline: 20, borderRadius: 9999, background: chatMode === 'work' ? 'var(--c-active)' : 'transparent', color: chatMode === 'work' ? C.text : C.muted, fontSize: 14, fontWeight: 500 }}
+                className="flex items-center justify-center gap-1.5"
+                style={{ width: 112, height: 30, borderRadius: 9999, background: chatMode === 'work' ? 'var(--c-active)' : 'transparent', color: chatMode === 'work' ? C.text : C.muted, fontSize: 14, fontWeight: 500 }}
               >
                 <svg width={14} height={14} viewBox="0 0 20 20" fill="currentColor" aria-hidden><path d="M10 1.5l1.5 5.2L16.7 8l-5.2 1.5L10 14.7 8.5 9.5 3.3 8l5.2-1.3z" /></svg>
                 Work
@@ -717,15 +717,6 @@ export function ChatApp({
           <div className="flex shrink-0 items-center gap-2">
             {signedIn ? (
               <>
-                {<button
-                  type="button"
-                  onClick={() => setUpgradeOpen(true)}
-                  className="flex items-center justify-center gap-1 rounded-lg transition-colors hover:bg-white/10"
-                  style={{ height: 34, paddingInline: 12, color: 'var(--c-text)', fontSize: 14, lineHeight: '20px', fontWeight: 400 }}
-                >
-                  <LiveIcon name="gift" size={20} style={{ color: 'rgb(74, 158, 247)' }} />
-                  Free offer
-                </button>}
                 {!isEmpty && conv ? (
                   <>
                     <button

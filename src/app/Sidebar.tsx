@@ -797,23 +797,6 @@ export function Sidebar({
                   </span>
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={onUpgrade}
-                className="mx-auto mt-2 flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors hover:bg-white/10"
-                style={{
-                  height: 36,
-                  width: 'calc(100% - 16px)',
-                  background: 'var(--c-raised)',
-                  border: '1px solid rgba(255,255,255,0.15)',
-                  color: 'var(--c-text)',
-                  fontSize: 12,
-                  lineHeight: '16px',
-                }}
-              >
-                <LiveIcon name="gift" size={16} style={{ color: 'rgb(74, 158, 247)' }} />
-                Claim offer
-              </button>
             </>
           )}
         </div>
