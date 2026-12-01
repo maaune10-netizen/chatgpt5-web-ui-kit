@@ -27,7 +27,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-016 | Sidebar | Explore menu | PARTIAL | Menu exists; only the observed Maps item is covered |
 | F-020 | Menus | Conversation three-dot menu | PASS | Rebuilt from live capture |
 | F-021 | Menus | Message actions menu | PASS | Prior parity run |
-| F-022 | Menus | Project context menu | PARTIAL | Create/rename/delete covered; move/remove flows not re-run |
+| F-022 | Menus | Project context menu | PASS | Create/rename/delete; move to project and remove verified through API and reload; submenu keyboard/Escape tested |
 | F-023 | Menus | File and image actions | PARTIAL | Library viewer actions exist; live menu variants not fully captured |
 | F-030 | Composer | Auto-growing textarea | PASS | Prior parity run; 200px cap |
 | F-031 | Composer | Enter vs Ctrl+Enter setting | PASS | Prior keyboard test |

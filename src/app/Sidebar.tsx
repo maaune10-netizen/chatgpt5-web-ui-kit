@@ -926,8 +926,27 @@ export function ChatMenu({
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return onClose();
-      if (sub !== null) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (sub !== null) setSub(null); else onClose();
+        return;
+      }
+      if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+        const items = Array.from(ref.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+        if (!items.length) return;
+        e.preventDefault();
+        const cur = items.indexOf(document.activeElement as HTMLElement);
+        const next = e.key === 'Home' ? 0
+          : e.key === 'End' ? items.length - 1
+          : e.key === 'ArrowUp' ? (cur <= 0 ? items.length - 1 : cur - 1)
+          : (cur < 0 || cur === items.length - 1 ? 0 : cur + 1);
+        items[next].focus();
+        return;
+      }
+      if (sub !== null) {
+        if (e.key === 'ArrowLeft') setSub(null);
+        return;
+      }
       if (e.key.toLowerCase() === 'p') { void store.togglePin(id); onClose(); }
       if (e.key.toLowerCase() === 'r') { onRename(); onClose(); }
       if (e.key.toLowerCase() === 'a') { void store.archiveChat(id, true); onClose(); }
@@ -958,21 +977,21 @@ export function ChatMenu({
     >
       {sub === null ? (
         <>
-          <button type="button" className={item} style={style} onClick={() => { void store.togglePin(id); onClose(); }}>
+          <button type="button" role="menuitem" className={item} style={style} onClick={() => { void store.togglePin(id); onClose(); }}>
             <Icon name={conv.pinned ? 'pinFilled' : 'pin'} size={16} />
             <span className="flex-1">{conv.pinned ? 'Unpin' : 'Pin'}</span>
             <span style={{ fontSize: 12, color: C.dim }}>P</span>
           </button>
-          <button type="button" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; onRename(); onClose(); }}>
+          <button type="button" role="menuitem" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; onRename(); onClose(); }}>
             <Icon name="edit" size={16} />
             <span className="flex-1">Rename</span>
             <span style={{ fontSize: 12, color: C.dim }}>R</span>
           </button>
-          <button type="button" className={item} style={style} onClick={() => { onShare(); onClose(); }}>
+          <button type="button" role="menuitem" className={item} style={style} onClick={() => { onShare(); onClose(); }}>
             <Icon name="share" size={16} />
             <span className="flex-1">Share</span>
           </button>
-          <button type="button" className={item} style={style} onClick={() => {
+          <button type="button" role="menuitem" className={item} style={style} onClick={() => {
             const next = !locked;
             setLocked(next);
             try { if (next) localStorage.setItem('gpt5.lock.' + id, '1'); else localStorage.removeItem('gpt5.lock.' + id); } catch {}
@@ -980,18 +999,19 @@ export function ChatMenu({
             <Lock size={16} strokeWidth={1.6} />
             <span className="flex-1" style={{ whiteSpace: 'nowrap' }}>{locked ? 'Unlock' : 'Lock'}</span>
           </button>
-          <button type="button" className={item} style={style} onClick={() => setSub('project')}>
+          <button type="button" role="menuitem" className={item} style={style} onClick={() => setSub('project')}>
             <Icon name="move" size={16} />
             <span className="flex-1" style={{ whiteSpace: 'nowrap' }}>{conv.projectId ? 'Move to another project' : 'Move to project'}</span>
             <Icon name="chevronRight" size={14} />
           </button>
-          <button type="button" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; void store.archiveChat(id, true); onClose(); }}>
+          <button type="button" role="menuitem" className={item} style={{ ...style, opacity: locked ? 0.4 : 1 }} onClick={() => { if (locked) return; void store.archiveChat(id, true); onClose(); }}>
             <Icon name="archive" size={16} />
             <span className="flex-1">Archive</span>
             <span style={{ fontSize: 12, color: C.dim }}>A</span>
           </button>
           <button
             type="button"
+            role="menuitem"
             className={item}
             style={{ ...style, color: 'rgb(242,139,130)', opacity: locked ? 0.4 : 1 }}
             onClick={() => {
@@ -1009,13 +1029,14 @@ export function ChatMenu({
       ) : (
         <>
           {/* القائمة الفرعية: مشروع موجود، أو إنشاء مشروع جديد */}
-          <button type="button" className={item} style={{ ...style, color: C.muted }} onClick={() => setSub(null)}>
+          <button type="button" role="menuitem" className={item} style={{ ...style, color: C.muted }} onClick={() => setSub(null)}>
             <Icon name="chevronLeft" size={16} /> Move to project
           </button>
           <Divider />
           {conv.projectId && (
             <button
               type="button"
+              role="menuitem"
               className={item}
               style={style}
               onClick={() => { void store.moveToProject(id, null); onClose(); }}
@@ -1025,6 +1046,7 @@ export function ChatMenu({
           )}
           <button
             type="button"
+            role="menuitem"
             className={item}
             style={style}
             onClick={() => {
@@ -1038,6 +1060,7 @@ export function ChatMenu({
             <button
               key={p.id}
               type="button"
+              role="menuitem"
               className={item}
               style={style}
               onClick={() => { void store.moveToProject(id, p.id); onClose(); }}

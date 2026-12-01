@@ -27,6 +27,7 @@ Cloudflare and is not counted as tested.
 | Settings responsive | PASS — 360/390/768/950/1280; mobile drawer 240; overflow 0; no console errors |
 | Composer control cluster | PASS — 950: Think 736–827, mic 831–867, orb 871–907 (capture 737/831/871), 8px inset; 390/768/1280 no overflow |
 | Menu keyboard | PASS — Account/Plus/chat menus move focus; App language selects Bahasa Melayu; thinking menu selects Auto; search stays on its input |
+| Chat menu keyboard | PASS — 7 main/3 project-submenu items exposed as menuitem; ArrowUp/Down/Home/End wrap; Escape returns from submenu then closes |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
 | Voice mode send | PASS — typed turn stays open, sends to `/api/chat`, reply persists, state returns to Listening |
@@ -41,6 +42,7 @@ Cloudflare and is not counted as tested.
 | Images/share responsive | PASS — My images (6 cards); Shared links with 2 links at 390: 366×800, bottom 822 < 844; 768/1280; overflow 0 |
 | Route/console sweep | PASS — 8 routes × 7 widths (360–1920): 0 horizontal overflow, 0 console/page errors |
 | Project attachment | PASS — file listed under project FILES |
+| Project move/remove | PASS — Move to project → API projectId, survived reload; Move to another project → Remove → null |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
 | Share API | PASS — create token, GET returns conversation/messages, revoke returns 404 |
 | Shared page | PASS — `/s/:token` renders title and 2 messages with no composer |
