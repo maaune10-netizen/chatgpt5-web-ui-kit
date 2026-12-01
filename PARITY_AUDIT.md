@@ -27,7 +27,7 @@ checks below are direct browser measurements.
 | 15 | Positioning | PASS | Sticky sidebar/header, fixed composer, overlay stacking |
 | 16 | Hover states | PASS | Rows, messages, menus, profile actions; temporary-chat tooltip no longer clipped |
 | 17 | Active/pressed | PASS | New chat, Plugins, Think, tabs, view toggles |
-| 18 | Focus states | PASS | Search/settings/dialog Tab handling and focus restoration |
+| 18 | Focus states | PASS | Search/settings/dialog Tab handling and focus restoration; tool dialogs trapped and verified |
 | 19 | Animations | PASS | Dialog 150ms, typing, orb, copy feedback; reduced motion honored |
 | 20 | Transitions | PASS | Menu/tab/dialog transitions measured from prior pass |
 | 21 | Micro-interactions | PASS | Copy confirmation, share toast, attachment removal, Think toggle |
@@ -42,7 +42,7 @@ checks below are direct browser measurements.
 | 30 | Error states | PASS | Message error card, archived retry, form validation |
 | 31 | Disabled states | PASS | Send disabled on empty input/streaming; locked controls |
 | 32 | Overlays | PASS | Account menu 224×316; search 720×460; settings modals; temporary-chat modal 481×407 |
-| 33 | Theming | PASS | Dark/light/system; custom colors scoped to dark; persisted |
+| 33 | Theming | PASS | Pre-hydration theme boot removes the dark flash; light/dark axe sweep on 26 routes is clean |
 | 34 | Business logic | PARTIAL | Attachments persist with extracted text; retries keep context and build variants; live model, Wikipedia search, and image generation run end to end |
 | 35 | State management | PASS | Store, optimistic messages, drafts, pending attachments, theme |
 | 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
