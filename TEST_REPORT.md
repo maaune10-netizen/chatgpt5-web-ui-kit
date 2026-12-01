@@ -154,6 +154,7 @@ run.
 | Create image tool | PASS — chip → prompt → 768x768 assistant image; DB kept `image`; reload rendered it; Stop cleared busy without error |
 | Deep research tool | PASS — chip → prompt → 3328-char report, four Wikipedia source links, no console errors |
 | Sketch pad | PASS — pointer strokes → Attach → PNG pending attachment; no console errors |
+| Library picker | PASS — 16 rows, search filtered to one image, picking closed the dialog and attached it |
 
 ## Not tested / blocked
 

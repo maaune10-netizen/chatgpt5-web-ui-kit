@@ -4,6 +4,7 @@ import { Scheduled } from './Scheduled';
 import { PluginsPage } from './Plugins';
 import { VoiceMode } from './VoiceMode';
 import { SketchPad } from './SketchPad';
+import { LibraryPicker } from './LibraryPicker';
 
 const draftKey = (id?: string | null) => `gpt5.draft.${id || 'new'}`;
 import { TempChatModal } from './TempChatModal';
@@ -136,6 +137,7 @@ export function ChatApp({
   const [streaming, setStreaming] = useState(false);
   const [imageBusy, setImageBusy] = useState(false);
   const [sketchOpen, setSketchOpen] = useState(false);
+  const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [tool, setTool] = useState<'image' | 'search' | 'deep' | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -529,7 +531,7 @@ export function ChatApp({
       window.setTimeout(() => void send(t), 30);
     };
     window.addEventListener('gpt5:prompt', onPrompt as EventListener);
-    const onLibrary = () => store.go('library');
+    const onLibrary = () => setLibraryPickerOpen(true);
     const onProject = () => setProjectOpen(true);
     const onArchiveAll = () => { void Promise.all(store.state.conversations.map((c) => store.archiveChat(c.id, true))); };
     const onDeleteAll = () => { void Promise.all(store.state.conversations.map((c) => store.deleteChat(c.id))); };
@@ -1064,6 +1066,17 @@ export function ChatApp({
         <SketchPad
           onClose={() => setSketchOpen(false)}
           onAttach={(file) => { setSketchOpen(false); void onAttach([file]); }}
+        />
+      )}
+      {libraryPickerOpen && (
+        <LibraryPicker
+          items={store.state.files}
+          onClose={() => setLibraryPickerOpen(false)}
+          onPick={(item) => {
+            if (item.kind === 'image') setPendingImage(item.url);
+            else setPendingFiles((prev) => (prev.some((f) => f.id === item.id) ? prev : [...prev, item]));
+            setLibraryPickerOpen(false);
+          }}
         />
       )}
       {viewer && <ImageViewer src={viewer.src} title={viewer.title} onClose={() => setViewer(null)} />}
