@@ -206,6 +206,7 @@ run.
 | Slow API / offline / retry | PASS — 2s `/api/state` delay kept the shell usable; abort showed the Retry banner; after unroute, Retry cleared it and loaded Recents |
 | Offline state | PASS — route abort rendered “Can’t reach the server” with a working Retry |
 | Project page a11y | PASS — added a project h1/name label, moved sections to h2, and used muted tokens; axe 0 at 1280 light+dark; title `name | ChatGPT` |
+| Profile and chat a11y | PASS — profile avatar `#0f766e`, Browse uses `--c-link`, both pages gained h1s; axe 0 on `/u`, `/c/:id`, `/s/:token` at 1280 light+dark |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |

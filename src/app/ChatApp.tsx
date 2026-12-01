@@ -1135,6 +1135,7 @@ export function ChatApp({
           <>
             <div ref={scrollRef} onScroll={onScroll} className="thread-scroll min-h-0 flex-1 overflow-y-auto" style={{ paddingInline: 30 }}>
               <div className="thread-width mx-auto py-6">
+                <h1 className="sr-only">{conv!.title}</h1>
                 <div className="flex justify-center" style={{ paddingBottom: 16, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>
                   {new Date(conv!.createdAt).toLocaleString(undefined, { hour: 'numeric', minute: '2-digit' }) === 'Invalid Date' ? '' : `${new Date(conv!.createdAt).toDateString() === new Date().toDateString() ? 'Today' : new Date(conv!.createdAt).toLocaleDateString()} ${new Date(conv!.createdAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`}
                 </div>

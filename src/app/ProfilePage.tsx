@@ -42,10 +42,11 @@ export function ProfilePage({ onEdit, onOpenSidebar }: { onEdit: () => void; onO
       </div>
 
       <div className="mx-auto" style={{ width: 660, maxWidth: 'calc(100% - 48px)', paddingBottom: 64 }}>
+        <h1 className="sr-only">{name}</h1>
         <div className="flex flex-col items-center" style={{ paddingTop: 83 }}>
           <div
             className="grid place-items-center rounded-full"
-            style={{ width: 112, height: 112, background: 'rgb(25, 184, 160)', color: '#ffffff', fontSize: 44, lineHeight: '112px', fontWeight: 400 }}
+            style={{ width: 112, height: 112, background: 'rgb(15, 118, 110)', color: '#ffffff', fontSize: 44, lineHeight: '112px', fontWeight: 400 }}
             aria-hidden="true"
           >
             {initials}
@@ -124,7 +125,7 @@ export function ProfilePage({ onEdit, onOpenSidebar }: { onEdit: () => void; onO
 
         <h2 style={{ marginTop: 40, fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Top plugins</h2>
         <div className="flex items-center justify-center" style={{ marginTop: 16, height: 90, borderRadius: 12, background: 'var(--c-raised)', fontSize: 14, color: 'var(--c-muted)' }}>
-          No plugins used yet ·&nbsp;<a href="/settings/plugins" style={{ color: 'var(--c-blue)' }}>Browse</a>
+          No plugins used yet ·&nbsp;<a href="/settings/plugins" style={{ color: 'var(--c-link)' }}>Browse</a>
         </div>
 
         <h2 style={{ marginTop: 40, fontSize: 20, lineHeight: '24px', fontWeight: 600 }}>Insights</h2>
