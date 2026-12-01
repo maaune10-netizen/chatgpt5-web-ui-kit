@@ -242,7 +242,7 @@ export function SearchModal({
         aria-modal="true"
         aria-label="Global search"
         className="absolute overflow-hidden"
-        style={{ width: 720, maxWidth: '92vw', height: 460, left: '50%', top: 220, transform: 'translateX(-50%)', background: 'var(--c-menu-solid)', borderRadius: 20, boxShadow: '0 10px 40px rgba(0,0,0,0.6)' }}
+        style={{ width: 720, maxWidth: '92vw', height: 'min(460px, calc(100dvh - 32px))', left: '50%', top: 'min(220px, max(16px, calc(100dvh - 476px)))', transform: 'translateX(-50%)', background: 'var(--c-menu-solid)', borderRadius: 20, boxShadow: '0 10px 40px rgba(0,0,0,0.6)', display: 'flex', flexDirection: 'column' }}
       >
         <div className="flex items-center" style={{ paddingInline: 24, height: 64 }}>
           <input
@@ -258,7 +258,7 @@ export function SearchModal({
             <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden><path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" /></svg>
           </button>
         </div>
-        <div ref={listRef} className="overflow-y-auto" style={{ maxHeight: 396, paddingInline: 8, paddingBottom: 12 }}>
+        <div ref={listRef} className="overflow-y-auto" style={{ flex: 1, minHeight: 0, paddingInline: 8, paddingBottom: 12 }}>
           <p style={{ paddingInline: 16, marginTop: 12, marginBottom: 9, fontSize: 14, lineHeight: '20px', fontWeight: 500, color: 'var(--c-muted)' }}>{q ? 'Chats' : 'Recent chats'}</p>
           {hits.length === 0 ? (
             <p style={{ padding: '24px 16px', fontSize: 14, color: 'var(--c-dim)' }}>No chats found.</p>
