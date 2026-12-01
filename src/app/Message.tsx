@@ -264,6 +264,7 @@ function Action({
       type="button"
       title={label}
       aria-label={label}
+      aria-pressed={active === undefined ? undefined : active}
       onClick={onClick}
       className="grid h-7 w-7 place-items-center rounded-lg transition-colors hover:bg-white/10"
       /* التصويت المُختار يُلوَّن بدل فلتر على الرمز */
