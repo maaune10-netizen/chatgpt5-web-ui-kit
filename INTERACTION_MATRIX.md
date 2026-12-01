@@ -62,6 +62,7 @@ Latest target run: 2026-12-01.
 | PLUG-002 | Plugins | Add plugin while Personal empty | Create local plugin and show it | `Test Plugin` appears in Personal | PASS |
 | PLUG-003 | Plugins | Search | Filter visible rows | Prior parity pass | PASS |
 | PLUG-004 | Plugins | Section heading | Disclose or navigate | Click toggles `aria-expanded` and hides rows | PASS |
+| PLUG-005 | Plugins | Open a public plugin | No fake connect | Connect disabled; OAuth-not-configured notice; old local Connected state discarded | PASS |
 | LIB-001 | Library | Upload file | Show in All/Files | Prior pass | PASS |
 | LIB-002 | Library | Open text file | Viewer with copy/open/download | Prior pass | PASS |
 | SCHED-001 | Scheduled | Open template | Prefill schedule modal | Prior pass | PASS |

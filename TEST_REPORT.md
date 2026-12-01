@@ -97,6 +97,7 @@ run.
 | Temporary-chat tooltip at 200% delay | Visible 127×30 below button; header overflow computed `visible` |
 | Temporary-chat modal | 481×407 at 950×955; capture-derived bubble-check icon |
 | Public/Personal plugins | Personal empty state → Add plugin → custom plugin visible |
+| Plugin OAuth guard | PASS — stored fake Connected state cleared; Gmail Connect disabled with explicit notice |
 | Plugin Popular heading | Click toggles `aria-expanded` and hides Gmail rows |
 | Scheduled Advanced | Click expands time zone row |
 | Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |
@@ -121,7 +122,7 @@ run.
 - Live model streaming against the upstream provider: not re-run; the UI test used a controlled SSE
   response.
 - Image generation: no authorized image provider.
-- OAuth plugin authorization: local connected state only.
+- OAuth plugin authorization: provider flow unavailable; Connect is disabled and explained.
 - Realtime voice/TTS: external provider not connected.
 - Automated multi-tab persistence.
 - Full accessibility audit.

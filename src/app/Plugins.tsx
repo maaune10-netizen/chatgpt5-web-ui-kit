@@ -81,12 +81,17 @@ export function PluginsPage({ ready = true }: { ready?: boolean }) {
   const toggleSection = (key: string) => setClosed((c) => ({ ...c, [key]: !c[key] }));
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Plugin | null>(null);
-  const [connected, setConnected] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('gpt5.plugins.connected') || '{}'); } catch { return {}; } });
+  /*
+   * لا اتصال وهمي: الدليل العام يحتاج OAuth لكل مزوّد، وهذا البناء المحلي
+   * لا يملك مفاتيحه. الحالة القديمة المحفوظة كانت تُظهر «Connected» بلا
+   * اتصال حقيقي، فتُهمَل ولا تُستعاد.
+   */
+  const [connected, setConnected] = useState<Record<string, boolean>>({});
   const [addOpen, setAddOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [newName, setNewName] = useState('');
   const [customPlugins, setCustomPlugins] = useState<Plugin[]>(() => { try { return JSON.parse(localStorage.getItem('gpt5.plugins.custom') || '[]'); } catch { return []; } });
-  useEffect(() => { try { localStorage.setItem('gpt5.plugins.connected', JSON.stringify(connected)); } catch {} }, [connected]);
+  useEffect(() => { try { localStorage.removeItem('gpt5.plugins.connected'); } catch {} }, []);
   useEffect(() => { try { localStorage.setItem('gpt5.plugins.custom', JSON.stringify(customPlugins)); } catch {} }, [customPlugins]);
   const filt = (list: Plugin[]) => {
     const q = query.trim().toLowerCase();
@@ -254,7 +259,7 @@ export function PluginsPage({ ready = true }: { ready?: boolean }) {
       )}
       {selected && (
         <Modal title={selected.name} width={520} onClose={() => setSelected(null)}
-          footer={<><ModalButton onClick={() => setSelected(null)}>Cancel</ModalButton><ModalButton primary onClick={() => { setConnected((c) => ({ ...c, [selected.name]: !c[selected.name] })); setSelected(null); }}>{connected[selected.name] ? 'Disconnect' : 'Connect'}</ModalButton></>}>
+          footer={<><ModalButton onClick={() => setSelected(null)}>{connected[selected.name] ? 'Cancel' : 'Close'}</ModalButton>{connected[selected.name] ? <ModalButton primary onClick={() => { setConnected((c) => ({ ...c, [selected.name]: false })); setSelected(null); }}>Disconnect</ModalButton> : <ModalButton primary disabled onClick={() => {}}>Connect</ModalButton>}</>}>
           <div className="flex items-center gap-3">
             <span style={{ width: 48, height: 48, borderRadius: 10, background: selected.logo ? '#fff' : selected.bg, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
               {selected.logo ? <img src={`/plugins/${selected.logo}.svg`} alt="" width={28} height={28} /> : <span style={{ color: selected.fg, fontWeight: 700 }}>{selected.mark}</span>}
@@ -267,6 +272,11 @@ export function PluginsPage({ ready = true }: { ready?: boolean }) {
           <p style={{ marginTop: 16, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>
             Connecting lets ChatGPT read and act in {selected.name}. You can disconnect at any time.
           </p>
+          {!connected[selected.name] ? (
+            <p role="status" style={{ marginTop: 10, fontSize: 13, lineHeight: '19px', color: 'rgb(255, 179, 96)' }}>
+              OAuth is not configured in this local build, so no connection can be created.
+            </p>
+          ) : null}
         </Modal>
       )}
     </div>

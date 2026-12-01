@@ -58,8 +58,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-065 | Library | Text/PDF/image/file viewers | PASS | Prior flow test |
 | F-066 | Library | Loading skeleton | PARTIAL | Library skeleton exists; live plugin skeleton not captured |
 | F-067 | Plugins | Directory and categories | PASS | 19 categories / 114 rows |
-| F-068 | Plugins | Public / Personal tabs | PASS | 2026-12-01: empty state, Add plugin, connected list |
-| F-069 | Plugins | OAuth connection | PARTIAL | Connect state is local; no provider OAuth claim |
+| F-068 | Plugins | Public / Personal tabs | PASS | 2026-12-01: empty state, Add plugin, custom plugin visible |
+| F-069 | Plugins | OAuth connection | BLOCKED | Connect is disabled with an explicit OAuth-not-configured notice; no fake success |
 | F-070 | Projects | Create, open, rename, delete | PASS | Prior flow test |
 | F-071 | Projects | Project chat creation | PASS | 2026-12-01: URL becomes `/c/:id` |
 | F-072 | Projects | Project files | PASS | 2026-12-01: message attachments aggregated on project page |

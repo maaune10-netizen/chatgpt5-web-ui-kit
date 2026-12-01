@@ -10,7 +10,7 @@ Last reviewed: 2026-12-01.
 | GAP-002 | Live model streaming | No successful live provider comparison this pass | Client SSE path tested with a controlled stream |
 | GAP-003 | Image generation | No authorized image provider | Gallery and viewer work; generation is not claimed |
 | GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice mode send/TTS are wired in a secure context (HTTPS); HTTP shows a secure-page link. Realtime audio is still not claimed |
-| GAP-005 | Plugin OAuth | No provider authorization flow | Public directory and local Connected state only |
+| GAP-005 | Plugin OAuth | No provider authorization flow | Public directory works; Connect is disabled with an OAuth-not-configured notice, and legacy local Connected flags are discarded |
 
 ## Unfinished / partial
 
