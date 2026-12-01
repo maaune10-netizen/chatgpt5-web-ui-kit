@@ -38,6 +38,8 @@ Cloudflare and is not counted as tested.
 | Sidebar resize | PASS — drag 240→420, stored in localStorage; 600 clamps at 480; drag below 240 collapses to 52 |
 | Temporary chat entry | PASS — ghost icon on the empty home; inside threads the account menu carries Temporary chat; active mode shows ghost + title; API omitted sent message |
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |
+| Profile token tabs | PASS — daily/weekly/cumulative cells use different alpha values (0.16 → 0.46) and dated tooltips |
+| Location control | PASS — HTTP shows “Location must be enabled from the HTTPS page”; success persists `settings:location` |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
 | Voice mode send | PASS — typed turn stays open, sends to `/api/chat`, reply persists, state returns to Listening |

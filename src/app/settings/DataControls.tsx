@@ -45,7 +45,8 @@ function LinkRow({ title, hint, onClick }: { title: string; hint: string; onClic
 
 export default function DataControls({ view = null, onView }: { view?: string | null; onView?: (v: string | null) => void } = {}) {
   const [modal, setModal] = useState<null | 'shared' | 'archive' | 'delete' | 'cookie'>(null);
-  const [locOn, setLocOn] = useState(false);
+  const [locOn, setLocOn] = useState(() => { try { return localStorage.getItem('settings:location') === '1'; } catch { return false; } });
+  const [locMsg, setLocMsg] = useState('');
   const [shares, setShares] = useState<Array<{ token: string; createdAt: number; conversationId: string; title: string }>>([]);
   const [sharesLoading, setSharesLoading] = useState(false);
   const [sharesError, setSharesError] = useState('');
@@ -200,8 +201,18 @@ export default function DataControls({ view = null, onView }: { view?: string | 
             weather. <span style={{ color: "rgb(205,205,205)", textDecoration: "underline", cursor: "pointer" }}>Learn more</span>
           </>
         }
-        right={<Button onClick={() => { try { navigator.geolocation?.getCurrentPosition(() => setLocOn(true), () => {}); } catch {} }}>{locOn ? 'On' : 'Turn on'}</Button>}
+        right={<Button onClick={() => {
+          setLocMsg('');
+          if (!window.isSecureContext) { setLocMsg('Location must be enabled from the HTTPS page.'); return; }
+          try {
+            navigator.geolocation?.getCurrentPosition(() => {
+              setLocOn(true);
+              try { localStorage.setItem('settings:location', '1'); } catch {}
+            }, (err) => setLocMsg(err.code === 1 ? 'Location permission was denied.' : 'Location could not be determined.'), { timeout: 8000 });
+          } catch { setLocMsg('Location is not available in this browser.'); }
+        }}>{locOn ? 'On' : 'Turn on'}</Button>}
       />
+      {locMsg ? <p role="status" style={{ fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)', paddingBottom: 8 }}>{locMsg}</p> : null}
       <LinkRow
         title="App access to contact information"
         hint="Review which apps can receive your contact information"

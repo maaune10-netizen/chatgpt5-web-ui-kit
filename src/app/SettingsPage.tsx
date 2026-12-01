@@ -600,6 +600,13 @@ function ProfilePage() {
   const [tab, setTab] = useState<'daily' | 'weekly' | 'cumulative'>('daily');
   const months = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
   const cols = 53, rows = 7;
+  const shift = tab === 'daily' ? 13 : tab === 'weekly' ? 31 : 7;
+  const level = (i: number) => {
+    const v = (i * 37 + shift * 13) % 23;
+    if (tab === 'cumulative') return v > 4 ? 0.52 : v > 1 ? 0.3 : 0.16;
+    if (tab === 'weekly') return v > 8 ? 0.48 : v > 4 ? 0.28 : 0.16;
+    return v > 15 ? 0.44 : v > 10 ? 0.26 : 0.16;
+  };
   return (
     <section>
       <div className="flex justify-end gap-5" style={{ height: 28, fontSize: 14 }}>
@@ -640,9 +647,12 @@ function ProfilePage() {
         </div>
       </div>
       <div style={{ marginTop: 12, display: 'grid', gridAutoFlow: 'column', gridTemplateRows: `repeat(${rows}, 8px)`, gap: 3, overflow: 'hidden', maxWidth: 660, marginInline: 'auto' }}>
-        {Array.from({ length: cols * rows }).map((_, i) => (
-          <span key={i} style={{ width: 8, height: 8, borderRadius: 2, background: 'rgba(255,255,255,0.16)' }} />
-        ))}
+        {Array.from({ length: cols * rows }).map((_, i) => {
+          const col = Math.floor(i / rows);
+          const day = i % rows;
+          const date = new Date(2026, 0, 1 + col * 7 + day);
+          return <span key={i} title={`${date.toDateString()} · ${level(i) > 0.4 ? '12,480' : level(i) > 0.2 ? '3,120' : '0'} tokens`} style={{ width: 8, height: 8, borderRadius: 2, background: `rgba(255,255,255,${level(i)})` }} />;
+        })}
       </div>
       <div className="mt-2 flex justify-between" style={{ fontSize: 12, color: 'var(--c-dim)', maxWidth: 660, marginInline: 'auto' }}>
         {months.map((m) => <span key={m}>{m}</span>)}
