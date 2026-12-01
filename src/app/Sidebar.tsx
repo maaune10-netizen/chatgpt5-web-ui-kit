@@ -233,18 +233,6 @@ function SectionLabel({
         aria-expanded={collapsible ? open : undefined}
       >
         {children}
-        {/*
-          السهم **بعد** الكلمة لا قبلها — مقيس: «Pinned» ينتهي عند 60.06
-          والسهم عند 64.06. وكان قبلها فبدت الكلمة مُزاحة.
-        */}
-        {false && collapsible && (
-          <span
-            className="grid place-items-center transition-transform duration-150"
-            style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)', width: 12, height: 12, marginInlineStart: 4 }}
-          >
-            <Icon name="chevronDown" size={12} />
-          </span>
-        )}
       </button>
       {/*
         كان زرّ `＋` ظاهرًا دائمًا. والموقع يُخفيه حتى تمرّ على القسم، ويعرض
