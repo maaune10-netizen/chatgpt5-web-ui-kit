@@ -67,7 +67,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-074 | Profile | Profile page and token activity | PASS | Prior parity run |
 | F-075 | Search | Search chats modal and keyboard navigation | PASS | Prior parity run |
 | F-076 | Share | Conversation share/copy link and link management | PASS | Token API, `/s/:token` read-only page, revoke 404, clipboard fallback, Data controls list/revoke verified |
-| F-077 | Auth | Login modal and signed-out state | PARTIAL | Local auth only; email is validated/persisted, private routes gated, local account deletion works |
+| F-077 | Auth | Login modal and signed-out state | PARTIAL | Local auth only; modal and `/auth/login` share the form; email persists, private routes gated, local account deletion works |
 | F-078 | Settings | Settings sections and routed pages | PARTIAL | 23 captured sections; all settings buttons/inputs have handlers; empty-list searches respond; provider-backed controls stay local or disabled |
 | F-079 | Upgrade | Upgrade page | PASS | Prior visual pass |
 | F-080 | Persistence | Conversations and messages in SQLite | PASS | API round-trip test |
@@ -123,13 +123,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-130 | Settings | Empty-state search feedback | PASS | 2026-12-01: Passwords/Plugins/Code Review searches now update their empty-state text |
 | F-131 | Auth | Login email capture | PASS | 2026-12-01: Continue was disabled until a valid email; submitting stored `gpt5.email` and survived reload |
 | F-132 | Account | Local account deletion | PASS | 2026-12-01: `DELETE /api/account` wipes projects, chats, messages, files, shares, events; guarded by header; UI clears `gpt5.*`/`settings:*`, signs out, reloads; dialog fits 360/390 |
+| F-133 | Auth | Full `/auth/login` page | PASS | 2026-12-01: logo, 392px form, 52px social buttons, email/Continue, Try it first, footer; light/dark 0 axe at 1280/390/360; Try it first stays signed out, valid email signs in |
 
 ## Counts
 
-- PASS: 102
+- PASS: 103
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 114
+- Total registered: 115
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

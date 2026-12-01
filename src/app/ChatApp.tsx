@@ -24,6 +24,7 @@ import { ProfilePage } from './ProfilePage';
 import { SharedPage } from './SharedPage';
 import { copyText } from '../lib/clipboard';
 import { LoginModal, SearchModal, ShareModal } from './Modals';
+import { LoginPage } from './Auth';
 import { UpgradePage } from './Upgrade';
 import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
 import { GenUIContext, GenUIPanel, preloadGenUI } from './genui-shared';
@@ -77,6 +78,7 @@ export function ChatApp({
   const handle = account.username.replace('@', '');
   const { state } = store;
   const signedIn = state.signedIn;
+  const authPage = /^\/auth\/login\/?$/.test(location.pathname);
 
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('gpt5.sidebar.collapsed') === '1'; } catch { return false; } });
   const [voiceOpen, setVoiceOpen] = useState(false);
@@ -158,6 +160,10 @@ export function ChatApp({
     window.history.pushState({}, '', '/');
     setSettingsSection(null);
   }, []);
+  useEffect(() => {
+    if (signedIn && authPage) window.location.replace('/');
+  }, [signedIn, authPage]);
+
   useEffect(() => {
     const onPop = () => {
       setSettingsSection(settingsSectionFromPath());
@@ -781,6 +787,19 @@ export function ChatApp({
           )}
         </div>
       </div>
+    );
+  }
+
+  if (authPage) {
+    if (signedIn) return null;
+    return (
+      <LoginPage
+        onContinue={(email) => {
+          store.signIn(email);
+          window.location.href = '/';
+        }}
+        onTryIt={() => { window.location.href = '/'; }}
+      />
     );
   }
 

@@ -196,6 +196,7 @@ run.
 | Login modal scrolling | PASS — at 360×480 the inner panel is 406px tall with 478px content; Continue scrolls into view, no horizontal overflow |
 | Dialog accessible names | PASS — axe serious/critical 0 on the delete dialog and login overlay after adding `aria-labelledby`/`aria-label` |
 | Axe shell + settings | PASS — 0 violations at every severity on 23 settings routes (light) and 8 shell routes (light+dark); added the `main` landmark, a profile h1, a select name, and fixed NotBuilt contrast |
+| Full login page | PASS — `/auth/login` at 1280/390/360 light+dark: 0 axe, no horizontal overflow; social buttons at y212/278/344, Continue y533, Try it first y605; Try it first stayed signed out, valid email signed in |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |

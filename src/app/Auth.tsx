@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { C } from '../lib/tokens';
 
@@ -42,32 +42,38 @@ const SOCIAL: Array<{ label: string; icon: React.ReactNode }> = [
 
 export function AuthForm({
   onContinue,
+  onTryIt,
   variant = 'modal',
 }: {
   /** يُنادى حين يضغط المستخدم Continue أو أحد الأزرار الاجتماعية */
   onContinue: (email?: string) => void;
+  onTryIt?: () => void;
   variant?: 'modal' | 'page';
 }) {
   const page = variant === 'page';
   const [email, setEmail] = useState('');
+  const emailRef = useRef<HTMLInputElement>(null);
+  const Title = page ? 'h1' : 'h2';
   const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   return (
-    <div style={{ paddingInline: page ? 0 : 40, textAlign: 'center' }}>
-      <h2 style={{ fontSize: page ? 28 : 26, lineHeight: '34px', fontWeight: 500 }}>Log in or sign up</h2>
-      <p
-        style={{
-          fontSize: 14,
-          lineHeight: '20px',
-          color: C.muted,
-          marginTop: 8,
-          maxWidth: 340,
-          marginInline: 'auto',
-        }}
-      >
-        You’ll get smarter responses and can upload files, images, and more.
-      </p>
+    <div style={{ paddingInline: page ? 0 : 40, textAlign: 'center', ...(page ? { display: 'flex', flexDirection: 'column' as const, flex: 1 } : {}) }}>
+      <Title style={{ fontSize: page ? 28 : 26, lineHeight: '34px', fontWeight: 500 }}>Log in or sign up</Title>
+      {!page && (
+        <p
+          style={{
+            fontSize: 14,
+            lineHeight: '20px',
+            color: C.muted,
+            marginTop: 8,
+            maxWidth: 340,
+            marginInline: 'auto',
+          }}
+        >
+          You’ll get smarter responses and can upload files, images, and more.
+        </p>
+      )}
 
-      <div className="mt-6 flex flex-col gap-2.5" style={{ maxWidth: 368, marginInline: 'auto' }}>
+      <div className="mt-6 flex flex-col" style={{ width: '100%', maxWidth: page ? 392 : 368, marginInline: 'auto', gap: page ? 14 : 10 }}>
         {SOCIAL.map((s) => (
           <button
             key={s.label}
@@ -75,9 +81,9 @@ export function AuthForm({
             onClick={() => onContinue()}
             className="flex items-center justify-center gap-2.5 rounded-full transition-colors hover:bg-[var(--c-hover)]"
             style={{
-              height: 42,
+              height: page ? 52 : 42,
               border: `1px solid ${C.line}`,
-              fontSize: 14,
+              fontSize: page ? 16 : 14,
               fontWeight: 500,
               color: C.text,
             }}
@@ -89,16 +95,18 @@ export function AuthForm({
       </div>
 
       {/* فاصل `or` — خطّان ووسيط، كما في اللقطة */}
-      <div className="mx-auto mt-5 flex items-center gap-3" style={{ maxWidth: 368 }}>
+      <div className="mx-auto mt-5 flex items-center gap-3" style={{ maxWidth: page ? 392 : 368 }}>
         <span className="h-px flex-1" style={{ background: C.line }} />
         <span style={{ fontSize: 12, color: C.muted }}>or</span>
         <span className="h-px flex-1" style={{ background: C.line }} />
       </div>
 
-      <div className="mx-auto mt-5 flex flex-col gap-2.5" style={{ maxWidth: 368 }}>
+      <div className="flex flex-col" style={{ width: '100%', maxWidth: page ? 392 : 368, marginInline: 'auto', marginTop: page ? 28 : 20, gap: page ? 28 : 10 }}>
         <input
           type="email"
           autoComplete="email"
+          ref={emailRef}
+          required
           placeholder="Email address"
           aria-label="Email address"
           value={email}
@@ -114,10 +122,16 @@ export function AuthForm({
         />
         <button
           type="button"
-          disabled={!valid}
-          onClick={() => onContinue(email.trim())}
-          className="w-full rounded-full font-semibold transition-opacity hover:opacity-90 active:scale-[0.995] disabled:opacity-40"
-          style={{ height: 43, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 15 }}
+          onClick={() => {
+            if (!valid) {
+              emailRef.current?.focus();
+              emailRef.current?.reportValidity();
+              return;
+            }
+            onContinue(email.trim());
+          }}
+          className="w-full rounded-full font-semibold transition-opacity hover:opacity-90 active:scale-[0.995]"
+          style={{ height: page ? 52 : 43, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: page ? 16 : 15 }}
         >
           Continue
         </button>
@@ -127,13 +141,13 @@ export function AuthForm({
         <>
           <button
             type="button"
-            onClick={() => onContinue()}
+            onClick={onTryIt || (() => onContinue())}
             className="mt-5 underline transition-opacity hover:opacity-70"
             style={{ fontSize: 13, color: C.muted }}
           >
             Try it first
           </button>
-          <div className="mt-16 flex flex-col items-center gap-3">
+          <div className="flex flex-col items-center gap-3" style={{ marginTop: 'auto', paddingTop: 48 }}>
             <Icon name="chatgpt" size={26} style={{ color: C.muted }} />
             <p style={{ fontSize: 12, color: C.muted }}>
               <span className="underline">Terms of use</span>
@@ -144,5 +158,30 @@ export function AuthForm({
         </>
       )}
     </div>
+  );
+}
+
+
+/** صفحة `/auth/login` — من لقطة ٢١ أكتوبر: شعار أعلى اليسار ونموذج في الوسط. */
+export function LoginPage({
+  onContinue,
+  onTryIt,
+}: {
+  onContinue: (email?: string) => void;
+  onTryIt: () => void;
+}) {
+  return (
+    <main className="relative min-h-full" style={{ background: 'var(--c-body)', color: 'var(--c-text)' }}>
+      <a
+        href="/"
+        className="absolute inline-flex items-center"
+        style={{ top: 26, insetInlineStart: 30, fontSize: 26, lineHeight: '32px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--c-text)' }}
+      >
+        ChatGPT
+      </a>
+      <div className="mx-auto flex flex-col" style={{ width: 'min(392px, calc(100vw - 32px))', minHeight: '100dvh', padding: '154px 0 40px' }}>
+        <AuthForm variant="page" onContinue={onContinue} onTryIt={onTryIt} />
+      </div>
+    </main>
   );
 }
