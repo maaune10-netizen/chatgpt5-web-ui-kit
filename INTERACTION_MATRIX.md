@@ -62,6 +62,7 @@ Latest target run: 2026-12-01.
 | USAGE-002 | Settings → Usage → Analytics | Open Tool activity | Count tool runs from stored turns | Web search 1; Image generation 3 | PASS |
 | SET-001 | Settings → empty lists | Type in search | Show a filtered empty state | All three pages rendered “No … match “query”” | PASS |
 | AUTH-001 | Login modal | Type email, Continue | Validate and persist the email | Disabled → enabled; `gpt5.email` written; reload signed in | PASS |
+| ACCT-001 | Settings → Account | Type y, Delete account | Confirm and wipe the local account | Guard 400 without header; API counts + empty state; UI cleared keys and redirected `/` | PASS |
 | IMG-001 | Images → My images | Open tab | Show generated images only | 8 generated cards; uploaded sketch absent | PASS |
 | IMG-002 | Image card menu | Open chat | Jump to the image's conversation | URL `/c/c_mx4r78nc_gxmafz` | PASS |
 | IMG-003 | Image card menu | Regenerate | Create a new image from the saved prompt | Status shown; card count 8→9 with a mocked provider | PASS |

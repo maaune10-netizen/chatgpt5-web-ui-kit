@@ -122,13 +122,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-129 | Images | Open chat and regenerate | PASS | 2026-12-01: card menu showed Open chat → `/c/:id`; mocked Regenerate showed Creating image and added a card |
 | F-130 | Settings | Empty-state search feedback | PASS | 2026-12-01: Passwords/Plugins/Code Review searches now update their empty-state text |
 | F-131 | Auth | Login email capture | PASS | 2026-12-01: Continue was disabled until a valid email; submitting stored `gpt5.email` and survived reload |
+| F-132 | Account | Local account deletion | PASS | 2026-12-01: `DELETE /api/account` wipes projects, chats, messages, files, shares, events; guarded by header; UI clears `gpt5.*`/`settings:*`, signs out, and reloads |
 
 ## Counts
 
-- PASS: 101
+- PASS: 102
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 113
+- Total registered: 114
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

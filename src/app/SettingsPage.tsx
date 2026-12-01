@@ -408,6 +408,7 @@ function AccountDetails() {
   const [ageOpen, setAgeOpen] = useState(false);
   const [delText, setDelText] = useState('');
   const [delNotice, setDelNotice] = useState('');
+  const [deleting, setDeleting] = useState(false);
   useEffect(() => {
     document.body.style.overflow = editing || delOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -418,6 +419,28 @@ function AccountDetails() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [delOpen]);
+
+  const deleteAccount = async () => {
+    if (delText.trim() !== 'y' || deleting) return;
+    setDeleting(true);
+    setDelNotice('');
+    try {
+      const r = await fetch('/api/account', { method: 'DELETE', headers: { 'x-confirm-delete': 'account' } });
+      const data = await r.json().catch(() => ({} as { error?: { message?: string } }));
+      if (!r.ok) throw new Error(data?.error?.message || `HTTP ${r.status}`);
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+          const key = localStorage.key(i);
+          if (key && (key.startsWith('gpt5.') || key.startsWith('settings:'))) localStorage.removeItem(key);
+        }
+        localStorage.setItem('gpt5.signedIn', '0');
+      } catch { /* التخزين اختياري */ }
+      window.location.replace('/');
+    } catch (e) {
+      setDeleting(false);
+      setDelNotice(e instanceof Error ? e.message : 'Account deletion failed');
+    }
+  };
 
   const open = (k: EditKey) => { setDraft(k === 'username' ? vals.username.replace('@', '') : vals[k]); setEditing(k); };
   const valid = editing === 'username' ? /^[a-z0-9._-]{3,20}$/.test(draft) : editing === 'email' ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(draft) : true;
@@ -465,15 +488,16 @@ function AccountDetails() {
       {delOpen ? (
         <div
           role="presentation"
-          onMouseDown={(e) => { if (e.target === e.currentTarget) setDelOpen(false); }}
+          onMouseDown={(e) => { if (e.target === e.currentTarget && !deleting) setDelOpen(false); }}
           className="fixed inset-0 z-50 grid place-items-center"
           style={{ background: 'rgba(0,0,0,0.5)' }}
         >
           <div
             role="dialog"
             aria-modal="true"
+            aria-busy={deleting}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') { setDelOpen(false); return; }
+              if (e.key === 'Escape') { if (!deleting) setDelOpen(false); return; }
               if (e.key !== 'Tab') return;
               const f = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('button, input, a, select')).filter((x) => !x.hasAttribute('disabled'));
               if (!f.length) return;
@@ -485,7 +509,7 @@ function AccountDetails() {
           >
             <div className="flex items-start justify-between">
               <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Delete account—are you sure?</h2>
-              <button type="button" onClick={() => setDelOpen(false)} aria-label="Close dialog" style={{ width: 24, height: 24, display: 'grid', placeItems: 'center', borderRadius: 4 }}><X size={16} /></button>
+              <button type="button" disabled={deleting} onClick={() => setDelOpen(false)} aria-label="Close dialog" style={{ width: 24, height: 24, display: 'grid', placeItems: 'center', borderRadius: 4, opacity: deleting ? 0.5 : 1 }}><X size={16} /></button>
             </div>
             <ul style={{ marginTop: 12, paddingInlineStart: 20, fontSize: 14, lineHeight: '20px', listStyle: 'disc' }}>
               <li>Deleting your account is permanent and cannot be undone</li>
@@ -499,14 +523,15 @@ function AccountDetails() {
             <p style={{ marginTop: 16, fontSize: 14, lineHeight: '20px' }}>Please type y</p>
             <input
               value={delText}
+              disabled={deleting}
               onChange={(e) => setDelText(e.target.value)}
               aria-label="Type y to confirm"
               style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', background: 'var(--c-control)', color: 'var(--c-text)', fontSize: 14, padding: '0 10px' }}
             />
             {delNotice ? <p role="status" style={{ marginTop: 12, fontSize: 13, lineHeight: '19px', color: 'rgb(255, 179, 96)' }}>{delNotice}</p> : null}
             <div className="flex justify-end gap-2" style={{ marginTop: 48 }}>
-              <button type="button" onClick={() => setDelOpen(false)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 16 }}>Cancel</button>
-              <button type="button" disabled={delText.trim() !== 'y'} onClick={() => setDelNotice('Account deletion is not available in this local build. Your data was not deleted.')} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: delText.trim() === 'y' ? 'rgb(224,46,42)' : 'rgba(255,255,255,0.05)', color: delText.trim() === 'y' ? '#fff' : 'rgb(237,237,237)', fontSize: 16 }}>{delText.trim() === 'y' ? 'Delete account' : 'Locked'}</button>
+              <button type="button" disabled={deleting} onClick={() => setDelOpen(false)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 16, opacity: deleting ? 0.5 : 1 }}>Cancel</button>
+              <button type="button" disabled={delText.trim() !== 'y' || deleting} onClick={() => void deleteAccount()} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: delText.trim() === 'y' ? 'rgb(224,46,42)' : 'rgba(255,255,255,0.05)', color: delText.trim() === 'y' ? '#fff' : 'rgb(237,237,237)', fontSize: 16, opacity: deleting ? 0.7 : 1 }}>{deleting ? 'Deleting…' : delText.trim() === 'y' ? 'Delete account' : 'Locked'}</button>
             </div>
           </div>
         </div>

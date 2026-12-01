@@ -365,6 +365,41 @@ const server = createServer(async (req, res) => {
       });
     }
 
+    /* ===== حذف الحساب المحلي ===== */
+    if (path === '/api/account') {
+      if (req.method !== 'DELETE') return fail(res, 405, 'استعمل DELETE');
+      if (req.headers['x-confirm-delete'] !== 'account') return fail(res, 400, 'يتطلب تأكيد حذف الحساب');
+      const counts = {
+        projects: db.prepare('SELECT COUNT(*) c FROM projects').get().c,
+        conversations: db.prepare('SELECT COUNT(*) c FROM conversations').get().c,
+        messages: db.prepare('SELECT COUNT(*) c FROM messages').get().c,
+        files: db.prepare('SELECT COUNT(*) c FROM files').get().c,
+        shares: db.prepare('SELECT COUNT(*) c FROM shared_links').get().c,
+      };
+      const paths = db.prepare('SELECT path FROM files').all();
+      for (const r of paths) {
+        try {
+          const disk = join(FILES, basename(r.path));
+          if (existsSync(disk)) unlinkSync(disk);
+        } catch { /* الملف اختياري */ }
+      }
+      db.exec('BEGIN');
+      try {
+        db.prepare('DELETE FROM shared_links').run();
+        db.prepare('DELETE FROM messages').run();
+        db.prepare('DELETE FROM conversations').run();
+        db.prepare('DELETE FROM projects').run();
+        db.prepare('DELETE FROM files').run();
+        db.prepare('DELETE FROM events').run();
+        db.exec('COMMIT');
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+      log('account.delete', counts);
+      return send(res, 200, { ok: true, counts });
+    }
+
     /* ===== الحالة كاملة ===== */
     if (path === '/api/state') {
       return send(res, 200, {
