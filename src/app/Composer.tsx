@@ -3,6 +3,7 @@ import { LiveIcon } from './LiveIcon';
 import { Icon } from './Icon';
 import { Tip } from './ui';
 import { C, FONT, INPUT_SHADOW, L } from '../lib/tokens';
+import type { LibraryItem } from './store';
 
 /**
  * حدّ ما يُحوَّل إلى مرفق. أعلاه لا يدخل الصندوق.
@@ -30,7 +31,9 @@ export function Composer({
   onAttachText,
   onPasteImage,
   pendingImage,
+  pendingFiles,
   onClearPending,
+  onClearFile,
   tall,
   showDisclaimer = true,
   thinking,
@@ -52,7 +55,9 @@ export function Composer({
   onAttachText?: (text: string) => void;
   onPasteImage?: (dataUrl: string) => void;
   pendingImage?: string | null;
+  pendingFiles?: LibraryItem[];
   onClearPending?: () => void;
+  onClearFile?: (id: string) => void;
   /** الوضع غير المسجَّل: 768x102 لا 56 — من New Chat - Logged Out */
   tall?: boolean;
   showDisclaimer?: boolean;
@@ -177,7 +182,7 @@ export function Composer({
 
   /* المرفق النصّي يُرسل مع ما في الصندوق، والمرفق وحده يكفي للإرسال */
   const outgoing = [longText, value].filter((x) => x && x.trim()).join('\n\n');
-  const canSend = (outgoing.trim().length > 0 || !!pendingImage) && !streaming && !disabled;
+  const canSend = (outgoing.trim().length > 0 || !!pendingImage || !!pendingFiles?.length) && !streaming && !disabled;
 
   return (
     <div ref={boxRef} className="composer-root composer-width mx-auto w-full" data-variant={variant} data-dictating={dictating} style={{ position: 'relative' }}
@@ -203,6 +208,26 @@ export function Composer({
               <Icon name="close" size={12} />
             </button>
           </div>
+        </div>
+      ) : null}
+      {pendingFiles && pendingFiles.length > 0 ? (
+        <div className="flex flex-wrap gap-2" style={{ marginBottom: 8, paddingInline: 4 }}>
+          {pendingFiles.map((f) => (
+            <div
+              key={f.id}
+              className="flex min-w-0 items-center gap-2"
+              style={{ height: 48, maxWidth: 260, paddingInline: '10px 6px', borderRadius: 12, background: C.raised, border: `1px solid ${C.line}` }}
+            >
+              <Icon name="document" size={18} style={{ color: C.muted, flexShrink: 0 }} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate" style={{ fontSize: 13, lineHeight: '17px', color: C.text }}>{f.name}</span>
+                <span className="block" style={{ fontSize: 11, lineHeight: '15px', color: C.muted }}>{f.size < 1024 ? `${f.size} B` : `${(f.size / 1024).toFixed(f.size < 10240 ? 1 : 0)} KB`}</span>
+              </span>
+              <button type="button" aria-label={`Remove ${f.name}`} onClick={() => onClearFile?.(f.id)} className="grid h-6 w-6 shrink-0 place-items-center rounded-full hover:bg-white/10" style={{ color: C.muted }}>
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+          ))}
         </div>
       ) : null}
       <div

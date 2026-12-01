@@ -119,6 +119,7 @@ function addColumn(table, col, decl) {
 }
 addColumn('conversations', 'archived', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('conversations', 'sort_order', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('messages', 'files', 'TEXT');
 
 /*
  * نظّف المحادثات الفارغة المتروكة.
@@ -216,6 +217,7 @@ const msgOut = (r) => {
   error: r.error || undefined,
   stopped: !!r.stopped,
   image: r.image || undefined,
+  files: r.files ? JSON.parse(r.files) : undefined,
   model: r.model || undefined,
   createdAt: r.created_at,
   };
@@ -379,17 +381,21 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const mid = b.id || uid('m');
             db.prepare(
-              `INSERT INTO messages (id, conversation_id, role, content, reasoning, citations, error, stopped, image, model, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO messages (id, conversation_id, role, content, reasoning, citations, error, stopped, image, files, model, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             ).run(
               mid, id, b.role || 'user', b.content || '', b.reasoning || null,
               b.citations ? JSON.stringify(b.citations) : null, b.error || null,
-              b.stopped ? 1 : 0, b.image || null, b.model || null, now(),
+              b.stopped ? 1 : 0, b.image || null, b.files ? JSON.stringify(b.files) : null, b.model || null, now(),
             );
-            const first = db.prepare("SELECT content FROM messages WHERE conversation_id = ? AND role = 'user' ORDER BY created_at LIMIT 1").get(id);
+            const first = db.prepare("SELECT content, files FROM messages WHERE conversation_id = ? AND role = 'user' ORDER BY created_at LIMIT 1").get(id);
             const cur = db.prepare('SELECT title, temporary FROM conversations WHERE id = ?').get(id);
             if (cur && !cur.temporary && first && (cur.title === 'New chat' || cur.title === 'Temporary chat')) {
-              const t = first.content.replace(/\s+/g, ' ').trim();
+              let firstText = first.content || '';
+              if (!firstText.trim() && first.files) {
+                try { firstText = JSON.parse(first.files)?.[0]?.name || ''; } catch { firstText = ''; }
+              }
+              const t = firstText.replace(/\s+/g, ' ').trim();
               db.prepare('UPDATE conversations SET title = ? WHERE id = ?').run(t.length > 42 ? t.slice(0, 42) + '…' : t || 'New chat', id);
             }
             db.prepare('UPDATE conversations SET updated_at = ? WHERE id = ?').run(now(), id);

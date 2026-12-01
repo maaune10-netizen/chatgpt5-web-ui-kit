@@ -41,6 +41,8 @@ export interface Message {
   citations?: Citation[];
   model?: string;
   image?: string;
+  /** ملفات أُرفقت بالرسالة — تبقى بعد إعادة التحميل */
+  files?: LibraryItem[];
   /** استهلاك هذا الردّ من النموذج */
   usage?: MsgUsage;
 }
@@ -356,7 +358,8 @@ export function useStore() {
           const msgs = [...c.messages, full];
           const firstUser = msgs.find((x) => x.role === 'user');
           const t = c.title === 'New chat' || c.title === 'Temporary chat';
-          const title = t && firstUser ? firstUser.content.replace(/\s+/g, ' ').trim().slice(0, 42) : c.title;
+          const firstText = firstUser ? (firstUser.content.trim() || firstUser.files?.[0]?.name || '') : '';
+          const title = t && firstUser ? firstText.replace(/\s+/g, ' ').trim().slice(0, 42) : c.title;
           return { ...c, messages: msgs, title: c.temporary ? c.title : title, updatedAt: Date.now() };
         });
 
@@ -375,6 +378,7 @@ export function useStore() {
             role: m.role,
             content: m.content,
             image: m.image,
+            files: m.files,
             model: m.model,
           });
           return saved?.id || id;

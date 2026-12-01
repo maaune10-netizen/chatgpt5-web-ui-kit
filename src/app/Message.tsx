@@ -46,13 +46,34 @@ export function MessageRow({
               <img src={m.image} alt="" style={{ maxWidth: 320, maxHeight: 240, objectFit: 'cover', display: 'block' }} />
             </button>
           )}
-          <div
+          {m.files && m.files.length > 0 && (
+            <div className="mb-2 flex flex-wrap justify-end gap-2">
+              {m.files.map((f) => (
+                <a
+                  key={f.id}
+                  href={f.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  download={f.name}
+                  className="flex min-w-0 items-center gap-2 hover:brightness-110"
+                  style={{ height: 48, maxWidth: 260, paddingInline: '10px 12px', borderRadius: 12, background: 'var(--c-raised)', border: '1px solid var(--c-line)', color: C.text }}
+                >
+                  <Icon name="document" size={18} style={{ color: C.muted, flexShrink: 0 }} />
+                  <span className="min-w-0">
+                    <span className="block truncate" style={{ fontSize: 13, lineHeight: '17px' }}>{f.name}</span>
+                    <span className="block" style={{ fontSize: 11, lineHeight: '15px', color: C.muted }}>{f.size < 1024 ? `${f.size} B` : `${(f.size / 1024).toFixed(f.size < 10240 ? 1 : 0)} KB`}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
+          {m.content ? <div
             className="px-4"
             dir="auto"
             style={{ background: 'var(--c-user-bubble)', borderRadius: 22, paddingBlock: 10, fontSize: 16, lineHeight: '26px', color: 'var(--c-bubble-text)', whiteSpace: 'pre-wrap' }}
           >
             {m.content}
-          </div>
+          </div> : null}
           <div className="mt-1 flex justify-end gap-1 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100">
             <button type="button" aria-label="Copy message" onClick={() => { void navigator.clipboard.writeText(m.content); setCopied(true); window.setTimeout(() => setCopied(false), 1400); }} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10" style={{ color: copied ? 'rgb(74,222,128)' : C.muted }}>
               <Icon name="copy" size={16} />

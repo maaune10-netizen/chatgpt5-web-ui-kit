@@ -114,6 +114,7 @@ export function ChatApp({
 
   const [input, setInput] = useState('');
   const [pendingImage, setPendingImage] = useState<string | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<LibraryItem[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -215,12 +216,16 @@ export function ChatApp({
   const history = useCallback(
     (messages: Message[]): ChatMessage[] =>
       messages
-        .filter((m) => !m.error && (m.content || '').trim())
-        .map((m) =>
-          m.role === 'assistant' && m.reasoning
-            ? { role: m.role, content: m.content, reasoning_content: m.reasoning }
-            : { role: m.role, content: m.content },
-        ),
+        .filter((m) => !m.error && ((m.content || '').trim() || m.files?.length))
+        .map((m) => {
+          /* المرفق وحده لا نصّ له؛ يُعرَّف باسمه حتى يعرف النموذج أنه أُرسل. */
+          const content = (m.content || '').trim()
+            ? m.content
+            : `Attached file${m.files && m.files.length > 1 ? 's' : ''}: ${(m.files || []).map((f) => f.name).join(', ')}`;
+          return m.role === 'assistant' && m.reasoning
+            ? { role: m.role, content, reasoning_content: m.reasoning }
+            : { role: m.role, content };
+        }),
     [],
   );
 
@@ -335,7 +340,8 @@ export function ChatApp({
     async (text?: string, image?: string) => {
       const body = (text ?? input).trim();
       const img = image ?? pendingImage ?? undefined;
-      if (!body && !img) return;
+      const docs = pendingFiles;
+      if (!body && !img && docs.length === 0) return;
       /*
        * ابدأ تحميل حزمة العرض الآن، لا حين تصل الواجهة.
        * النموذج يفكّر ٥ ثوانٍ، والحزمة ١٢ ميجابايت في التطوير — فتحميلها
@@ -350,24 +356,29 @@ export function ChatApp({
       const convId = conv?.id ?? (await store.newChat());
       if (!conv?.id) { try { if (window.location.pathname !== `/c/${convId}`) window.history.pushState({}, '', `/c/${convId}`); } catch {} }
       const base = conv?.id ? conv.messages : [];
-      void store.addMessage(convId, { role: 'user', content: body, image: img });
+      void store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined });
       setPendingImage(null);
+      setPendingFiles([]);
       setInput('');
       try { localStorage.removeItem(draftKey(conv?.id)); } catch {}
       setStick(true);
       void run(convId, [...base, { id: 'tmp', role: 'user', content: body, createdAt: Date.now() }]);
     },
-    [conv, input, pendingImage, run, signedIn, store],
+    [conv, input, pendingImage, pendingFiles, run, signedIn, store],
   );
 
   const onAttach = async (files: File[]) => {
     let firstImage: string | undefined;
+    const uploaded: LibraryItem[] = [];
     for (const f of files) {
       const kind = f.type.startsWith('image/') ? 'image' : 'file';
       const saved = await store.uploadFile(f, f.name, kind);
-      if (kind === 'image' && saved?.url && !firstImage) firstImage = saved.url;
+      if (!saved) continue;
+      if (kind === 'image') { if (!firstImage) firstImage = saved.url; }
+      else uploaded.push(saved);
     }
     if (firstImage) setPendingImage(firstImage);
+    if (uploaded.length) setPendingFiles((prev) => [...prev, ...uploaded]);
   };
 
   /*
@@ -473,7 +484,9 @@ export function ChatApp({
       onAttachText={(t) => void attachText(t)}
       onPasteImage={pasteImage}
       pendingImage={pendingImage}
+      pendingFiles={pendingFiles}
       onClearPending={() => setPendingImage(null)}
+      onClearFile={(id) => setPendingFiles((prev) => prev.filter((f) => f.id !== id))}
       thinking={config.reasoningEffort}
       onThinking={(v: Config['reasoningEffort']) => setCfg({ ...config, reasoningEffort: v })}
     />
@@ -731,7 +744,9 @@ export function ChatApp({
               onAttachText={(t) => void attachText(t)}
               onPasteImage={pasteImage}
               pendingImage={pendingImage}
+              pendingFiles={pendingFiles}
               onClearPending={() => setPendingImage(null)}
+              onClearFile={(id) => setPendingFiles((prev) => prev.filter((f) => f.id !== id))}
               thinking={config.reasoningEffort}
               onThinking={(v: Config['reasoningEffort']) => setCfg({ ...config, reasoningEffort: v })}
             />
