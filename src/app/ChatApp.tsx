@@ -798,7 +798,7 @@ export function ChatApp({
           <button type="button" onClick={() => setLoginOpen(true)} className="rounded-full" style={{ marginTop: 20, height: 40, paddingInline: 24, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 600 }}>Log in</button>
           <button type="button" onClick={() => { window.location.href = '/'; }} className="rounded-full" style={{ marginTop: 10, display: 'block', width: '100%', height: 36, color: C.muted, fontSize: 13 }}>Back to start</button>
         </div>
-        {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onLogin={() => { store.signIn(); setLoginOpen(false); }} />}
+        {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onLogin={(email) => { store.signIn(email); setLoginOpen(false); }} />}
       </div>
     );
   }
@@ -1280,8 +1280,8 @@ export function ChatApp({
       {loginOpen && (
         <LoginModal
           onClose={() => setLoginOpen(false)}
-          onLogin={() => {
-            store.signIn();
+          onLogin={(email) => {
+            store.signIn(email);
             setLoginOpen(false);
           }}
         />

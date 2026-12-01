@@ -186,7 +186,7 @@ export function useStore() {
     view: (typeof location !== 'undefined' ? routeFromPath(location.pathname)?.view : null) ?? 'chat',
     viewArg: (typeof location !== 'undefined' ? routeFromPath(location.pathname)?.arg : null) ?? null,
     signedIn: typeof localStorage !== 'undefined' ? localStorage.getItem('gpt5.signedIn') !== '0' : true,
-    email: 'hello@interactionfaction.com',
+    email: (typeof localStorage !== 'undefined' ? localStorage.getItem('gpt5.email') : null) || 'hello@interactionfaction.com',
     temporary: false,
     tempConv: null,
     conversations: [],
@@ -704,6 +704,7 @@ export function useStore() {
         patch((s) => ({ ...s, signedIn: true, email }));
         try {
           localStorage.setItem('gpt5.signedIn', '1');
+          localStorage.setItem('gpt5.email', email);
         } catch {
           /* — */
         }

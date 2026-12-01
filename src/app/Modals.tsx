@@ -62,7 +62,7 @@ function Overlay({
  * ولا ترويسة مصوّرة: كان في نسختنا مستطيل ١٩٧ بكسل، وليس في التصميم.
  * والمحتوى كله من `AuthForm` — وهو نفس ما ستستعمله صفحة `/auth/login`.
  */
-export function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin: () => void }) {
+export function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin: (email?: string) => void }) {
   return (
     <Overlay onClose={onClose} width={448}>
       <div className="relative py-9">

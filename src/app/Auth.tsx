@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from './Icon';
 import { C } from '../lib/tokens';
 
@@ -44,10 +45,12 @@ export function AuthForm({
   variant = 'modal',
 }: {
   /** يُنادى حين يضغط المستخدم Continue أو أحد الأزرار الاجتماعية */
-  onContinue: () => void;
+  onContinue: (email?: string) => void;
   variant?: 'modal' | 'page';
 }) {
   const page = variant === 'page';
+  const [email, setEmail] = useState('');
+  const valid = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
   return (
     <div style={{ paddingInline: page ? 0 : 40, textAlign: 'center' }}>
       <h2 style={{ fontSize: page ? 28 : 26, lineHeight: '34px', fontWeight: 500 }}>Log in or sign up</h2>
@@ -69,7 +72,7 @@ export function AuthForm({
           <button
             key={s.label}
             type="button"
-            onClick={onContinue}
+            onClick={() => onContinue()}
             className="flex items-center justify-center gap-2.5 rounded-full transition-colors hover:bg-[var(--c-hover)]"
             style={{
               height: 42,
@@ -98,6 +101,8 @@ export function AuthForm({
           autoComplete="email"
           placeholder="Email address"
           aria-label="Email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           className="w-full rounded-full px-4 outline-none placeholder:text-[var(--c-placeholder)]"
           style={{
             height: 43,
@@ -109,8 +114,9 @@ export function AuthForm({
         />
         <button
           type="button"
-          onClick={onContinue}
-          className="w-full rounded-full font-semibold transition-opacity hover:opacity-90 active:scale-[0.995]"
+          disabled={!valid}
+          onClick={() => onContinue(email.trim())}
+          className="w-full rounded-full font-semibold transition-opacity hover:opacity-90 active:scale-[0.995] disabled:opacity-40"
           style={{ height: 43, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 15 }}
         >
           Continue
@@ -121,7 +127,7 @@ export function AuthForm({
         <>
           <button
             type="button"
-            onClick={onContinue}
+            onClick={() => onContinue()}
             className="mt-5 underline transition-opacity hover:opacity-70"
             style={{ fontSize: 13, color: C.muted }}
           >
