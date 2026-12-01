@@ -8,7 +8,7 @@ import { Modal, ModalButton } from './settings/Modal';
  *   العنوان الفرعي 18/26 · الشرح 14/20 · أيقونة الإيموجي 20
  */
 
-type Task = { emoji: string; title: string; body: string };
+type Task = { emoji: string; title: string; body: string; tz?: string; notify?: boolean };
 
 const PRESETS: Task[] = [
   { emoji: '💎', title: 'News updates', body: 'Send me a daily roundup of news on topics I care about.' },
@@ -31,6 +31,8 @@ export function Scheduled() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [freq, setFreq] = useState<'all' | 'daily' | 'weekly'>('all');
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [notifyOn, setNotifyOn] = useState(true);
+  const [tz, setTz] = useState(() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } });
   useEffect(() => {
     try { localStorage.setItem('gpt5.scheduled.tasks', JSON.stringify(custom)); } catch {}
   }, [custom]);
@@ -51,7 +53,7 @@ export function Scheduled() {
   const create = () => {
     const text = draft.trim();
     if (!text) return;
-    setCustom((c) => [{ emoji: '🗓️', title: text.slice(0, 24), body: text }, ...c]);
+    setCustom((c) => [{ emoji: '🗓️', title: text.slice(0, 24), body: text, tz, notify: notifyOn }, ...c]);
     setDraft('');
     setAddOpen(false);
   };
@@ -187,8 +189,16 @@ export function Scheduled() {
           </button>
           {advancedOpen && (
             <div style={{ marginTop: 8, padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.05)', fontSize: 13, lineHeight: '20px' }}>
-              <div className="flex justify-between gap-4"><span style={{ color: 'var(--c-muted)' }}>Time zone</span><span>{Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local'}</span></div>
-              <div className="flex justify-between gap-4" style={{ marginTop: 6 }}><span style={{ color: 'var(--c-muted)' }}>Notifications</span><span>On</span></div>
+              <label className="flex items-center justify-between gap-4">
+                <span style={{ color: 'var(--c-muted)' }}>Time zone</span>
+                <select value={tz} onChange={(e) => setTz(e.target.value)} aria-label="Time zone" style={{ maxWidth: 240, height: 28, borderRadius: 6, background: 'rgb(48,48,48)', color: 'var(--c-text)', fontSize: 13, paddingInline: 6 }}>
+                  {Array.from(new Set([tz, 'UTC', 'Asia/Riyadh', 'Europe/London', 'America/New_York'])).map((z) => <option key={z} value={z}>{z}</option>)}
+                </select>
+              </label>
+              <label className="flex items-center justify-between gap-4" style={{ marginTop: 6 }}>
+                <span style={{ color: 'var(--c-muted)' }}>Notifications</span>
+                <input type="checkbox" checked={notifyOn} onChange={(e) => setNotifyOn(e.target.checked)} aria-label="Task notifications" />
+              </label>
             </div>
           )}
         </Modal>

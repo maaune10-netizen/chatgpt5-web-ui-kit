@@ -22,7 +22,7 @@ Last reviewed: 2026-12-01.
 | GAP-017 | Accessibility | Axe: 0 serious/critical on 9 routes; names, focus traps, and menu roles fixed | Run a manual screen-reader pass and review moderate landmark findings |
 | GAP-018 | Account deletion | No account provider or deletion backend | UI explains the limitation and leaves data intact | Implement an authorized account-deletion flow |
 | GAP-019 | Plugin section disclosure | Now expands/collapses; exact live transition unknown | Compare timing and chevron behavior when reference is available |
-| GAP-020 | Scheduled Advanced | Now expands time zone/notification rows; values are local | Verify live options and bring them into task creation |
+| GAP-020 | Scheduled Advanced | Time zone select and notification toggle now persist on the task | Compare option lists with a live capture |
 
 ## Deliberate limitations
 
