@@ -17,6 +17,7 @@ Cloudflare and is not counted as tested.
 | API attachment round-trip (`curl`) | PASS — file JSON stored on message, title from filename |
 | UI file-only send (mock SSE) | PASS — chip, send, message card, reload persistence |
 | Temporary chat attachment | PASS — card shown, chat absent after reload |
+| Home layout (1280/950/390) | PASS — aside 340/240/259 drawer; composer 768×52, 640×52, 348; Free offer present; no console errors |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
 | Share API | PASS — create token, GET returns conversation/messages, revoke returns 404 |
