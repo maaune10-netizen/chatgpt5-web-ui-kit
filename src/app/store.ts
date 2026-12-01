@@ -564,10 +564,15 @@ export function useStore() {
             headers: { 'Content-Type': file.type || 'application/octet-stream' },
             body: file,
           });
+          if (!r.ok) {
+            const j = (await r.json().catch(() => null)) as { error?: { message?: string } } | null;
+            throw new Error(j?.error?.message || `HTTP ${r.status}`);
+          }
           const saved = (await r.json()) as LibraryItem;
           patch((s) => ({ ...s, files: s.files.map((f) => (f.id === tempId ? saved : f)) }));
           return saved;
         } catch (e) {
+          patch((s) => ({ ...s, files: s.files.filter((f) => f.id !== tempId) }));
           errors.current?.((e as Error).message);
           return null;
         }

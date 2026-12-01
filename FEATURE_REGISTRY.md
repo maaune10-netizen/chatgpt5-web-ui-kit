@@ -90,13 +90,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-097 | Tools | Work in a project | PASS | 2026-12-01: picker listed New project and `h`; picking `h` opened `/c/:id` with `project_id` set in SQLite |
 | F-098 | Clipboard | Copy on insecure HTTP | PASS | 2026-12-01: `navigator.clipboard` undefined and `isSecureContext` false on :5180; Copy still flipped to Copied via the execCommand fallback |
 | F-099 | Feedback | Message rating persistence | PASS | 2026-12-01: Good response wrote `feedback=up`; reload reopened the menu with a checkmark |
+| F-100 | Errors | Upload failure feedback | PASS | 2026-12-01: mocked 500 surfaced the server message in a toast, dropped the optimistic file; a real text upload still attached |
 
 ## Counts
 
-- PASS: 69
+- PASS: 70
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 81
+- Total registered: 82
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

@@ -158,6 +158,7 @@ run.
 | Project picker | PASS — listed New project and `h`; picking `h` opened a new chat with `project_id` in SQLite |
 | Clipboard fallback | PASS — `navigator.clipboard` undefined and `isSecureContext` false; Copy still showed Copied |
 | Message feedback | PASS — Good response persisted `feedback=up`; reload showed the checkmark |
+| Upload failure | PASS — mocked 500 showed the server message and removed the optimistic file; a real upload still attached |
 
 ## Not tested / blocked
 

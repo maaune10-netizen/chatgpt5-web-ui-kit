@@ -140,6 +140,7 @@ export function ChatApp({
   const [sketchOpen, setSketchOpen] = useState(false);
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [projectPickerOpen, setProjectPickerOpen] = useState(false);
+  const [errorToast, setErrorToast] = useState('');
   const [tool, setTool] = useState<'image' | 'search' | 'deep' | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
@@ -209,6 +210,7 @@ export function ChatApp({
   const [config, setConfig] = useState<Config>(loadConfig);
   const streamRef = useRef<ChatStream | null>(null);
   const imageAbortRef = useRef<AbortController | null>(null);
+  const toastTimer = useRef<number | undefined>(undefined);
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [stick, setStick] = useState(true);
@@ -566,6 +568,15 @@ export function ChatApp({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [store]);
+
+  useEffect(() => {
+    store.onError((message) => {
+      setErrorToast(message);
+      if (toastTimer.current) window.clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setErrorToast(''), 4500);
+    });
+    return () => { if (toastTimer.current) window.clearTimeout(toastTimer.current); };
   }, [store]);
 
   const setCfg = (c: Config) => {
@@ -1121,6 +1132,11 @@ export function ChatApp({
           onContinue={() => { setTempPromptOpen(false); void store.newChat(null, true); }}
         />
       )}
+      {errorToast ? (
+        <div role="alert" className="fixed left-1/2 z-[260] max-w-[min(520px,90vw)] -translate-x-1/2 rounded-xl px-4 py-3" style={{ bottom: 92, background: 'var(--c-menu-solid)', border: '1px solid color-mix(in srgb, var(--c-danger) 45%, var(--c-line))', color: 'var(--c-text)', fontSize: 14, lineHeight: '20px', boxShadow: '0 12px 32px rgba(0,0,0,0.45)' }}>
+          {errorToast}
+        </div>
+      ) : null}
     </div>
     </GenUIContext.Provider>
   );
