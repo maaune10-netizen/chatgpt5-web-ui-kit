@@ -1086,6 +1086,29 @@ export function ChatApp({
               </div>
             )}
 
+            {!stick && conv && conv.messages.length > 0 ? (
+              <button
+                type="button"
+                aria-label="Scroll to latest message"
+                onClick={() => {
+                  const el = scrollRef.current;
+                  if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+                  setStick(true);
+                }}
+                className="fixed z-30 grid h-9 w-9 place-items-center rounded-full transition-colors hover:brightness-110"
+                style={{
+                  bottom: 88,
+                  left: narrow ? '50%' : 'calc(var(--gpt5-sidebar-w, 240px) + (100vw - var(--gpt5-sidebar-w, 240px)) / 2)',
+                  transform: 'translateX(-50%)',
+                  background: 'var(--c-raised)',
+                  border: '1px solid var(--c-line)',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.35)',
+                  color: 'var(--c-text)',
+                }}
+              >
+                <Icon name="chevronDown" size={18} />
+              </button>
+            ) : null}
             <div className="shrink-0 px-6 pb-6 thread-composer" style={{ paddingTop: 8 }}>
               {composer}
             </div>

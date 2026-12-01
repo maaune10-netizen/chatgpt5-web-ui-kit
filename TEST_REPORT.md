@@ -174,6 +174,7 @@ run.
 | Attachment retry context | PASS — text-file context persisted and a retry still answered `BANANA-42` |
 | Search retry context | PASS — stored 3959 chars; retry cited Satya Nadella's Wikipedia page with 2 variants |
 | Error persistence | PASS — mocked chat 500 stored the error text and variant index; test row cleared afterward |
+| Scroll to latest | PASS — scrolling up showed the button; clicking it reached the bottom and hid the button at 1280 and 390 |
 
 ## Not tested / blocked
 
