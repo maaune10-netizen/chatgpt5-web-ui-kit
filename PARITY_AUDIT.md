@@ -46,10 +46,10 @@ checks below are direct browser measurements.
 | 34 | Business logic | PARTIAL | Attachments persist with extracted text; retries keep context and build variants; live model, Wikipedia search, and image generation run end to end |
 | 35 | State management | PASS | Store, optimistic messages, drafts, pending attachments, theme |
 | 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
-| 37 | API and data flow | PASS | Live `deepseek-v4.1-flash` stream returned `LIVE-CHECK-42` through `/api/chat` and the UI |
-| 38 | Persistence | PASS | Conversations, messages, message files, projects, library, drafts, settings |
-| 39 | User flows | PARTIAL | Core routes, attachments, variants, image generation, search, and deep research covered; OAuth and realtime voice remain external |
-| 40 | Edge cases | PARTIAL | File-only sends, context retry, variants, reloads, temporary chats, image abort, and provider 429/503 covered |
+| 37 | API and data flow | PASS | Live stream, multimodal images, and text/PDF/DOCX/XLSX/PPTX extraction reach the model through `/api/chat` |
+| 38 | Persistence | PASS | Conversations, variants, feedback, attachment context, files, projects, library, drafts, settings |
+| 39 | User flows | PARTIAL | Core routes, office attachments, variants, image generation, search, and deep research covered; OAuth and realtime voice remain external |
+| 40 | Edge cases | PARTIAL | File-only sends, office extraction, context retry, variants, reloads, provider errors, and image abort covered |
 
 ## Summary
 
