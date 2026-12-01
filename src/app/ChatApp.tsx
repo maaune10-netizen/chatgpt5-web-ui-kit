@@ -708,6 +708,33 @@ export function ChatApp({
 
   const shareTarget = useMemo(() => state.conversations.find((c) => c.id === shareFor) ?? null, [shareFor, state.conversations]);
 
+  const usageSummary = useMemo(() => {
+    let messages = 0, promptTokens = 0, completionTokens = 0, totalTokens = 0;
+    const byModel = new Map<string, { count: number; tokens: number }>();
+    for (const c of state.conversations) {
+      for (const m of c.messages) {
+        if (m.role !== 'assistant' || !m.usage) continue;
+        messages++;
+        const prompt = m.usage.prompt_tokens || 0;
+        const completion = m.usage.completion_tokens || 0;
+        const total = (m.usage as { total_tokens?: number }).total_tokens || prompt + completion;
+        promptTokens += prompt;
+        completionTokens += completion;
+        totalTokens += total;
+        const model = m.model || config.model || 'unknown';
+        const row = byModel.get(model) || { count: 0, tokens: 0 };
+        byModel.set(model, { count: row.count + 1, tokens: row.tokens + total });
+      }
+    }
+    return {
+      messages,
+      promptTokens,
+      completionTokens,
+      totalTokens,
+      byModel: [...byModel.entries()].map(([model, v]) => ({ model, ...v })).sort((a, b) => b.tokens - a.tokens),
+    };
+  }, [state.conversations, config.model]);
+
   /* أفعال الواجهة المولَّدة — ثابتة ما لم يتغيّر `send`، فلا يُعاد رسم الشجرة */
   const genuiActions = useMemo(
     () => ({ onSend: (t: string) => void send(t), onExpand: (code: string) => setCanvas(code) }),
@@ -780,6 +807,7 @@ export function ChatApp({
         theme={theme}
         onTheme={onTheme}
         archived={state.archived}
+        usage={usageSummary}
         onRestore={(id) => void store.archiveChat(id, false)}
         onDelete={(id) => void store.deleteChat(id)}
       />

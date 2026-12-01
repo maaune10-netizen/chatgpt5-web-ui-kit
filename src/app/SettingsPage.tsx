@@ -119,6 +119,14 @@ const SECTIONS: Record<string, { title: string; subtitle: string }> = {
 
 
 
+export type UsageSummary = {
+  messages: number;
+  promptTokens: number;
+  completionTokens: number;
+  totalTokens: number;
+  byModel: Array<{ model: string; count: number; tokens: number }>;
+};
+
 export function SettingsPage({
   section,
   onSection,
@@ -128,6 +136,7 @@ export function SettingsPage({
   theme,
   onTheme,
   archived = [],
+  usage,
   onRestore,
   onDelete,
 }: {
@@ -139,6 +148,7 @@ export function SettingsPage({
   theme: 'dark' | 'light' | 'auto';
   onTheme: (t: 'dark' | 'light' | 'auto') => void;
   archived?: Array<{ id: string; title: string; updatedAt: number }>;
+  usage?: UsageSummary;
   onRestore?: (id: string) => void;
   onDelete?: (id: string) => void;
 }) {
@@ -348,7 +358,7 @@ export function SettingsPage({
             ) : key === 'profile' ? (
               <ProfilePage />
             ) : key === 'usage' ? (
-              <UsagePage />
+              <UsagePage usage={usage} />
             ) : key === 'appearance' ? (
               <AppearancePage theme={theme} onTheme={onTheme} />
             ) : key === 'general' ? (
@@ -1109,7 +1119,7 @@ function KeyboardPage() {
   );
 }
 
-function UsagePage() {
+function UsagePage({ usage }: { usage?: UsageSummary }) {
   const [tab, setTab] = useState<'overview' | 'analytics'>('overview');
   const [resetTab, setResetTab] = useState<'available' | 'history'>('available');
   return (
@@ -1135,8 +1145,27 @@ function UsagePage() {
             </div>
             <span style={{ fontSize: 12, color: 'var(--c-dim)' }}>By feature</span>
           </div>
-          <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>Nov 24 – 30, 2026</p>
-          <div style={{ marginTop: 12, borderRadius: 12, background: 'var(--c-raised)', padding: 16, fontSize: 14, color: 'var(--c-muted)' }}>No usage recorded during this period</div>
+          <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>Recorded in this workspace</p>
+          {usage && usage.messages > 0 ? (
+            <>
+              <div style={{ marginTop: 12, borderRadius: 12, background: 'var(--c-raised)', padding: 16, fontSize: 14 }}>
+                <p>{usage.messages.toLocaleString()} assistant replies · {usage.totalTokens.toLocaleString()} tokens</p>
+                <p style={{ marginTop: 4, color: 'var(--c-muted)' }}>{usage.promptTokens.toLocaleString()} input · {usage.completionTokens.toLocaleString()} output</p>
+              </div>
+              {usage.byModel.length > 0 ? (
+                <div style={{ marginTop: 12 }}>
+                  {usage.byModel.map((row) => (
+                    <div key={row.model} className="flex items-center justify-between" style={{ borderTop: '1px solid var(--c-line)', paddingBlock: 10, fontSize: 14 }}>
+                      <span className="truncate">{row.model}</span>
+                      <span style={{ color: 'var(--c-muted)', whiteSpace: 'nowrap' }}>{row.count} · {row.tokens.toLocaleString()} tokens</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div style={{ marginTop: 12, borderRadius: 12, background: 'var(--c-raised)', padding: 16, fontSize: 14, color: 'var(--c-muted)' }}>No usage recorded yet</div>
+          )}
 
           <h2 style={{ marginTop: 28, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Plan usage history</h2>
           <div className="mt-2 flex justify-end gap-3" style={{ fontSize: 12, color: 'var(--c-dim)' }}><span>By feature</span><span>5-hour limits</span><span>Weekly limits</span></div>
@@ -1155,7 +1184,7 @@ function UsagePage() {
           <h2 style={{ marginTop: 28, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Messages</h2>
           <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Track the number of messages sent over time</p>
           <div className="mt-2 flex justify-end gap-2" style={{ fontSize: 12, color: 'var(--c-dim)' }}><span>By model</span><span>By surface</span></div>
-          <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>No messages during this period</p>
+          <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>{usage?.messages ? `${usage.messages.toLocaleString()} assistant replies recorded` : 'No messages recorded yet'}</p>
         </>
       ) : (
         <>

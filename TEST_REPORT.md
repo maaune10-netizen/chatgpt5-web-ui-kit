@@ -185,6 +185,7 @@ run.
 | Error retry | PASS — mocked 500 showed Try again; second mocked SSE recovered `RECOVERED`; image errors hid the button |
 | Upload progress | PASS — delayed upload showed the status/indeterminate bar, then attached; a 500 toast removed the chip |
 | Continue after stop | PASS — seeded stopped row; continuation appended into the same message and cleared Stopped |
+| Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 
 ## Not tested / blocked
 
