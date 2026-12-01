@@ -141,7 +141,7 @@ function parse(src: string): Block[] {
 /** التنسيق داخل السطر: **عريض** *مائل* `كود` [رابط](url) */
 function Inline({ text }: { text: string }) {
   const parts = useMemo(() => {
-    const re = /(\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*[^\s$])?\$|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+    const re = /(\$\$[^$]+\$\$|\$[^\s$](?:[^$\n]*[^\s$])?\$|!\[[^\]]*\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
     return text.split(re).filter((s) => s !== '');
   }, [text]);
 
@@ -166,6 +166,18 @@ function Inline({ text }: { text: string }) {
             >
               {p.slice(1, -1)}
             </code>
+          );
+        const image = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(p);
+        if (image)
+          return (
+            <img
+              key={i}
+              src={image[2]}
+              alt={image[1]}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              style={{ display: 'block', maxWidth: '100%', height: 'auto', borderRadius: 12, margin: '8px 0' }}
+            />
           );
         const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(p);
         if (link)

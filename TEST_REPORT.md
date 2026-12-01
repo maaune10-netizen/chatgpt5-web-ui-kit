@@ -164,6 +164,7 @@ run.
 | Text attachment context | PASS — `secret.txt` content reached the model; it answered `BANANA-42` |
 | Image attachment context | PASS — paper-boat JPEG reached the model; it answered `Boat` |
 | LaTeX rendering | PASS — `$$x^2 + y^2 = z^2$$` produced one KaTeX block, no errors |
+| Markdown image | PASS — seeded markdown image rendered with alt `paper boat` |
 
 ## Not tested / blocked
 
