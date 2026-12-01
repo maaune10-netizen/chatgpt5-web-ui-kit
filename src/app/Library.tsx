@@ -455,6 +455,9 @@ export function FileViewer({ item, onClose }: { item: LibraryItem; onClose: () =
 export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; projectId: string; onOpenChat: (id: string) => void }) {
   const project = store.state.projects.find((p) => p.id === projectId);
   const chats = store.state.conversations.filter((c) => c.projectId === projectId);
+  const projectFiles = Array.from(
+    new Map(chats.flatMap((c) => c.messages.flatMap((m) => m.files || [])).map((f) => [f.id, f])).values(),
+  );
   const [name, setName] = useState(project?.name ?? '');
   let meta: { icon?: string; color?: string } = {};
   try { meta = JSON.parse(localStorage.getItem('gpt5.projectMeta') || '{}')[projectId] || {}; } catch {}
@@ -520,7 +523,27 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
         <h3 className="mt-8 mb-2" style={{ fontSize: 13, color: C.dim }}>
           FILES
         </h3>
-        <p style={{ fontSize: 14, color: C.muted }}>Files you add in a project chat show up here.</p>
+        {projectFiles.length === 0 ? (
+          <p style={{ fontSize: 14, color: C.muted }}>Files you add in a project chat show up here.</p>
+        ) : (
+          <div className="space-y-1">
+            {projectFiles.map((f) => (
+              <a
+                key={f.id}
+                href={f.url}
+                download={f.name}
+                className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-white/[0.06]"
+                style={{ color: C.text }}
+              >
+                <Icon name="document" size={18} style={{ color: C.muted }} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate" style={{ fontSize: 14 }}>{f.name}</span>
+                  <span className="block" style={{ fontSize: 12, color: C.muted }}>{f.size < 1024 ? `${f.size} B` : `${(f.size / 1024).toFixed(f.size < 10240 ? 1 : 0)} KB`}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
 
         <button
           type="button"
