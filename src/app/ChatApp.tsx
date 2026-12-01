@@ -30,6 +30,7 @@ import { useAccount } from '../lib/accountStore';
 import { C, L } from '../lib/tokens';
 import { ChatStream, loadConfig, saveConfig, isConfigured, type Config, type ChatMessage } from '../lib/llm';
 import { exhaustedByThinking, type Usage } from '../lib/models';
+import { useMenuKeys } from '../lib/useMenuKeys';
 
 /**
  * يستخرج المصادر من نصّ الرد.
@@ -67,6 +68,7 @@ export function ChatApp({
   theme?: 'dark' | 'light' | 'auto';
   onTheme?: (t: 'dark' | 'light' | 'auto') => void;
 } = {}) {
+  useMenuKeys();
   const store = useStore();
   const account = useAccount();
   const handle = account.username.replace('@', '');

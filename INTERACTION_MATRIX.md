@@ -24,6 +24,7 @@ Latest target run: 2026-12-01.
 | SHELL-005 | Mobile 390 | Open drawer | Overlay drawer, scrim | Prior parity pass | PASS |
 | MENU-001 | Conversation row | Open three-dot | Context menu | Prior live-derived menu | PASS |
 | MENU-002 | Message | Open more menu | Context actions | Prior parity pass | PASS |
+| MENU-003 | Any `role=menu` | ArrowUp/Down, Home/End, Enter | Move focus and activate | Account: Try Plus→Personalization→Enter opened Personalization; Plus and chat menus focus items; Escape closes | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |
