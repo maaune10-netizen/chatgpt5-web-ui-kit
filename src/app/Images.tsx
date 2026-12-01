@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { Store } from './store';
 import { PageComposer } from './PageComposer';
 
 /*
@@ -57,10 +58,14 @@ function Tab({ label, active, onClick }: { label: string; active: boolean; onCli
   );
 }
 
-export function Images() {
+export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src: string, title: string) => void }) {
   const [tab, setTab] = useState<'trending' | 'templates' | 'mine'>('trending');
   const [prompt, setPrompt] = useState('');
   const cards = useMemo(() => (tab === 'templates' ? TEMPLATES : TRENDING), [tab]);
+  const mine = useMemo(
+    () => store.state.files.filter((f) => f.kind === 'image').sort((a, b) => b.createdAt - a.createdAt),
+    [store.state.files],
+  );
 
   return (
     <div className="h-full overflow-y-auto" style={{ paddingBottom: 96 }}>
@@ -73,10 +78,29 @@ export function Images() {
         </div>
 
         {tab === 'mine' ? (
-          <div className="flex flex-col items-center justify-center" style={{ minHeight: 420, textAlign: 'center' }}>
-            <p style={{ fontSize: 16, lineHeight: '26px', fontWeight: 500 }}>No images yet</p>
-            <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Images you create will appear here.</p>
-          </div>
+          mine.length === 0 ? (
+            <div className="flex flex-col items-center justify-center" style={{ minHeight: 420, textAlign: 'center' }}>
+              <p style={{ fontSize: 16, lineHeight: '26px', fontWeight: 500 }}>No images yet</p>
+              <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Images you create will appear here.</p>
+            </div>
+          ) : (
+            <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8 }}>
+              {mine.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => onOpenImage(f.url, f.name)}
+                  aria-label={f.name}
+                  className="group relative overflow-hidden text-start"
+                  style={{ aspectRatio: '4 / 5', borderRadius: 16, background: 'rgba(255,255,255,0.06)' }}
+                >
+                  <img src={f.url} alt={f.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.5), transparent 40%)' }} />
+                  <span style={{ position: 'absolute', insetInline: 12, bottom: 12, zIndex: 1, fontSize: 13, lineHeight: '18px', fontWeight: 500, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+                </button>
+              ))}
+            </div>
+          )
         ) : (
           <div
             style={{

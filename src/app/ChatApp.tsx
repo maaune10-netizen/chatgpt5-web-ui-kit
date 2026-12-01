@@ -750,7 +750,7 @@ export function ChatApp({
           <ProfilePage onEdit={() => openSettings('profile')} onOpenSidebar={() => setCollapsed(false)} />
         ) : state.view === 'images' ? (
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <Images />
+            <Images store={store} onOpenImage={(src, title) => setViewer({ src, title })} />
           </div>
         ) : state.view === 'scheduled' ? (
           <div className="min-h-0 flex-1 overflow-y-auto">

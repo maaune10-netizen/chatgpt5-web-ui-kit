@@ -236,6 +236,13 @@ export function Library({
 
 /** عارض الصور — خلفية سوداء، وإغلاق بالنقر خارجها أو Esc */
 export function ImageViewer({ src, title, onClose }: { src: string; title: string; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <div className="fixed inset-0 z-[150] flex flex-col bg-black/95" onClick={onClose}>
       <div className="flex items-center justify-between px-4 py-3" onClick={(e) => e.stopPropagation()}>
