@@ -40,7 +40,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-038 | Composer | Voice mode / orb | PARTIAL | Browser STT/TTS wired; typed/speech turn stays open and speaks; realtime provider not verified |
 | F-039 | Composer | Think toggle | PASS | Live computed style: `rgb(44,103,197)` at 10% |
 | F-040 | Composer | Model picker | PARTIAL | UI menu exists; no live provider comparison |
-| F-050 | Chat | Progressive streaming | PARTIAL | Client and mocked SSE verified; live provider not re-tested |
+| F-050 | Chat | Progressive streaming | PASS | Live opencode-go stream rendered `LIVE-CHECK-42` progressively in the thread |
 | F-051 | Chat | Stop generation and preserved text | PASS | Mock SSE test |
 | F-052 | Chat | Auto-scroll and reading-position hold | PASS | Prior parity run |
 | F-053 | Chat | Markdown rendering | PASS | Prior parity run |
@@ -78,16 +78,16 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
 | F-086 | Voice | Realtime conversation and TTS | PARTIAL | Web Speech STT + `speechSynthesis` TTS; authorized realtime provider still missing |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
-| F-088 | API | Live model response | BLOCKED | Live reference/provider comparison unavailable this pass |
+| F-088 | API | Live model response | PASS | Authorized opencode-go key returned a live chat completion through `/api/chat` and the UI |
 | F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
 | F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls; 0 serious/critical axe findings on 9 routes; manual screen-reader pass pending |
 
 ## Counts
 
-- PASS: 58
-- PARTIAL: 12
-- BLOCKED: 3
+- PASS: 60
+- PARTIAL: 11
+- BLOCKED: 2
 - NOT TESTED: 0
 - Total registered: 73
 

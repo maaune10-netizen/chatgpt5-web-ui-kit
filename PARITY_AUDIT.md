@@ -46,16 +46,16 @@ checks below are direct browser measurements.
 | 34 | Business logic | PARTIAL | Attachments now persist; full live provider/model comparison unavailable |
 | 35 | State management | PASS | Store, optimistic messages, drafts, pending attachments, theme |
 | 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
-| 37 | API and data flow | BLOCKED | Mock SSE verified; live model/reference request comparison not available |
+| 37 | API and data flow | PASS | Live `deepseek-v4.1-flash` stream returned `LIVE-CHECK-42` through `/api/chat` and the UI |
 | 38 | Persistence | PASS | Conversations, messages, message files, projects, library, drafts, settings |
 | 39 | User flows | PARTIAL | Core routes and attachments covered; image generation, OAuth, realtime voice remain external |
 | 40 | Edge cases | PARTIAL | File-only sends, reloads and temporary chats covered; cross-tab and provider failures remain |
 
 ## Summary
 
-- PASS: 35
+- PASS: 36
 - PARTIAL: 4
-- BLOCKED: 1
+- BLOCKED: 0
 - FAIL: 0
 - NOT TESTED: 0
 
