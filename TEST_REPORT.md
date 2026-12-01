@@ -160,6 +160,7 @@ run.
 | Message feedback | PASS — Good response persisted `feedback=up`; reload showed the checkmark |
 | Upload failure | PASS — mocked 500 showed the server message and removed the optimistic file; a real upload still attached |
 | Search failure | PASS — mocked 503 showed `Web search failed: search down` and cleared the chip |
+| Image failure | PASS — mocked 503 showed `image down` after fixing nested error parsing |
 
 ## Not tested / blocked
 

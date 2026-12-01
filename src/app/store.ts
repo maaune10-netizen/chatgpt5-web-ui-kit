@@ -598,7 +598,8 @@ export function useStore() {
         let data: unknown = null;
         try { data = JSON.parse(text); } catch { /* نصّ خام */ }
         if (!r.ok) {
-          const msg = (data as { error?: string } | null)?.error || text.slice(0, 200) || `HTTP ${r.status}`;
+          const err = (data as { error?: string | { message?: string } } | null)?.error;
+          const msg = (typeof err === 'string' ? err : err?.message) || text.slice(0, 200) || `HTTP ${r.status}`;
           throw new Error(msg);
         }
         const saved = data as LibraryItem;
