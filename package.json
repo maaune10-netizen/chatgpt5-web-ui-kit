@@ -14,7 +14,8 @@
     "openui:inspect": "node tools/openui-inspect.mjs",
     "openui:eval": "node tools/openui-eval.mjs --effort auto --fix-rules",
     "openui:loop": "node tools/loop-probe.mjs",
-    "links": "node tools/links.mjs"
+    "links": "node tools/links.mjs",
+    "smoke:api": "node tools/api-smoke.mjs"
   },
   "dependencies": {
     "@openuidev/react-lang": "^1.0.1",
