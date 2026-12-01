@@ -180,6 +180,7 @@ run.
 | Accessibility sweep | PASS — 26 routes ×2 themes + Library/Project/Sketch/viewer overlays: 0 serious/critical axe nodes |
 | PDF extraction | PASS — generated PDF stored 59 chars of context; model answered `PDF-777` |
 | DOCX extraction | PASS — generated DOCX reached the model; answer `DOCX-888` |
+| XLSX extraction | PASS — generated workbook reached the model; answer `XLSX-999` |
 
 ## Not tested / blocked
 

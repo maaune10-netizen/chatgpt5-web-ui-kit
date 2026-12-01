@@ -111,13 +111,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-118 | Theming | No dark flash and light contrast | PASS | 2026-12-01: boot script applies the theme before React; 26 routes ×2 themes ended with 0 serious/critical nodes |
 | F-119 | Attachments | PDF text extraction | PASS | 2026-12-01: uploaded a generated PDF; `pdfjs-dist` extracted 59 chars and the model answered `PDF-777` |
 | F-120 | Attachments | DOCX text extraction | PASS | 2026-12-01: generated DOCX reached the model through `mammoth`; answer `DOCX-888` |
+| F-121 | Attachments | XLSX text extraction | PASS | 2026-12-01: generated workbook reached the model through SheetJS; answer `XLSX-999` with 65 chars of context |
 
 ## Counts
 
-- PASS: 90
+- PASS: 91
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 102
+- Total registered: 103
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
