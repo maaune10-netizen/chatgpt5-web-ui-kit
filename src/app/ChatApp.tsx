@@ -344,14 +344,15 @@ export function ChatApp({
              *   • لا تفكير ولا نصّ — فالمشكلة في المزوّد
              */
             const spent = exhaustedByThinking(usage as Usage | undefined);
-            const content =
-              acc.trim() ||
-              (spent
-                ? 'Thinking used the entire output budget, so no answer was written. ' +
-                  'Raise Max output tokens, or set Thinking effort to Low or Off.'
-                : accReasoning
-                  ? ''
-                  : 'No response.');
+            const content = finish === 'stopped'
+              ? acc.trim()
+              : acc.trim() ||
+                (spent
+                  ? 'Thinking used the entire output budget, so no answer was written. ' +
+                    'Raise Max output tokens, or set Thinking effort to Low or Off.'
+                  : accReasoning
+                    ? ''
+                    : 'No response.');
             final = { content, citations: citationsFrom(content), stopped: finish === 'stopped' };
             store.patchMessage(convId, assistantId, (m) => ({
               ...m,
