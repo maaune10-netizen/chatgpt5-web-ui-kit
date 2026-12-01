@@ -65,7 +65,7 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
   const [prompt, setPrompt] = useState('');
   const cards = useMemo(() => (tab === 'templates' ? TEMPLATES : TRENDING), [tab]);
   const mine = useMemo(
-    () => store.state.files.filter((f) => f.kind === 'image').sort((a, b) => b.createdAt - a.createdAt),
+    () => store.state.files.filter((f) => f.kind === 'image' && f.source === 'generated').sort((a, b) => b.createdAt - a.createdAt),
     [store.state.files],
   );
   const [menu, setMenu] = useState<{ id: string; name: string; url: string; x: number; y: number } | null>(null);

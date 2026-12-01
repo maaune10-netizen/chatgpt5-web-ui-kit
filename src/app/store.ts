@@ -91,6 +91,7 @@ export interface LibraryItem {
   mime?: string;
   size: number;
   kind: 'image' | 'file';
+  source?: 'upload' | 'generated';
   url: string;
   createdAt: number;
 }

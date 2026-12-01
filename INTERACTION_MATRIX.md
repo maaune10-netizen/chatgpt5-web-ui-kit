@@ -60,6 +60,7 @@ Latest target run: 2026-12-01.
 | CONT-001 | Stopped message | Continue generating | Append without a new bubble | One assistant row: `Once upon a time there was a fox.`; Stopped cleared | PASS |
 | USAGE-001 | Settings → Usage → Analytics | Open tab | Show real workspace usage | 33 replies · 106,163 tokens; per-model row | PASS |
 | USAGE-002 | Settings → Usage → Analytics | Open Tool activity | Count tool runs from stored turns | Web search 1; Image generation 3 | PASS |
+| IMG-001 | Images → My images | Open tab | Show generated images only | 8 generated cards; uploaded sketch absent | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

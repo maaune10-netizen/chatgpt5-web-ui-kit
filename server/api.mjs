@@ -209,6 +209,19 @@ addColumn('messages', 'variants', 'TEXT');
 addColumn('messages', 'variant_index', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('messages', 'context', 'TEXT');
 addColumn('messages', 'error_kind', 'TEXT');
+addColumn('files', 'source', "TEXT NOT NULL DEFAULT 'upload'");
+try {
+  for (const row of db.prepare('SELECT image FROM messages WHERE image IS NOT NULL').all()) {
+    const m = /\/api\/files\/([^/?#]+)\/raw/.exec(String(row.image || ''));
+    if (m) db.prepare("UPDATE files SET source = 'generated' WHERE id = ? AND source = 'upload'").run(m[1]);
+  }
+  for (const row of db.prepare("SELECT detail FROM events WHERE kind = 'image.generate'").all()) {
+    try {
+      const id = JSON.parse(String(row.detail || '{}')).id;
+      if (id) db.prepare("UPDATE files SET source = 'generated' WHERE id = ? AND source = 'upload'").run(id);
+    } catch { /* تفصيل تالف */ }
+  }
+} catch { /* الترحيل اختياري */ }
 
 const log = (kind, detail) => {
   try {
@@ -278,6 +291,7 @@ const fileOut = (r) => ({
   mime: r.mime,
   size: r.size,
   kind: r.kind,
+  source: r.source || 'upload',
   url: `/api/files/${r.id}/raw`,
   createdAt: r.created_at,
 });
@@ -745,8 +759,8 @@ const server = createServer(async (req, res) => {
         const disk = join(FILES, fid + ext);
         writeFileSync(disk, buf);
         const name = (prompt.slice(0, 80).replace(/[\\/:*?"<>|]/g, ' ') || 'image') + ext;
-        db.prepare('INSERT INTO files (id, name, mime, size, path, kind, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
-          fid, name, mime, buf.length, disk, 'image', now(),
+        db.prepare('INSERT INTO files (id, name, mime, size, path, kind, source, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+          fid, name, mime, buf.length, disk, 'image', 'generated', now(),
         );
         log('image.generate', { id: fid, ms: now() - started, bytes: buf.length, prompt });
         return send(res, 201, fileOut(db.prepare('SELECT * FROM files WHERE id = ?').get(fid)));
