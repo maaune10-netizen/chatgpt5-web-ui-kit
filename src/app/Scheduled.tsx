@@ -125,21 +125,36 @@ export function Scheduled() {
             gap: 17,
           }}
         >
-          {list.map((t) => (
-            <button
-              key={t.title + t.body}
-              type="button"
-              onClick={() => { setDraft(t.body); setAddOpen(true); }}
-              className="text-start transition-colors hover:bg-white/[0.03]"
-              style={{ minHeight: 153, border: '1px dashed rgba(255,255,255,0.15)', borderRadius: 24, padding: 20, display: 'flex', gap: 12 }}
-            >
-              <span aria-hidden style={{ fontSize: 20, lineHeight: '24px', flex: 'none' }}>{t.emoji}</span>
-              <span className="min-w-0">
-                <span style={{ display: 'block', fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{t.title}</span>
-                <span style={{ display: 'block', fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{t.body}</span>
-              </span>
-            </button>
-          ))}
+          {list.map((t) => {
+            const own = custom.some((c) => c.title === t.title && c.body === t.body);
+            return (
+            <div key={t.title + t.body} className="group relative">
+              <button
+                type="button"
+                onClick={() => { setDraft(t.body); setAddOpen(true); }}
+                className="w-full text-start transition-colors hover:bg-white/[0.03]"
+                style={{ minHeight: 153, border: '1px dashed rgba(255,255,255,0.15)', borderRadius: 24, padding: 20, display: 'flex', gap: 12 }}
+              >
+                <span aria-hidden style={{ fontSize: 20, lineHeight: '24px', flex: 'none' }}>{t.emoji}</span>
+                <span className="min-w-0">
+                  <span style={{ display: 'block', fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>{t.title}</span>
+                  <span style={{ display: 'block', fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>{t.body}</span>
+                </span>
+              </button>
+              {own && (
+                <button
+                  type="button"
+                  aria-label={`Delete ${t.title}`}
+                  onClick={() => setCustom((c) => c.filter((x) => !(x.title === t.title && x.body === t.body)))}
+                  className="absolute end-2 top-2 grid h-7 w-7 place-items-center rounded-full opacity-0 transition-opacity hover:bg-white/10 group-hover:opacity-100 focus:opacity-100"
+                  style={{ color: 'var(--c-muted)', fontSize: 18, lineHeight: 1 }}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            );
+          })}
         </div>
       </div>
 
