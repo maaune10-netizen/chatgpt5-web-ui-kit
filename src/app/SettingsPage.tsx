@@ -559,7 +559,9 @@ function AccountDetails() {
               else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             }}
             style={{
-              width: editing === 'username' ? 480 : 520,
+              width: editing === 'username' ? 'min(480px, calc(100vw - 32px))' : 'min(520px, calc(100vw - 32px))',
+              maxHeight: 'calc(100dvh - 32px)',
+              overflowY: 'auto',
               borderRadius: 24,
               background: 'var(--c-modal)',
               color: 'var(--c-text)',
