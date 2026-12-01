@@ -13,7 +13,7 @@ Last reviewed: 2026-12-01.
 | GAP-021 | General web search | Bing RSS returned unrelated cached results when probed; DDG/Brave blocked automated access | Web search uses the Wikipedia API, so current-events and non-encyclopedic queries are limited; the answer cites real Wikipedia URLs |
 | GAP-023 | Multi-user isolation | Local single-account build with no identity provider | SQLite rows are not partitioned by user; local logout only hides the UI |
 | GAP-024 | Image editing / variations | The public provider exposes text-to-image only | Generated images can be opened, downloaded, copied, or deleted; no image-to-image edit is claimed |
-| GAP-025 | Office text extraction | No local DOCX/XLSX extractor | PDF and text files reach the model; Office files remain named attachments |
+| GAP-025 | XLSX/PPTX text extraction | No local spreadsheet/presentation extractor | Text, PDF, and DOCX files reach the model; XLSX/PPTX remain named attachments |
 
 ## Unfinished / partial
 

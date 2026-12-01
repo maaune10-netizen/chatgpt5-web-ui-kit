@@ -50,6 +50,7 @@ Latest target run: 2026-12-01.
 | SCROLL-001 | Thread | Scroll up, click latest | Return to the newest message | Button appeared; click moved to the bottom and hid it at 1280 and 390 | PASS |
 | A11Y-001 | Theme + routes | Light/dark sweep | No serious/critical WCAG nodes | 26 routes ×2 and 4 overlays: 0 serious/critical | PASS |
 | ATT-004 | Composer → PDF | Upload, ask for its code | Extract PDF text into the turn | 59 chars stored; answer `PDF-777` | PASS |
+| ATT-005 | Composer → DOCX | Upload, ask for its code | Extract DOCX text into the turn | Answer `DOCX-888` | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |
