@@ -69,6 +69,18 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
     [store.state.files],
   );
   const [menu, setMenu] = useState<{ id: string; name: string; url: string; x: number; y: number; chatId: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenu(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
   const [copied, setCopied] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -220,7 +232,7 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
             className="fixed z-[71] overflow-hidden rounded-xl p-1"
             style={{
               left: Math.max(8, Math.min(menu.x - 180, (typeof window !== 'undefined' ? window.innerWidth : 1280) - 190)),
-              top: Math.min(menu.y, (typeof window !== 'undefined' ? window.innerHeight : 900) - 130),
+              top: Math.max(8, Math.min(menu.y, (typeof window !== 'undefined' ? window.innerHeight : 900) - 190)),
               width: 180,
               background: 'var(--c-menu-solid)',
               border: '1px solid var(--c-line)',
