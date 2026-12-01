@@ -67,6 +67,8 @@ Latest target run: 2026-12-01.
 | LOAD-001 | Plugins | Open while state loads | Show skeleton, then directory | `aria-busy` visible at 500ms; content at 2.3s | PASS |
 | HOME-001 | Home | Toggle Think | Suggestions hide/show | off: 1 block; on: 0; off again: 1 | PASS |
 | CHAT-005 | Thread user message | Edit | Restore draft, truncate later | Composer filled; assistant count 0; new answer appears | PASS |
+| CHAT-006 | Assistant message | Retry | Regenerate response | New streamed answer appears | PASS |
+| CHAT-007 | Assistant message | Branch in new chat | Copy thread and open it | URL `/c/:id`, 2 messages rendered | PASS |
 | MENU-004 | Sidebar chat row | Delete | Confirm then delete | `Confirm delete` appears; API 404 after | PASS |
 | SCHED-003 | Scheduled | Create task then reload | Persist custom task | Task still visible after reload | PASS |
 | MENU-005 | Sidebar chat row | Move to project | Assign project | API `projectId` matches selected project | PASS |

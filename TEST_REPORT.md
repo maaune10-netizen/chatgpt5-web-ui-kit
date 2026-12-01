@@ -89,6 +89,7 @@ run.
 | Tab focus sync | PASS — conversation created in another request appears after focus |
 | Scheduled delete | PASS — custom task disappears and stays gone after reload |
 | Message edit | PASS — restores text, removes later messages, new response streams |
+| Retry / branch | PASS — Retry streams again; Branch opens `/c/:id` with copied messages |
 
 ## Not tested / blocked
 
