@@ -208,6 +208,7 @@ addColumn('messages', 'feedback', 'TEXT');
 addColumn('messages', 'variants', 'TEXT');
 addColumn('messages', 'variant_index', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('messages', 'context', 'TEXT');
+addColumn('messages', 'error_kind', 'TEXT');
 
 const log = (kind, detail) => {
   try {
@@ -258,6 +259,7 @@ const msgOut = (r) => {
   usage: r.usage ? JSON.parse(r.usage) : undefined,
   citations: r.citations ? JSON.parse(r.citations) : undefined,
   error: r.error || undefined,
+  errorKind: r.error_kind || undefined,
   stopped: !!r.stopped,
   feedback: r.feedback || undefined,
   context: r.context || undefined,
@@ -434,11 +436,11 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const mid = b.id || uid('m');
             db.prepare(
-              `INSERT INTO messages (id, conversation_id, role, content, reasoning, citations, error, stopped, image, files, context, model, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO messages (id, conversation_id, role, content, reasoning, citations, error, error_kind, stopped, image, files, context, model, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             ).run(
               mid, id, b.role || 'user', b.content || '', b.reasoning || null,
-              b.citations ? JSON.stringify(b.citations) : null, b.error || null,
+              b.citations ? JSON.stringify(b.citations) : null, b.error || null, b.errorKind || null,
               b.stopped ? 1 : 0, b.image || null, b.files ? JSON.stringify(b.files) : null,
               b.context || null, b.model || null, now(),
             );
@@ -465,7 +467,7 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const sets = [];
             const vals = [];
-            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['image', 'image'], ['feedback', 'feedback'], ['context', 'context']]) {
+            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['errorKind', 'error_kind'], ['image', 'image'], ['feedback', 'feedback'], ['context', 'context']]) {
               if (k in b) { sets.push(`${col} = ?`); vals.push(b[k] ?? null); }
             }
             if ('stopped' in b) { sets.push('stopped = ?'); vals.push(b.stopped ? 1 : 0); }

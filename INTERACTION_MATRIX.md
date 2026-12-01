@@ -53,6 +53,8 @@ Latest target run: 2026-12-01.
 | ATT-005 | Composer → DOCX | Upload, ask for its code | Extract DOCX text into the turn | Answer `DOCX-888` | PASS |
 | ATT-006 | Composer → XLSX | Upload, ask for its code | Extract sheet rows into the turn | 65 chars; answer `XLSX-999` | PASS |
 | ATT-007 | Composer → PPTX | Upload, ask for its code | Extract slide text into the turn | 110 chars; answer `PPTX-321` | PASS |
+| ERR-005 | Error card | Try again | Retry a failed chat | First call 500; second SSE recovered `RECOVERED` | PASS |
+| ERR-006 | Image error card | Inspect | Hide unsafe retry | Image 503 card had no Try again button | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

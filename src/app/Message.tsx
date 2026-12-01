@@ -130,6 +130,11 @@ export function MessageRow({
         <div className="my-2 rounded-xl px-4 py-3" style={{ background: 'color-mix(in srgb, var(--c-danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--c-danger) 30%, transparent)' }} title={m.error}>
           <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-text)' }}>Something went wrong while generating a response.</p>
           <p style={{ marginTop: 2, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)', overflowWrap: 'anywhere' }}>{m.error}</p>
+          {!m.errorKind && onRetry ? (
+            <button type="button" onClick={onRetry} className="mt-2 rounded-full px-3 font-medium" style={{ height: 30, fontSize: 13, background: 'var(--c-active)', color: 'var(--c-text)' }}>
+              Try again
+            </button>
+          ) : null}
         </div>
       ) : (
         <>

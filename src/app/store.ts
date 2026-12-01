@@ -48,6 +48,7 @@ export interface Message {
   createdAt: number;
   streaming?: boolean;
   error?: string;
+  errorKind?: 'chat' | 'search' | 'image';
   stopped?: boolean;
   citations?: Citation[];
   model?: string;
@@ -436,6 +437,7 @@ export function useStore() {
             image: m.image,
             files: m.files,
             context: m.context,
+            errorKind: m.errorKind,
             model: m.model,
           });
           return saved?.id || id;
@@ -474,6 +476,7 @@ export function useStore() {
             content: m.content,
             reasoning: m.reasoning ?? null,
             error: m.error ?? null,
+            errorKind: m.errorKind ?? null,
             stopped: !!m.stopped,
             citations: m.citations ?? null,
             usage: m.usage ?? null,

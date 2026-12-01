@@ -536,8 +536,8 @@ export function ChatApp({
           if (aborted) {
             await store.removeMessagesFrom(convId, assistantId);
           } else {
-            store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, error: (e as Error).message }));
-            void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', error: (e as Error).message, createdAt: Date.now() });
+            store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, error: (e as Error).message, errorKind: 'image' }));
+            void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', error: (e as Error).message, errorKind: 'image', createdAt: Date.now() });
           }
         } finally {
           if (imageAbortRef.current === ac) imageAbortRef.current = null;
@@ -559,7 +559,7 @@ export function ChatApp({
           await store.setMessageContext(convId, userId, fullContext);
         } catch (e) {
           setTool(null);
-          await store.addMessage(convId, { role: 'assistant', content: '', error: `Web search failed: ${(e as Error).message}`, model: config.model });
+          await store.addMessage(convId, { role: 'assistant', content: '', error: `Web search failed: ${(e as Error).message}`, errorKind: 'search', model: config.model });
           return;
         }
       }

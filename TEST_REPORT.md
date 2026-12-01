@@ -182,6 +182,7 @@ run.
 | DOCX extraction | PASS — generated DOCX reached the model; answer `DOCX-888` |
 | XLSX extraction | PASS — generated workbook reached the model; answer `XLSX-999` |
 | PPTX extraction | PASS — generated deck reached the model; answer `PPTX-321` |
+| Error retry | PASS — mocked 500 showed Try again; second mocked SSE recovered `RECOVERED`; image errors hid the button |
 
 ## Not tested / blocked
 
