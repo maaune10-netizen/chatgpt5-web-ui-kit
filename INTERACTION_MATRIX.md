@@ -46,6 +46,7 @@ Latest target run: 2026-12-01.
 | TOOL-008 | Composer → Web search (Arabic) | Arabic query | Search Arabic Wikipedia and answer in Arabic | «عاصمة اليابان هي طوكيو» with two Arabic sources | PASS |
 | VAR-001 | Assistant message | Retry, Previous, Next, reload | Keep old answer as a version and switch | `2/2`; Previous `1/2`; reload kept both | PASS |
 | ATT-003 | Text file | Send, retry | Retry still sees the file | `code.txt` row stored; retry answered `BANANA-42` | PASS |
+| VAR-002 | Web-search answer | Retry | Reuse stored search context | 3959-char context; retry cited the Wikipedia source and showed `2/2` | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

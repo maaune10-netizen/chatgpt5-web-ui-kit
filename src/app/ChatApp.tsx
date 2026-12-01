@@ -273,7 +273,7 @@ export function ChatApp({
               ? 'Attached image'
               : `Attached file${m.files && m.files.length > 1 ? 's' : ''}: ${(m.files || []).map((f) => f.name).join(', ')}`;
           const withContext = m.role === 'user' && m.context
-            ? `${text}\n\nAttached document contents:\n${m.context}`
+            ? `${text}\n\nContext:\n${m.context}`
             : text;
           const content = m.role === 'user' && m.image
             ? [{ type: 'text' as const, text: withContext }, { type: 'image_url' as const, image_url: { url: m.image } }]
@@ -492,7 +492,7 @@ export function ChatApp({
        * `addMessage` للمساعد يسبقها أحيانًا في قاعدة البيانات، فيظهر
        * الردّ فوق السؤال بعد إعادة التحميل.
        */
-      await store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined, context: docContext || undefined });
+      const userId = await store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined, context: docContext || undefined });
       setPendingImage(null);
       setPendingFiles([]);
       setInput('');
@@ -523,7 +523,6 @@ export function ChatApp({
         }
         return;
       }
-      let webContext: Message[] = [];
       if (tool === 'search' || tool === 'deep') {
         try {
           const r = await fetch('/api/search?q=' + encodeURIComponent(body));
@@ -532,12 +531,10 @@ export function ChatApp({
           const results = (data.results || []).filter((x) => x.title && x.url);
           if (!results.length) throw new Error('لم تُرجع خدمة البحث نتائج');
           const lines = results.map((x, i) => `${i + 1}. ${x.title}\n${x.url}\n${x.snippet}`).join('\n\n');
-          webContext = [{
-            id: 'tmp-web',
-            role: 'system',
-            content: `Search results for "${body}" from Wikipedia (${new Date().toISOString().slice(0, 10)}):\n\n${lines}\n\nUse these results as the factual basis of the answer and cite the source URLs. If the results do not answer the question, say so instead of inventing facts.${tool === 'deep' ? ' Write a detailed, well-structured research report with sections and a short list of sources.' : ''}`,
-            createdAt: Date.now(),
-          }];
+          const searchContext = `Web search results for "${body}" from Wikipedia (${new Date().toISOString().slice(0, 10)}):\n\n${lines}\n\nUse these results as the factual basis of the answer and cite the source URLs. If the results do not answer the question, say so instead of inventing facts.${tool === 'deep' ? ' Write a detailed, well-structured research report with sections and a short list of sources.' : ''}`;
+          const fullContext = [docContext, searchContext].filter(Boolean).join('\n\n');
+          userMsg.context = fullContext;
+          await store.setMessageContext(convId, userId, fullContext);
         } catch (e) {
           setTool(null);
           await store.addMessage(convId, { role: 'assistant', content: '', error: `Web search failed: ${(e as Error).message}`, model: config.model });
@@ -545,7 +542,7 @@ export function ChatApp({
         }
       }
       setTool(null);
-      void run(convId, [...base, userMsg, ...webContext]);
+      void run(convId, [...base, userMsg]);
     },
     [conv, input, pendingImage, pendingFiles, run, signedIn, store, tool, config.model],
   );

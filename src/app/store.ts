@@ -485,6 +485,15 @@ export function useStore() {
         }
       },
 
+      async setMessageContext(convId: string, msgId: string, context: string) {
+        patchMessage(convId, msgId, (m) => ({ ...m, context }));
+        try {
+          await req('PATCH', `/conversations/${convId}/messages/${msgId}`, { context });
+        } catch (e) {
+          errors.current?.((e as Error).message);
+        }
+      },
+
       async saveVariants(convId: string, msgId: string, variants: MessageVariant[], variantIndex: number) {
         patchMessage(convId, msgId, (m) => ({ ...m, variants, variantIndex }));
         try {
