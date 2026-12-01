@@ -97,13 +97,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-104 | Attachments | Image understanding | PASS | 2026-12-01: uploaded the paper-boat JPEG with no text; the model answered `Boat` |
 | F-105 | Rendering | LaTeX math | PASS | 2026-12-01: `$$x^2 + y^2 = z^2$$` rendered as one KaTeX block |
 | F-106 | Rendering | Markdown images | PASS | 2026-12-01: seeded `![paper boat](…)`; the assistant row rendered one image with alt `paper boat` |
+| F-107 | Tools | Arabic web search | PASS | 2026-12-01: Arabic query answered «عاصمة اليابان هي طوكيو» with two Arabic Wikipedia sources |
 
 ## Counts
 
-- PASS: 76
+- PASS: 77
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 88
+- Total registered: 89
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

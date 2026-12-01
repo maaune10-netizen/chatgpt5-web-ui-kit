@@ -43,6 +43,7 @@ Latest target run: 2026-12-01.
 | ATT-002 | Composer → image | Upload, ask what it is | Send image data to the model | Model replied `Boat` for the paper-boat JPEG | PASS |
 | RICH-001 | Assistant message | `$$…$$` | Render a display equation | One `.katex` element; formula visible | PASS |
 | RICH-002 | Assistant message | `![alt](url)` | Render inline markdown image | One image with alt `paper boat` | PASS |
+| TOOL-008 | Composer → Web search (Arabic) | Arabic query | Search Arabic Wikipedia and answer in Arabic | «عاصمة اليابان هي طوكيو» with two Arabic sources | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

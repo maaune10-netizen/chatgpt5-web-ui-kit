@@ -165,6 +165,7 @@ run.
 | Image attachment context | PASS — paper-boat JPEG reached the model; it answered `Boat` |
 | LaTeX rendering | PASS — `$$x^2 + y^2 = z^2$$` produced one KaTeX block, no errors |
 | Markdown image | PASS — seeded markdown image rendered with alt `paper boat` |
+| Arabic web search | PASS — «ما هي عاصمة اليابان؟» answered Tokyo with Arabic Wikipedia sources |
 
 ## Not tested / blocked
 
