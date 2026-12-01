@@ -43,13 +43,13 @@ checks below are direct browser measurements.
 | 31 | Disabled states | PASS | Send disabled on empty input/streaming; locked controls |
 | 32 | Overlays | PASS | Account menu 224×316; search 720×460; settings modals; temporary-chat modal 481×407 |
 | 33 | Theming | PASS | Dark/light/system; custom colors scoped to dark; persisted |
-| 34 | Business logic | PARTIAL | Attachments now persist; full live provider/model comparison unavailable |
+| 34 | Business logic | PARTIAL | Attachments persist; live model, Wikipedia search, and image generation run end to end; full provider/model comparison unavailable |
 | 35 | State management | PASS | Store, optimistic messages, drafts, pending attachments, theme |
 | 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
 | 37 | API and data flow | PASS | Live `deepseek-v4.1-flash` stream returned `LIVE-CHECK-42` through `/api/chat` and the UI |
 | 38 | Persistence | PASS | Conversations, messages, message files, projects, library, drafts, settings |
-| 39 | User flows | PARTIAL | Core routes and attachments covered; image generation, OAuth, realtime voice remain external |
-| 40 | Edge cases | PARTIAL | File-only sends, reloads and temporary chats covered; cross-tab and provider failures remain |
+| 39 | User flows | PARTIAL | Core routes, attachments, image generation, search, and deep research covered; OAuth and realtime voice remain external |
+| 40 | Edge cases | PARTIAL | File-only sends, reloads, temporary chats, image abort, and provider 429/503 covered; remaining provider failure modes unmeasured |
 
 ## Summary
 
@@ -66,7 +66,7 @@ re-verified or explicitly carried forward from the 2026-11-30 evidence.
 ## Remaining high-impact work
 
 1. Capture the live Plugins loading skeleton when reference access is available.
-2. Re-test streaming and generation against an authorized live provider.
-3. Verify OAuth plugin connection and shared-link pages end to end.
+2. Verify OAuth plugin connection and shared-link pages end to end.
+3. Connect a realtime voice provider; browser STT/TTS remains the fallback.
 4. Re-check the new Scheduled Advanced and Plugins section disclosures against live behavior.
 5. Add automated multi-tab persistence and cross-tab state assertions.
