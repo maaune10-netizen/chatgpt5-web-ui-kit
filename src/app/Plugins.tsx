@@ -98,14 +98,14 @@ export function PluginsPage() {
       <div className="flex items-center justify-between" style={{ height: 52, paddingInline: 8 }}>
         <div className="flex items-center gap-1" style={{ background: 'rgba(255,255,255,0.08)', borderRadius: 9999, padding: 2 }}>
           {(['plugins', 'skills'] as const).map((k) => (
-            <button key={k} type="button" onClick={() => setTab(k)} style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: tab === k ? 'rgba(255,255,255,0.12)' : 'transparent', fontSize: 14, fontWeight: 500, textTransform: 'capitalize' }}>{k}</button>
+            <button key={k} type="button" onClick={() => setTab(k)} style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: tab === k ? 'rgba(255,255,255,0.12)' : 'transparent', fontSize: 14, fontWeight: 500 }}>{k === 'plugins' ? 'Plugins' : 'Skills'}</button>
           ))}
         </div>
         <div className="flex items-center gap-2" style={{ paddingInlineEnd: 0 }}>
           <button type="button" aria-label="Settings" onClick={() => setSettingsOpen(true)} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10" style={{ color: 'var(--c-muted)' }}>
             <Icon name="settings" size={20} />
           </button>
-          <button type="button" onClick={() => setAddOpen(true)} className="rounded-full" style={{ height: 36, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>Add</button>
+          {tab === 'plugins' && <button type="button" onClick={() => setAddOpen(true)} className="rounded-full" style={{ height: 36, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>Add</button>}
         </div>
       </div>
 
@@ -116,9 +116,10 @@ export function PluginsPage() {
           <svg width={18} height={18} viewBox="0 0 20 20" fill="currentColor" aria-hidden style={{ marginInlineStart: 14, color: 'var(--c-muted)' }}>
             <use href="/home-icons.svg#codex-icon-magnifying-glass-lg-light-16" />
           </svg>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search plugins" aria-label="Search plugins" className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '10px 14px', fontSize: 14 }} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tab === 'plugins' ? 'Search plugins' : 'Search skills'} aria-label={tab === 'plugins' ? 'Search plugins' : 'Search skills'} className="bg-transparent outline-none" style={{ flex: 1, paddingInline: '10px 14px', fontSize: 14 }} />
         </label>
 
+        <div style={{ display: tab === 'plugins' ? 'contents' : 'none' }}>
         <div className="flex items-center gap-1" style={{ marginTop: 36, marginInlineStart: 12 }}>
           {(['public', 'personal'] as const).map((k) => (
             <button
@@ -186,6 +187,16 @@ export function PluginsPage() {
           </section>
         ))}
           </>
+        )}
+        </div>
+        {tab === 'skills' && (
+          <div className="flex flex-col items-center" style={{ marginTop: 180 }}>
+            <span className="grid h-12 w-12 place-items-center rounded-full" style={{ background: 'var(--c-raised)', color: 'var(--c-muted)' }}>
+              <Icon name="brain" size={24} />
+            </span>
+            <p style={{ marginTop: 16, fontSize: 18, lineHeight: '26px', fontWeight: 500 }}>No skills yet</p>
+            <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Skills you add will appear here.</p>
+          </div>
         )}
       </div>
       {addOpen && (
