@@ -61,6 +61,8 @@ export interface Conversation {
 export interface Project {
   id: string;
   name: string;
+  /** تعليمات تُضاف إلى سياق كل محادثة داخل المشروع */
+  instructions?: string;
   createdAt: number;
 }
 
@@ -435,6 +437,15 @@ export function useStore() {
         patch((s) => ({ ...s, projects: s.projects.map((p) => (p.id === id ? { ...p, name } : p)) }));
         try {
           await req('PATCH', `/projects/${id}`, { name });
+        } catch (e) {
+          errors.current?.((e as Error).message);
+        }
+      },
+
+      async saveProjectInstructions(id: string, instructions: string) {
+        patch((s) => ({ ...s, projects: s.projects.map((p) => (p.id === id ? { ...p, instructions } : p)) }));
+        try {
+          await req('PATCH', `/projects/${id}`, { instructions });
         } catch (e) {
           errors.current?.((e as Error).message);
         }

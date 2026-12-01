@@ -120,6 +120,7 @@ function addColumn(table, col, decl) {
 addColumn('conversations', 'archived', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('conversations', 'sort_order', 'INTEGER NOT NULL DEFAULT 0');
 addColumn('messages', 'files', 'TEXT');
+addColumn('projects', 'instructions', 'TEXT');
 
 /*
  * نظّف المحادثات الفارغة المتروكة.
@@ -189,6 +190,13 @@ const now = () => Date.now();
 const uid = (p) => `${p}_${now().toString(36)}_${randomUUID().slice(0, 8)}`;
 
 /* ————— تحويل الصفوف ————— */
+const projectOut = (r) => ({
+  id: r.id,
+  name: r.name,
+  instructions: r.instructions || undefined,
+  createdAt: r.created_at,
+});
+
 const convOut = (r) => ({
   /* messages دائمًا موجودة: غيابها يجعل الواجهة تُسقط القائمة عند التكرار */
   messages: [],
@@ -305,9 +313,7 @@ const server = createServer(async (req, res) => {
     /* ===== الحالة كاملة ===== */
     if (path === '/api/state') {
       return send(res, 200, {
-        projects: db.prepare('SELECT * FROM projects ORDER BY created_at').all().map((r) => ({
-          id: r.id, name: r.name, createdAt: r.created_at,
-        })),
+        projects: db.prepare('SELECT * FROM projects ORDER BY created_at').all().map(projectOut),
         conversations: db
           .prepare('SELECT * FROM conversations WHERE temporary = 0 AND archived = 0 ORDER BY pinned DESC, sort_order, updated_at DESC')
           .all()
@@ -323,20 +329,21 @@ const server = createServer(async (req, res) => {
     /* ===== المشاريع ===== */
     if (seg[1] === 'projects') {
       if (req.method === 'GET' && !seg[2]) {
-        return send(res, 200, db.prepare('SELECT * FROM projects ORDER BY created_at').all().map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at })));
+        return send(res, 200, db.prepare('SELECT * FROM projects ORDER BY created_at').all().map(projectOut));
       }
       if (req.method === 'POST' && !seg[2]) {
         const b = await readJson(req);
         const id = b.id || uid('p');
-        db.prepare('INSERT INTO projects (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)').run(id, b.name || 'New project', now(), now());
+        db.prepare('INSERT INTO projects (id, name, instructions, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run(id, b.name || 'New project', b.instructions || null, now(), now());
         log('project.create', { id, name: b.name });
-        return send(res, 201, { id, name: b.name || 'New project' });
+        return send(res, 201, projectOut(db.prepare('SELECT * FROM projects WHERE id = ?').get(id)));
       }
       if (seg[2]) {
         const id = seg[2];
         if (req.method === 'PATCH') {
           const b = await readJson(req);
           if (typeof b.name === 'string') db.prepare('UPDATE projects SET name = ?, updated_at = ? WHERE id = ?').run(b.name, now(), id);
+          if (typeof b.instructions === 'string') db.prepare('UPDATE projects SET instructions = ?, updated_at = ? WHERE id = ?').run(b.instructions, now(), id);
           log('project.update', { id, ...b });
           return send(res, 200, { ok: true });
         }
@@ -533,7 +540,7 @@ const server = createServer(async (req, res) => {
       return send(res, 200, {
         exportedAt: new Date().toISOString(),
         model: env.model,
-        projects: db.prepare('SELECT * FROM projects').all().map((r) => ({ id: r.id, name: r.name, createdAt: r.created_at })),
+        projects: db.prepare('SELECT * FROM projects').all().map(projectOut),
         conversations,
         files: db.prepare('SELECT * FROM files').all().map(fileOut),
         counts: {

@@ -278,8 +278,18 @@ export function ChatApp({
         } as Message);
       };
 
+      /*
+       * تعليمات المشروع تُضاف كرسالة system مستقلّة، لا تُدمج في نصّ النظام:
+       * فيبقى نصّ OpenUI أو نصّ المستخدم كما هو، وتُطبَّق التعليمات في الوضعين.
+       */
+      const projectId = store.state.conversations.find((c) => c.id === convId)?.projectId;
+      const projectInstructions = projectId ? store.state.projects.find((p) => p.id === projectId)?.instructions?.trim() : '';
+      const requestHistory: ChatMessage[] = projectInstructions
+        ? [{ role: 'system', content: `Project instructions:\n${projectInstructions}` }, ...history(msgs)]
+        : history(msgs);
+
       await new Promise<void>((resolve) => {
-        void stream.send(config, history(msgs), {
+        void stream.send(config, requestHistory, {
           onDelta: (d) => {
             acc += d.content || '';
             accReasoning += d.reasoning || '';

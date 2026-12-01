@@ -459,6 +459,14 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
     new Map(chats.flatMap((c) => c.messages.flatMap((m) => m.files || [])).map((f) => [f.id, f])).values(),
   );
   const [name, setName] = useState(project?.name ?? '');
+  useEffect(() => setName(project?.name ?? ''), [project?.id, project?.name]);
+  const [instructions, setInstructions] = useState(project?.instructions ?? '');
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    setInstructions(project?.instructions ?? '');
+    setSaved(false);
+  }, [project?.id, project?.instructions]);
+  const instructionsDirty = instructions !== (project?.instructions ?? '');
   let meta: { icon?: string; color?: string } = {};
   try { meta = JSON.parse(localStorage.getItem('gpt5.projectMeta') || '{}')[projectId] || {}; } catch {}
 
@@ -493,6 +501,31 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
             style={{ background: 'var(--c-text)', color: 'var(--c-body)' }}
           >
             New chat
+          </button>
+        </div>
+
+        <h3 className="mt-8 mb-2" style={{ fontSize: 13, color: C.dim }}>
+          PROJECT INSTRUCTIONS
+        </h3>
+        <textarea
+          value={instructions}
+          onChange={(e) => { setInstructions(e.target.value); setSaved(false); }}
+          placeholder="What should ChatGPT know about this project?"
+          aria-label="Project instructions"
+          style={{ width: '100%', minHeight: 96, resize: 'vertical', borderRadius: 12, background: C.raised, border: `1px solid ${C.line}`, padding: 12, fontSize: 14, lineHeight: '20px', outline: 'none' }}
+        />
+        <div className="flex items-center justify-between gap-3" style={{ marginTop: 8 }}>
+          <p style={{ fontSize: 12, lineHeight: '16px', color: C.muted }}>These instructions apply to every chat in this project.</p>
+          <button
+            type="button"
+            disabled={!instructionsDirty}
+            onClick={() => {
+              void store.saveProjectInstructions(project.id, instructions.trim()).then(() => { setSaved(true); setInstructions(instructions.trim()); });
+            }}
+            className="shrink-0 rounded-full px-4 disabled:cursor-not-allowed disabled:opacity-40"
+            style={{ height: 34, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}
+          >
+            {saved ? 'Saved' : 'Save'}
           </button>
         </div>
 
