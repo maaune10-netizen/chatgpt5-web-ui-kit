@@ -666,7 +666,7 @@ function ProfilePage() {
       ))}
       <div className="flex items-center justify-between py-3" style={{ borderTop: '1px solid var(--c-line)' }}>
         <span style={{ fontSize: 14 }}>Top plugins</span>
-        <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>No plugins used yet · <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)' }}>Browse</a></span>
+        <span style={{ fontSize: 14, color: 'var(--c-muted)' }}>No plugins used yet · <a href="https://help.openai.com/" target="_blank" rel="noopener" style={{ color: 'rgb(2,133,255)', textDecoration: 'underline' }}>Browse</a></span>
       </div>
       {shareOpen ? (
         <Modal title="Share your profile" width={480} height={shareLoaded ? 337 : 115} onClose={() => setShareOpen(false)}

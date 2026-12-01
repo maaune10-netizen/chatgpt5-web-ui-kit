@@ -780,10 +780,11 @@ export function Sidebar({
                   const r = accountRef.current?.getBoundingClientRect();
                   if (r) onOpenAccount(r);
                 }}
-                aria-label="Open profile menu"
+                title="Open profile menu"
                 className="flex w-full min-w-0 items-center gap-2 rounded-xl px-2 text-start hover:bg-white/[0.07]"
                 style={{ height: 48 }}
               >
+                <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>Open profile menu for </span>
                 <img src="/app-icons/avatar.png" alt="" width={24} height={24} style={{ width: 24, height: 24, borderRadius: 9999, objectFit: 'cover', flex: 'none' }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate" style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500 }}>

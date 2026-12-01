@@ -40,6 +40,7 @@ Cloudflare and is not counted as tested.
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |
 | Profile token tabs | PASS — daily/weekly/cumulative cells use different alpha values (0.16 → 0.46) and dated tooltips |
 | Location control | PASS — HTTP shows “Location must be enabled from the HTTPS page”; success persists `settings:location` |
+| Axe audit | PASS — 0 serious/critical violations across /, account, profile, keyboard, library, images, plugins, scheduled, data-controls |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
 | Voice mode send | PASS — typed turn stays open, sends to `/api/chat`, reply persists, state returns to Listening |

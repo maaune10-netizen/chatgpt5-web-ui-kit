@@ -546,7 +546,7 @@ export function Composer({
               height: 36,
               fontSize: 16,
               lineHeight: '26px',
-              color: thinking !== 'off' ? 'rgb(44, 103, 197)' : C.muted,
+              color: thinking !== 'off' ? 'rgb(86, 146, 237)' : C.muted,
               background: thinking !== 'off' ? 'rgba(44, 103, 197, 0.1)' : 'transparent',
             }}
           >

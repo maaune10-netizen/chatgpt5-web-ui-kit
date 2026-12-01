@@ -81,7 +81,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-088 | API | Live model response | BLOCKED | Live reference/provider comparison unavailable this pass |
 | F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
-| F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls across 9 routes; custom dialogs trap focus and restore it; full screen-reader audit pending |
+| F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls; 0 serious/critical axe findings on 9 routes; manual screen-reader pass pending |
 
 ## Counts
 
