@@ -46,6 +46,7 @@ Latest target run: 2026-12-01.
 | IMG-001 | My images | Open card menu | Download/Copy/Delete | 180×112 menu; keyboard focus, Escape, server-side delete verified | PASS |
 | AUTH-001 | Private routes | Signed out + `/c/:id` or `/settings/general` | Hide private content | Log in gate; 0 thread messages, no App language row | PASS |
 | NET-001 | App shell | `/api/state` 503 | Surface error and recover | Alert with server message; Retry reloads and clears the banner | PASS |
+| DATA-001 | Data controls | Export | Download account data | 16 conversations, 1 project, 9 files, settings and archive in JSON | PASS |
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
 | PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |
 | PROJ-003 | Project page | Rename/delete | Persist via API | Prior flow pass | PASS |

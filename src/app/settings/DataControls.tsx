@@ -42,6 +42,41 @@ export default function DataControls({ view = null, onView }: { view?: string | 
   const [sharesLoading, setSharesLoading] = useState(false);
   const [sharesError, setSharesError] = useState('');
   const [copied, setCopied] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+  const exportData = async () => {
+    setExporting(true);
+    setExportError('');
+    try {
+      const [state, archived] = await Promise.all([
+        fetch('/api/state').then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))),
+        fetch('/api/archived').then((r) => (r.ok ? r.json() : [])),
+      ]);
+      const settings: Record<string, string> = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('settings:')) settings[k] = localStorage.getItem(k) || '';
+      }
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        settings,
+        conversations: state.conversations || [],
+        archived: archived || [],
+        projects: state.projects || [],
+        files: state.files || [],
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'chatgpt-export.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      setExportError((e as Error).message);
+    } finally {
+      setExporting(false);
+    }
+  };
   const loadShares = async () => {
     setSharesLoading(true);
     setSharesError('');
@@ -178,8 +213,9 @@ export default function DataControls({ view = null, onView }: { view?: string | 
       <Row
         title="Export data"
         hint="Request a copy of your chat history and account data"
-        right={<Button onClick={() => { try { const data: Record<string, string> = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("settings:")) data[k] = localStorage.getItem(k) || ""; } const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), settings: data }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "chatgpt-settings-export.json"; a.click(); URL.revokeObjectURL(a.href); } catch {} }}>Export</Button>}
+        right={<Button onClick={() => void exportData()}>{exporting ? 'Exporting…' : 'Export'}</Button>}
       />
+      {exportError ? <p role="status" style={{ marginTop: -4, fontSize: 13, color: '#ff9e9e' }}>Export failed: {exportError}</p> : null}
       <LinkRow title="Ads controls" hint="Review your ad preferences and activity" onClick={() => onView?.('ads')} />
       <Row title="Cookie preferences" right={<Button onClick={() => setModal('cookie')}>Manage</Button>} />
       <LinkRow title="Marketing privacy" hint="Choose how your data can be used for marketing" onClick={() => onView?.('marketing-privacy')} />

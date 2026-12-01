@@ -80,13 +80,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
 | F-088 | API | Live model response | BLOCKED | Live reference/provider comparison unavailable this pass |
 | F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
+| F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
 
 ## Counts
 
-- PASS: 53
+- PASS: 54
 - PARTIAL: 15
 - BLOCKED: 3
 - NOT TESTED: 0
-- Total registered: 71
+- Total registered: 72
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
