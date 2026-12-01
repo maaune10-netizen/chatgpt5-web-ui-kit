@@ -505,7 +505,7 @@ function AccountDetails() {
               if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
               else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             }}
-            style={{ width: 520, borderRadius: 24, background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)', color: 'var(--c-text)', boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px', padding: 20 }}
+            style={{ width: 'min(520px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', borderRadius: 24, background: 'oklab(0.309184 0.000014022 0.00000619888 / 0.9)', color: 'var(--c-text)', boxShadow: 'rgba(255,255,255,0.15) 0 0 0 0.5px, rgba(0,0,0,0.1) 0 4px 8px -2px', padding: 20 }}
           >
             <div className="flex items-start justify-between">
               <h2 style={{ fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Delete account—are you sure?</h2>

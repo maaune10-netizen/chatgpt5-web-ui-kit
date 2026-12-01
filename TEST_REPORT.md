@@ -189,6 +189,7 @@ run.
 | Settings empty-state search | PASS — Passwords/Plugins/Code Review searches changed the empty text to “No … match …” |
 | Login email | PASS — Continue disabled until valid; stored `user@example.com` in `gpt5.email` and reload kept the session |
 | Account deletion | PASS — isolated API seeded 1/1/1/1; guard returned 400; confirmed delete returned counts and `/api/state` plus file read were empty. UI failure showed “Boom”; success cleared storage, set `signedIn=0`, and landed on `/` |
+| Delete dialog responsive | PASS — width 328 at 360, 358 at 390, 520 at 768/1280; x stayed inside the viewport |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |
