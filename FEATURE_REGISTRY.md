@@ -100,13 +100,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-107 | Tools | Arabic web search | PASS | 2026-12-01: Arabic query answered «عاصمة اليابان هي طوكيو» with two Arabic Wikipedia sources |
 | F-108 | Testing | API smoke suite | PASS | `npm run smoke:api`: health, models, search, conversation/message create, feedback persistence; one temp conversation removed |
 | F-109 | Accessibility | Focus trap in tool dialogs | PASS | 2026-12-01: Library, Project, and Sketch dialogs moved focus inside and closed on Escape |
+| F-110 | Security | Markdown URL sanitization | PASS | 2026-12-01: `javascript:` link rendered as `#`, HTTPS link kept; unsafe image sources are skipped |
 
 ## Counts
 
-- PASS: 79
+- PASS: 80
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 91
+- Total registered: 92
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

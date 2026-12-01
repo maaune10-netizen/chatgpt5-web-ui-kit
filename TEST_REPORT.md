@@ -168,6 +168,7 @@ run.
 | Arabic web search | PASS — «ما هي عاصمة اليابان؟» answered Tokyo with Arabic Wikipedia sources |
 | API smoke suite | PASS — `npm run smoke:api` checks health, models, search, CRUD, and feedback; temp conversation deleted |
 | Tool dialog focus | PASS — Library, Project, and Sketch each focused an inner button and closed on Escape |
+| Markdown URL safety | PASS — `javascript:` link became `#`; HTTPS link remained; image sources are protocol-filtered |
 
 ## Not tested / blocked
 

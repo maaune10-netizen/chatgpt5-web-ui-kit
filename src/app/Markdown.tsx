@@ -138,6 +138,9 @@ function parse(src: string): Block[] {
   return out;
 }
 
+const safeLink = (url: string) => (/^(https?:\/\/|mailto:|\/|#)/i.test(url.trim()) ? url : '#');
+const safeImage = (url: string) => (/^(https?:\/\/|\/|data:image\/|blob:)/i.test(url.trim()) ? url : '');
+
 /** التنسيق داخل السطر: **عريض** *مائل* `كود` [رابط](url) */
 function Inline({ text }: { text: string }) {
   const parts = useMemo(() => {
@@ -168,11 +171,12 @@ function Inline({ text }: { text: string }) {
             </code>
           );
         const image = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(p);
-        if (image)
+        const imageSrc = image ? safeImage(image[2]) : '';
+        if (image && imageSrc)
           return (
             <img
               key={i}
-              src={image[2]}
+              src={imageSrc}
               alt={image[1]}
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -182,7 +186,7 @@ function Inline({ text }: { text: string }) {
         const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(p);
         if (link)
           return (
-            <a key={i} href={link[2]} target="_blank" rel="noreferrer" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>
+            <a key={i} href={safeLink(link[2])} target="_blank" rel="noreferrer" style={{ color: 'var(--c-link)', textDecoration: 'underline' }}>
               {link[1]}
             </a>
           );
