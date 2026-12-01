@@ -92,9 +92,17 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (typeof location !== 'undefined' && !location.pathname.startsWith('/settings')) {
-      history.replaceState(null, '', '#' + mode);
+    if (typeof location === 'undefined' || location.pathname.startsWith('/settings')) return;
+    const path = location.pathname + location.search;
+    /*
+     * الوضع الافتراضي لا يُكتب في العنوان: `#app` كان يلتصق بكل رابط
+     * (بما فيها `/c/:id`) بلا فائدة. والهاش يبقى لأوضاع العرض فقط.
+     */
+    if (mode === 'app') {
+      if (location.hash === '#app') history.replaceState(null, '', path);
+      return;
     }
+    history.replaceState(null, '', `${path}#${mode}`);
   }, [mode]);
 
   /*

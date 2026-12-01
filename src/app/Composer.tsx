@@ -19,6 +19,26 @@ const LONG_PASTE = 1000;
  * ويكبر مع النص بدل أن يُمرَّر داخليًا، كما في ChatGPT.
  */
 
+/* لغة الإملاء: إعداد Voice ← Language، وإلا لغة المتصفّح. */
+const DICT_LANGS: Record<string, string> = {
+  Arabic: 'ar-SA', English: 'en-US', French: 'fr-FR', German: 'de-DE',
+  Spanish: 'es-ES', Italian: 'it-IT', Japanese: 'ja-JP', Korean: 'ko-KR',
+  'Mandarin Chinese': 'zh-CN', Hindi: 'hi-IN', Turkish: 'tr-TR', Russian: 'ru-RU',
+  Portuguese: 'pt-BR', Dutch: 'nl-NL', Hebrew: 'he-IL', Persian: 'fa-IR',
+  Urdu: 'ur-PK', Indonesian: 'id-ID', Malay: 'ms-MY', Thai: 'th-TH',
+};
+function dictationLanguage(): string {
+  try {
+    const label = localStorage.getItem('settings:select:Language') || 'Auto-detect';
+    if (label !== 'Auto-detect' && DICT_LANGS[label]) return DICT_LANGS[label];
+  } catch {}
+  return navigator.language || 'en-US';
+}
+function secureDictationUrl(): string {
+  if (typeof location === 'undefined') return '';
+  return `https://${location.hostname}:8446${location.pathname}${location.search}`;
+}
+
 export function Composer({
   value,
   onChange,
@@ -71,7 +91,7 @@ export function Composer({
   const fileRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [dictating, setDictating] = useState(false);
-  const [showLive, setShowLive] = useState(false);
+  const [dictError, setDictError] = useState('');
   const [interim, setInterim] = useState('');
   const dictationBaseRef = useRef('');
   const [plusQuery, setPlusQuery] = useState('');
@@ -104,9 +124,15 @@ export function Composer({
       dictRef.current = null;
       return;
     }
+    if (!window.isSecureContext) {
+      setDictError('Microphone needs a secure page (HTTPS).');
+      setDictating(false);
+      return;
+    }
     const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!SR) {
+      setDictError('Dictation is not supported in this browser. Use Chrome or Edge.');
       setDictating(false);
       return;
     }
@@ -117,7 +143,7 @@ export function Composer({
       if (!alive) return;
       const base = valueRef.current;
       rec = new SR();
-      rec.lang = navigator.language || 'en-US';
+      rec.lang = dictationLanguage();
       rec.continuous = true;
       rec.interimResults = true;
       rec.onresult = (e: any) => {
@@ -128,12 +154,18 @@ export function Composer({
       };
       rec.onerror = (e: any) => {
         if (!alive) return;
-        if (e?.error === 'not-allowed' || e?.error === 'service-not-allowed' || e?.error === 'audio-capture') setDictating(false);
+        const code = e?.error;
+        if (code === 'not-allowed') setDictError('Microphone permission was denied.');
+        else if (code === 'audio-capture') setDictError('No microphone was found.');
+        else if (code === 'network') setDictError('Speech recognition needs a network connection.');
+        else if (code === 'service-not-allowed') setDictError('Speech recognition is blocked by the browser.');
+        if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') setDictating(false);
       };
       rec.onend = () => {
         if (alive && dictatingRef.current) restart = window.setTimeout(start, 250);
       };
-      try { rec.start(); } catch { if (alive) setDictating(false); }
+      rec.onstart = () => { if (alive) setDictError(''); };
+      try { rec.start(); } catch { if (alive) { setDictError('Could not start the microphone.'); setDictating(false); } }
     };
     start();
     dictRef.current = { stop: () => { alive = false; if (restart) window.clearTimeout(restart); try { rec?.stop(); } catch {} } };
@@ -141,7 +173,22 @@ export function Composer({
   }, [dictating]);
 
   const stopDictation = () => { setDictating(false); setInterim(''); };
-  const cancelDictation = () => { onChange(dictationBaseRef.current); setDictating(false); setInterim(''); };
+  const cancelDictation = () => { onChange(dictationBaseRef.current); setDictating(false); setInterim(''); setDictError(''); };
+  const startDictation = () => {
+    setDictError('');
+    if (!window.isSecureContext) {
+      setDictError('Microphone needs a secure page (HTTPS).');
+      return;
+    }
+    const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+    if (!(w.SpeechRecognition || w.webkitSpeechRecognition)) {
+      setDictError('Dictation is not supported in this browser. Use Chrome or Edge.');
+      return;
+    }
+    dictationBaseRef.current = value;
+    setInterim('');
+    setDictating(true);
+  };
 
   /* اختصار الإملاء المختار من الإعدادات — يعمل داخل صندوق الكتابة. */
   useEffect(() => {
@@ -313,8 +360,15 @@ export function Composer({
             • الحركة دوران `spin` بمدّة 2000ms linear  (motion مسجَّل)
           ولم تُسجَّل «موجة أعمدة» — فالتي بنيتها من الوصف كانت اختراعًا.
         */}
-        {dictating && showLive && interim ? (
-          <div aria-live="polite" style={{ paddingInline: 10, paddingBottom: 4, fontSize: 13, color: C.muted }}>{interim}</div>
+        {dictError ? (
+          <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, paddingInline: 10, paddingBottom: 6, fontSize: 12, lineHeight: '16px', color: 'rgb(255, 158, 158)' }}>
+            <span>{dictError}</span>
+            {!window.isSecureContext ? (
+              <a href={secureDictationUrl()} style={{ color: 'rgb(99,168,248)', textDecoration: 'underline', whiteSpace: 'nowrap' }}>Open secure page</a>
+            ) : null}
+          </div>
+        ) : dictating ? (
+          <div aria-live="polite" style={{ paddingInline: 10, paddingBottom: 4, fontSize: 13, color: C.muted }}>{interim || 'Listening…'}</div>
         ) : null}
 
         <div className="composer-row flex items-end gap-2">
@@ -506,7 +560,7 @@ export function Composer({
           <button
             type="button"
             title={dictating ? 'Cancel dictation' : 'Dictate'}
-            onClick={() => { dictationBaseRef.current = value; setInterim(''); setShowLive(false); setDictating(true); }}
+            onClick={startDictation}
             aria-label="Dictate"
             aria-pressed={dictating}
             /* مقيس: 36×36 — وكان 32، أي 4 أقلّ و5 أسفل */
@@ -567,12 +621,6 @@ export function Composer({
           </button>
         )}
         <div className="composer-dict-controls">
-          <button type="button" title="Show live transcription" aria-label="Show live transcription" aria-pressed={showLive}
-            onClick={() => setShowLive((v) => !v)}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/10"
-            style={{ background: showLive ? 'rgba(44,103,197,0.18)' : 'transparent', color: showLive ? 'rgb(99,168,248)' : C.muted, border: '1px solid rgba(255,255,255,0.15)' }}>
-            <Icon name="document" size={18} />
-          </button>
           <button type="button" title="Stop dictation" aria-label="Stop dictation" onClick={stopDictation}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-white/15" style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.15)' }}>
             <span style={{ width: 11, height: 11, background: '#fff', borderRadius: 1.5, display: 'block' }} />

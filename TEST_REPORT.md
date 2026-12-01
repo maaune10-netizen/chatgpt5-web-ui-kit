@@ -18,6 +18,11 @@ Cloudflare and is not counted as tested.
 | UI file-only send (mock SSE) | PASS — chip, send, message card, reload persistence |
 | Temporary chat attachment | PASS — card shown, chat absent after reload |
 | Home layout (1280/950/390) | PASS — aside 340/240/259 drawer; composer 768×52, 640×52, 348; Free offer present; no console errors |
+| URL hash | PASS — `/`, `/c/:id`, `/settings/general` stay clean; `#app` is removed; `#design` is preserved |
+| Think suggestions | PASS — 3 suggestions before and after enabling Think |
+| Dictation over HTTP | PASS — shows "Microphone needs a secure page (HTTPS)" and an Open secure page link |
+| Dictation over HTTPS | PASS — `isSecureContext`, `webkitSpeechRecognition` present, composer enters listening state |
+| Dictation controls | PASS — document-shaped live-transcription button removed; Listening…/stop/send remain |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
 | Share API | PASS — create token, GET returns conversation/messages, revoke returns 404 |
