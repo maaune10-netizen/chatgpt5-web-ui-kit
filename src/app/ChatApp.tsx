@@ -329,6 +329,7 @@ export function ChatApp({
        * منه ولا يصل الخادم أبدًا — رغم أنّ الردّ يحمله.
        */
       let finalUsage: Message['usage'];
+      let finalError: string | undefined;
       let finalVariants: MessageVariant[] | undefined;
       let finalVariantIndex: number | undefined;
       let flushTimer: number | null = null;
@@ -347,6 +348,7 @@ export function ChatApp({
           citations: final?.citations,
           stopped: final?.stopped,
           usage: finalUsage,
+          error: finalError,
           variants: finalVariants,
           variantIndex: finalVariantIndex,
         } as Message);
@@ -376,6 +378,7 @@ export function ChatApp({
           },
           onDone: ({ finish, usage }) => {
             finalUsage = usage as Message['usage'];
+            finalError = undefined;
             /*
              * الردّ الفارغ له سببان مختلفان، ورسالة واحدة لهما مُضلِّلة:
              *   • التفكير استهلك الحدّ كلّه — فيُقال ذلك ويُقترح العلاج
@@ -422,8 +425,13 @@ export function ChatApp({
             resolve();
           },
           onError: (e) => {
+            finalError = e.message;
             if (target) {
               const last = target.variants[target.variants.length - 1];
+              final = last ? { content: last.content, citations: last.citations || [], stopped: !!last.stopped } : final;
+              finalUsage = last?.usage;
+              finalVariants = target.variants;
+              finalVariantIndex = target.variants.length - 1;
               store.patchMessage(convId, assistantId, (m) => ({
                 ...m,
                 content: last?.content || '',

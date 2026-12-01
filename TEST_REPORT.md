@@ -173,6 +173,7 @@ run.
 | Response variants | PASS — Retry produced 2 variants; Previous showed the old answer; reload kept 2/2 |
 | Attachment retry context | PASS — text-file context persisted and a retry still answered `BANANA-42` |
 | Search retry context | PASS — stored 3959 chars; retry cited Satya Nadella's Wikipedia page with 2 variants |
+| Error persistence | PASS — mocked chat 500 stored the error text and variant index; test row cleared afterward |
 
 ## Not tested / blocked
 

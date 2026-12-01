@@ -105,13 +105,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-112 | Chat | Response variants | PASS | 2026-12-01: Retry produced `2/2`; Previous showed `1/2`; reload kept 2 variants and index 0 after switching |
 | F-113 | Attachments | Context survives retry | PASS | 2026-12-01: `code.txt` context stored on the user row; a retry still answered `BANANA-42` |
 | F-114 | Tools | Search context survives retry | PASS | 2026-12-01: 3959-char search context stored; retry cited Satya Nadella's Wikipedia page and built `2/2` |
+| F-115 | Errors | Error card persistence | PASS | 2026-12-01: mocked chat 500 stored `error='mock chat down'` and the active variant index |
 
 ## Counts
 
-- PASS: 84
+- PASS: 85
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 96
+- Total registered: 97
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
