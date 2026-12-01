@@ -44,8 +44,39 @@ function Row({ p, onClick, connected }: { p: Plugin; onClick: () => void; connec
   );
 }
 
+function PersonalPlugins({
+  items,
+  onAdd,
+  onSelect,
+  connected,
+}: {
+  items: Plugin[];
+  onAdd: () => void;
+  onSelect: (p: Plugin) => void;
+  connected: Record<string, boolean>;
+}) {
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center" style={{ marginTop: 180 }}>
+        <p style={{ fontSize: 18, lineHeight: '26px', fontWeight: 500 }}>No personal plugins yet</p>
+        <p style={{ marginTop: 4, fontSize: 14, lineHeight: '20px', color: 'var(--c-muted)' }}>Add a plugin to use it in your chats.</p>
+        <button type="button" onClick={onAdd} className="rounded-full" style={{ marginTop: 24, height: 36, paddingInline: 16, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 500 }}>Add plugin</button>
+      </div>
+    );
+  }
+  return (
+    <section style={{ marginTop: 61, paddingInline: 12 }}>
+      <h2 style={{ fontSize: 18, lineHeight: '28px', fontWeight: 500 }}>Personal</h2>
+      <div className="plugins-grid" style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 24, rowGap: 8 }}>
+        {items.map((p) => <Row key={p.name} p={p} connected={!!connected[p.name]} onClick={() => onSelect(p)} />)}
+      </div>
+    </section>
+  );
+}
+
 export function PluginsPage() {
   const [tab, setTab] = useState<'plugins' | 'skills'>('plugins');
+  const [audience, setAudience] = useState<'public' | 'personal'>('public');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<Plugin | null>(null);
   const [connected, setConnected] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem('gpt5.plugins.connected') || '{}'); } catch { return {}; } });
@@ -87,14 +118,48 @@ export function PluginsPage() {
         </label>
 
         <div className="flex items-center gap-1" style={{ marginTop: 36, marginInlineStart: 12 }}>
-          <button type="button" style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgba(255,255,255,0.1)', fontSize: 14, fontWeight: 500 }}>Public</button>
-          <button type="button" style={{ height: 36, paddingInline: 16, borderRadius: 9999, fontSize: 14, fontWeight: 500, color: 'var(--c-muted)' }}>Personal</button>
+          {(['public', 'personal'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setAudience(k)}
+              aria-pressed={audience === k}
+              style={{
+                height: 36,
+                paddingInline: 16,
+                borderRadius: 9999,
+                background: audience === k ? 'rgba(255,255,255,0.1)' : 'transparent',
+                color: audience === k ? 'var(--c-text)' : 'var(--c-muted)',
+                fontSize: 14,
+                fontWeight: 500,
+              }}
+            >
+              {k === 'public' ? 'Public' : 'Personal'}
+            </button>
+          ))}
         </div>
 
-        {[
-          ['Popular', POPULAR],
-          ['New & Noteworthy', NEW],
-        ].map(([title, list]) => (
+        {audience === 'personal' ? (
+          <PersonalPlugins
+            items={filt(
+              Array.from(
+                new Map(
+                  [...customPlugins, ...POPULAR, ...NEW, ...PLUGIN_CATEGORIES.flatMap((c) => c.items.map(({ name, desc }) => ({ name, desc, bg: '#303030', fg: '#fff', mark: name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || 'P' })))]
+                    .filter((p) => connected[p.name] || customPlugins.some((c) => c.name === p.name))
+                    .map((p) => [p.name, p]),
+                ).values(),
+              ),
+            )}
+            onAdd={() => setAddOpen(true)}
+            onSelect={setSelected}
+            connected={connected}
+          />
+        ) : (
+          <>
+          {[
+            ['Popular', POPULAR],
+            ['New & Noteworthy', NEW],
+          ].map(([title, list]) => (
           <section key={title as string} style={{ marginTop: 61, paddingInline: 12 }}>
             <button type="button" className="flex items-center gap-1" style={{ fontSize: 18, lineHeight: '28px', fontWeight: 500 }}>
               {title as string}
@@ -118,6 +183,8 @@ export function PluginsPage() {
             </div>
           </section>
         ))}
+          </>
+        )}
       </div>
       {addOpen && (
         <Modal title="Add plugin" width={520} onClose={() => setAddOpen(false)}
