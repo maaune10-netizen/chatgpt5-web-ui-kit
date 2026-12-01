@@ -833,6 +833,7 @@ export function ChatApp({
                         for (const msg of upto) {
                           await store.addMessage(id, { role: msg.role, content: msg.content });
                         }
+                        store.openChat(id);
                       })();
                     }}
                     onOpenImage={(src) => setViewer({ src, title: 'Image' })}
