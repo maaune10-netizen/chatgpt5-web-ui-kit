@@ -394,7 +394,12 @@ export function ChatApp({
       const convId = conv?.id ?? (await store.newChat());
       if (!conv?.id) { try { if (window.location.pathname !== `/c/${convId}`) window.history.pushState({}, '', `/c/${convId}`); } catch {} }
       const base = conv?.id ? conv.messages : [];
-      void store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined });
+      /*
+       * انتظر حفظ رسالة المستخدم قبل بدء التوليد. بدون الانتظار كان
+       * `addMessage` للمساعد يسبقها أحيانًا في قاعدة البيانات، فيظهر
+       * الردّ فوق السؤال بعد إعادة التحميل.
+       */
+      await store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined });
       setPendingImage(null);
       setPendingFiles([]);
       setInput('');
@@ -961,7 +966,13 @@ export function ChatApp({
         </Suspense>
       )}
       {workOpen && <WorkDialog onClose={() => setWorkOpen(false)} />}
-      {voiceOpen && <VoiceMode onClose={() => setVoiceOpen(false)} onSend={(t) => void send(t)} onAttach={(files) => void onAttach(files)} />}
+      {voiceOpen && <VoiceMode
+        onClose={() => setVoiceOpen(false)}
+        onSend={(t) => void send(t)}
+        onAttach={(files) => void onAttach(files)}
+        streaming={streaming}
+        lastReply={[...(conv?.messages || [])].reverse().find((m) => m.role === 'assistant' && !m.streaming)?.content || ''}
+      />}
       {projectOpen && <NewProjectModal onClose={() => { setProjectOpen(false); setProjectMoveId(null); }} onCreate={(n, meta: ProjectMeta) => { void store.newProject(n).then((id) => { try { const all = JSON.parse(localStorage.getItem('gpt5.projectMeta') || '{}'); all[id] = meta; localStorage.setItem('gpt5.projectMeta', JSON.stringify(all)); } catch {} if (projectMoveId) void store.moveToProject(projectMoveId, id); else store.go('project', id); }); }} />}
       {tempPromptOpen && (
         <TempChatModal

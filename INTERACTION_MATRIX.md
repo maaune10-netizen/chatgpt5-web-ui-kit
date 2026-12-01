@@ -39,6 +39,9 @@ Latest target run: 2026-12-01.
 | CHAT-002 | Thread | File attachment | Show download card above bubble | Card 48px high, file name/size, href to raw file | PASS |
 | CHAT-003 | Thread | Reload | Restore message and file card | Reload shows persisted card | PASS |
 | CHAT-004 | Thread | File-only message | Do not render empty bubble | Bubble hidden when content empty | PASS |
+| CHAT-005 | Thread | Send then reload | Persist user before assistant | DOM order `user` then `assistant` after reload | PASS |
+| VOICE-001 | Voice mode | Type a turn | Send and stay in voice mode | `/api/chat` reply persisted; state Thinking → Speaking → Listening | PASS |
+| VOICE-002 | Voice mode | Speak | Transcribe and answer by voice | Web Speech STT + speechSynthesis wired; headless cannot capture audio | PARTIAL |
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
 | PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |
 | PROJ-003 | Project page | Rename/delete | Persist via API | Prior flow pass | PASS |

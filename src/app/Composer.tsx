@@ -4,6 +4,7 @@ import { Icon } from './Icon';
 import { Tip } from './ui';
 import { C, FONT, INPUT_SHADOW, L } from '../lib/tokens';
 import type { LibraryItem } from './store';
+import { secureVoiceUrl, speechLanguage } from '../lib/speech';
 
 /**
  * حدّ ما يُحوَّل إلى مرفق. أعلاه لا يدخل الصندوق.
@@ -18,26 +19,6 @@ const LONG_PASTE = 1000;
  *
  * ويكبر مع النص بدل أن يُمرَّر داخليًا، كما في ChatGPT.
  */
-
-/* لغة الإملاء: إعداد Voice ← Language، وإلا لغة المتصفّح. */
-const DICT_LANGS: Record<string, string> = {
-  Arabic: 'ar-SA', English: 'en-US', French: 'fr-FR', German: 'de-DE',
-  Spanish: 'es-ES', Italian: 'it-IT', Japanese: 'ja-JP', Korean: 'ko-KR',
-  'Mandarin Chinese': 'zh-CN', Hindi: 'hi-IN', Turkish: 'tr-TR', Russian: 'ru-RU',
-  Portuguese: 'pt-BR', Dutch: 'nl-NL', Hebrew: 'he-IL', Persian: 'fa-IR',
-  Urdu: 'ur-PK', Indonesian: 'id-ID', Malay: 'ms-MY', Thai: 'th-TH',
-};
-function dictationLanguage(): string {
-  try {
-    const label = localStorage.getItem('settings:select:Language') || 'Auto-detect';
-    if (label !== 'Auto-detect' && DICT_LANGS[label]) return DICT_LANGS[label];
-  } catch {}
-  return navigator.language || 'en-US';
-}
-function secureDictationUrl(): string {
-  if (typeof location === 'undefined') return '';
-  return `https://${location.hostname}:8446${location.pathname}${location.search}`;
-}
 
 export function Composer({
   value,
@@ -143,7 +124,7 @@ export function Composer({
       if (!alive) return;
       const base = valueRef.current;
       rec = new SR();
-      rec.lang = dictationLanguage();
+      rec.lang = speechLanguage();
       rec.continuous = true;
       rec.interimResults = true;
       rec.onresult = (e: any) => {
@@ -364,7 +345,7 @@ export function Composer({
           <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, paddingInline: 10, paddingBottom: 6, fontSize: 12, lineHeight: '16px', color: 'rgb(255, 158, 158)' }}>
             <span>{dictError}</span>
             {!window.isSecureContext ? (
-              <a href={secureDictationUrl()} style={{ color: 'rgb(99,168,248)', textDecoration: 'underline', whiteSpace: 'nowrap' }}>Open secure page</a>
+              <a href={secureVoiceUrl()} style={{ color: 'rgb(99,168,248)', textDecoration: 'underline', whiteSpace: 'nowrap' }}>Open secure page</a>
             ) : null}
           </div>
         ) : dictating ? (

@@ -37,7 +37,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-035 | Composer | Document attachments | PASS | 2026-12-01: chips, file-only send, reload, project, temporary |
 | F-036 | Composer | Long-paste attachment | PASS | Prior flow test |
 | F-037 | Composer | Dictation controls and streaming transcript | PASS | Live capture reviewed; mock recognition test |
-| F-038 | Composer | Voice mode / orb | PARTIAL | UI and states covered; external TTS/realtime not verified |
+| F-038 | Composer | Voice mode / orb | PARTIAL | Browser STT/TTS wired; typed/speech turn stays open and speaks; realtime provider not verified |
 | F-039 | Composer | Think toggle | PASS | Live computed style: `rgb(44,103,197)` at 10% |
 | F-040 | Composer | Model picker | PARTIAL | UI menu exists; no live provider comparison |
 | F-050 | Chat | Progressive streaming | PARTIAL | Client and mocked SSE verified; live provider not re-tested |
@@ -76,7 +76,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-083 | Persistence | Drafts, theme, sidebar state | PASS | Prior parity run |
 | F-084 | Persistence | Cross-tab synchronization | PARTIAL | State reloads on tab focus; no live push channel |
 | F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
-| F-086 | Voice | Realtime conversation and TTS | BLOCKED | Requires authorized realtime provider |
+| F-086 | Voice | Realtime conversation and TTS | PARTIAL | Web Speech STT + `speechSynthesis` TTS; authorized realtime provider still missing |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
 | F-088 | API | Live model response | BLOCKED | Live reference/provider comparison unavailable this pass |
 | F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |

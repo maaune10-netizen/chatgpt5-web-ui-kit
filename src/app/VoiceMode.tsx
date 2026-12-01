@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Orb } from 'orb-ui';
+import { speechLanguage } from '../lib/speech';
 import type { OrbStyle, OrbThemeName } from 'orb-ui';
 
 /*
@@ -8,16 +9,25 @@ import type { OrbStyle, OrbThemeName } from 'orb-ui';
  *   صندوق سفلي 52 بنصف قطر 26: + · Type · ميكروفون أحمر · إغلاق أزرق
  * ويعرض كرة/مؤشرًا في الوسط. لا نلتقط صوتًا هنا؛ الواجهة والحالات فقط.
  */
-export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; onSend: (text: string) => void; onAttach?: (files: File[]) => void }) {
+export function VoiceMode({ onClose, onSend, onAttach, lastReply = '', streaming = false }: { onClose: () => void; onSend: (text: string) => void; onAttach?: (files: File[]) => void; lastReply?: string; streaming?: boolean }) {
   const [text, setText] = useState('');
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shared, setShared] = useState(false);
   const [orbTheme, setOrbTheme] = useState<OrbThemeName>(() => { try { return (localStorage.getItem('gpt5.voiceOrb') as OrbThemeName) || 'cloud'; } catch { return 'cloud'; } });
-  const [state, setState] = useState<'connecting' | 'listening'>('connecting');
+  const [state, setState] = useState<'connecting' | 'listening' | 'thinking' | 'speaking'>('connecting');
+  const [voiceError, setVoiceError] = useState('');
+  const [interim, setInterim] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef(text);
+  const sendRef = useRef(onSend);
+  const spokenRef = useRef(lastReply);
+  const stateRef = useRef(state);
+  textRef.current = text;
+  sendRef.current = onSend;
+  stateRef.current = state;
 
   useEffect(() => {
     if (state !== 'listening' || muted) { setVolume(0); return; }
@@ -56,6 +66,118 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
     };
   }, [state, muted]);
 
+  /*
+   * الاستماع الحقيقي: SpeechRecognition يحوّل الكلام إلى نص، ويُرسل عند
+   * اكتمال الجملة. لا ندّعي الإرسال إن لم يدعمه المتصفّح.
+   */
+  useEffect(() => {
+    if (state !== 'listening' || muted) return;
+    if (!window.isSecureContext) {
+      setVoiceError('Voice needs a secure page (HTTPS).');
+      return;
+    }
+    const w = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SR) {
+      setVoiceError('Voice input is not supported in this browser. Use Chrome or Edge.');
+      return;
+    }
+    setVoiceError('');
+    let alive = true;
+    let rec: any = null;
+    let restart = 0;
+    let sent = false;
+    const base = textRef.current;
+    const start = () => {
+      if (!alive) return;
+      rec = new SR();
+      rec.lang = speechLanguage();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.onresult = (e: any) => {
+        if (!alive || sent) return;
+        let finalText = '';
+        let partial = '';
+        for (let i = 0; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) finalText += r[0].transcript;
+          else partial += r[0].transcript;
+        }
+        setInterim((finalText || partial).trim());
+        if (finalText.trim()) {
+          sent = true;
+          const said = [base, finalText.trim()].filter(Boolean).join(' ');
+          setText('');
+          setInterim('');
+          setState('thinking');
+          sendRef.current(said);
+          try { rec.stop(); } catch {}
+        }
+      };
+      rec.onerror = (e: any) => {
+        if (!alive) return;
+        if (e?.error === 'not-allowed' || e?.error === 'audio-capture' || e?.error === 'service-not-allowed') {
+          setMuted(true);
+          setVoiceError(e.error === 'audio-capture' ? 'No microphone was found.' : 'Microphone permission was denied.');
+        } else if (e?.error === 'network') {
+          setVoiceError('Speech recognition needs a network connection.');
+        }
+      };
+      rec.onend = () => {
+        if (alive && !sent) restart = window.setTimeout(start, 250);
+      };
+      try { rec.start(); } catch { if (alive) setVoiceError('Could not start the microphone.'); }
+    };
+    start();
+    return () => {
+      alive = false;
+      window.clearTimeout(restart);
+      try { rec?.stop(); } catch {}
+    };
+  }, [state, muted]);
+
+  /*
+   * الردّ يُقرأ بالصوت. نبدأ بعد انتهاء البثّ، ونتجاهل الردود القديمة عند
+   * الفتح حتى لا يقرأ التطبيق محادثة سابقة من تلقاء نفسه.
+   */
+  useEffect(() => {
+    if (streaming) {
+      speechSynthesis.cancel();
+      setState((v) => (v === 'listening' || v === 'speaking' ? 'thinking' : v));
+      return;
+    }
+    if (!lastReply || lastReply === spokenRef.current) {
+      if (stateRef.current === 'thinking') setState('listening');
+      return;
+    }
+    if (stateRef.current !== 'thinking') return;
+    if (typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
+      setState('listening');
+      return;
+    }
+    spokenRef.current = lastReply;
+    setState('speaking');
+    const u = new SpeechSynthesisUtterance(lastReply);
+    u.lang = speechLanguage();
+    let timer = 0;
+    const finish = () => { window.clearTimeout(timer); setState((v) => (v === 'speaking' ? 'listening' : v)); };
+    u.onend = finish;
+    u.onerror = finish;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    timer = window.setTimeout(finish, Math.min(30000, Math.max(2500, lastReply.length * 90)));
+    return () => { window.clearTimeout(timer); u.onend = null; u.onerror = null; };
+  }, [streaming, lastReply]);
+
+  /* إن فشل الإرسال قبل أن يبدأ البثّ، لا نبقى في Thinking إلى الأبد. */
+  useEffect(() => {
+    if (state !== 'thinking') return;
+    const t = window.setTimeout(() => { if (!streaming) setState('listening'); }, 15000);
+    return () => window.clearTimeout(t);
+  }, [state, streaming]);
+
+  useEffect(() => () => { speechSynthesis.cancel(); }, []);
+
   useEffect(() => {
     const t = window.setTimeout(() => setState('listening'), 900);
     const onKey = (e: KeyboardEvent) => {
@@ -68,9 +190,9 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
   const submit = () => {
     const t = text.trim();
     if (!t) return;
-    onSend(t);
     setText('');
-    onClose();
+    setState('thinking');
+    onSend(t);
   };
 
   return (
@@ -113,8 +235,8 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
         ) : (
           <>
             <Orb
-              signal={{ state: 'listening', inputVolume: muted ? 0 : volume }}
-              state="listening"
+              signal={{ state, inputVolume: muted || state !== 'listening' ? 0 : volume }}
+              state={state}
               theme={orbTheme}
               size={220}
               interactive={false}
@@ -126,7 +248,11 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
                 '--orb-ui-cloud-appearance-highlight-color': '#e3eafa',
               } as OrbStyle}
             />
-            <p style={{ marginTop: 24, fontSize: 16, lineHeight: '26px', color: 'var(--c-muted)' }}>{muted ? 'Microphone off' : 'Listening…'}</p>
+            <p style={{ marginTop: 24, fontSize: 16, lineHeight: '26px', color: 'var(--c-muted)' }}>
+              {muted ? 'Microphone off' : state === 'thinking' ? 'Thinking…' : state === 'speaking' ? 'Speaking…' : 'Listening…'}
+            </p>
+            {interim ? <p aria-live="polite" style={{ marginTop: 6, maxWidth: 620, paddingInline: 20, textAlign: 'center', fontSize: 14, lineHeight: '22px', color: 'var(--c-dim)' }}>{interim}</p> : null}
+            {voiceError ? <p role="status" style={{ marginTop: 8, fontSize: 13, color: 'rgb(255,158,158)' }}>{voiceError}</p> : null}
             {muted && (
               <button type="button" onClick={() => setMuted(false)} className="rounded-full hover:bg-white/10" style={{ marginTop: 10, height: 32, paddingInline: 14, border: '1px solid rgba(255,255,255,0.15)', fontSize: 13 }}>
                 Enable microphone
@@ -163,7 +289,7 @@ export function VoiceMode({ onClose, onSend, onAttach }: { onClose: () => void; 
             className="min-w-0 flex-1 bg-transparent outline-none"
             style={{ fontSize: 16, lineHeight: '26px' }}
           />
-          <button type="button" aria-label={muted ? 'Unmute microphone' : 'Mute microphone'} aria-pressed={muted} onClick={() => setMuted((v) => !v)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors" style={{ background: muted ? 'rgb(154, 52, 52)' : 'rgba(255,255,255,0.10)', color: '#fff' }}>
+          <button type="button" aria-label={muted ? 'Unmute microphone' : 'Mute microphone'} aria-pressed={muted} onClick={() => { if (state === 'speaking') { speechSynthesis.cancel(); setState('listening'); return; } setMuted((v) => !v); }} className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors" style={{ background: muted ? 'rgb(154, 52, 52)' : 'rgba(255,255,255,0.10)', color: '#fff' }}>
             <svg width={20} height={20} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden>
               <rect x="8" y="3" width="4" height="8" rx="2" />
               <path d="M5.5 9.5a4.5 4.5 0 009 0M10 14v3" strokeLinecap="round" />

@@ -29,6 +29,9 @@ Cloudflare and is not counted as tested.
 | Menu keyboard | PASS — Account/Plus/chat menus move focus; App language selects Bahasa Melayu; thinking menu selects Auto; search stays on its input |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
+| Voice mode send | PASS — typed turn stays open, sends to `/api/chat`, reply persists, state returns to Listening |
+| Voice speech wiring | PARTIAL — Web Speech STT and `speechSynthesis` TTS are wired; real audio output and live transcription are not verifiable headless |
+| Message order | PASS — mocked SSE + reload renders `user` then `assistant`; user message is awaited before generation |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
 | Share API | PASS — create token, GET returns conversation/messages, revoke returns 404 |
