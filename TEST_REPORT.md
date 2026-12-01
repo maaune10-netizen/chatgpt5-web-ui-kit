@@ -82,6 +82,7 @@ run.
 | Conversation menu | PASS — Pin, Rename and Archive update the API and UI |
 | Plugins loading | PASS — delayed `/api/state` shows `aria-busy` skeleton, then content |
 | Think suggestions | PASS — off: 1 suggestion block; on: 0; off again: 1 |
+| Conversation delete | PASS — Delete asks for confirm, then API returns 404 |
 
 ## Not tested / blocked
 
