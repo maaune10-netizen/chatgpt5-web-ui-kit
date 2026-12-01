@@ -51,7 +51,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-058 | Chat | Error card and retry | PASS | Prior parity run |
 | F-059 | Chat | Citations / sources | PASS | Prior parity run |
 | F-060 | Chat | Generative UI cards and canvas | PARTIAL | Component gallery exists; provider output not part of this pass |
-| F-061 | Images | Trending gallery and My images viewer | PASS | Stored images render in My images; open, download, Escape close verified |
+| F-061 | Images | Trending gallery and My images viewer | PASS | Stored images render; open/download/Escape and card menu Download/Copy/Delete verified |
 | F-062 | Images | Image generation | BLOCKED | No authorized image provider connected |
 | F-063 | Scheduled | Task list and schedule modal | PASS | List/create, persist, filter and Advanced disclosure verified |
 | F-064 | Library | Tabs, search, grid/list, upload | PASS | Prior parity run |

@@ -1,4 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Icon } from './Icon';
+import { copyText } from '../lib/clipboard';
 import type { Store } from './store';
 import { PageComposer } from './PageComposer';
 
@@ -66,6 +68,14 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
     () => store.state.files.filter((f) => f.kind === 'image').sort((a, b) => b.createdAt - a.createdAt),
     [store.state.files],
   );
+  const [menu, setMenu] = useState<{ id: string; name: string; url: string; x: number; y: number } | null>(null);
+  const [copied, setCopied] = useState('');
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   return (
     <div className="h-full overflow-y-auto" style={{ paddingBottom: 96 }}>
@@ -86,18 +96,34 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
           ) : (
             <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 8 }}>
               {mine.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => onOpenImage(f.url, f.name)}
-                  aria-label={f.name}
-                  className="group relative overflow-hidden text-start"
-                  style={{ aspectRatio: '4 / 5', borderRadius: 16, background: 'rgba(255,255,255,0.06)' }}
-                >
-                  <img src={f.url} alt={f.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                  <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.5), transparent 40%)' }} />
-                  <span style={{ position: 'absolute', insetInline: 12, bottom: 12, zIndex: 1, fontSize: 13, lineHeight: '18px', fontWeight: 500, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
-                </button>
+                <div key={f.id} className="group relative" style={{ aspectRatio: '4 / 5', borderRadius: 16, background: 'rgba(255,255,255,0.06)' }}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenImage(f.url, f.name)}
+                    aria-label={f.name}
+                    className="absolute inset-0 overflow-hidden text-start"
+                    style={{ borderRadius: 16 }}
+                  >
+                    <img src={f.url} alt={f.name} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                    <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.5), transparent 40%)' }} />
+                    <span style={{ position: 'absolute', insetInline: 12, bottom: 12, zIndex: 1, fontSize: 13, lineHeight: '18px', fontWeight: 500, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`More actions for ${f.name}`}
+                    aria-haspopup="menu"
+                    aria-expanded={menu?.id === f.id}
+                    onClick={(e) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      setCopied('');
+                      setMenu({ id: f.id, name: f.name, url: f.url, x: r.right, y: r.top });
+                    }}
+                    className="absolute end-2 top-2 z-[2] grid h-8 w-8 place-items-center rounded-full opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
+                    style={{ background: 'rgba(0,0,0,0.55)', color: '#fff' }}
+                  >
+                    <Icon name="overflow" size={16} />
+                  </button>
+                </div>
               ))}
             </div>
           )
@@ -142,6 +168,31 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
         )}
       </div>
       <PageComposer placeholder="Describe a new image" value={prompt} onChange={setPrompt} />
+      {menu ? (
+        <>
+          <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
+          <div
+            role="menu"
+            className="fixed z-[71] overflow-hidden rounded-xl p-1"
+            style={{
+              left: Math.max(8, Math.min(menu.x - 180, (typeof window !== 'undefined' ? window.innerWidth : 1280) - 190)),
+              top: Math.min(menu.y, (typeof window !== 'undefined' ? window.innerHeight : 900) - 130),
+              width: 180,
+              background: 'var(--c-menu-solid)',
+              border: '1px solid var(--c-line)',
+              boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
+            }}
+          >
+            <a href={menu.url} download={menu.name} role="menuitem" className="flex items-center rounded-lg px-2.5 hover:bg-white/10" style={{ height: 34, fontSize: 14 }} onClick={() => setMenu(null)}>Download</a>
+            <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }} onClick={() => { void copyText(`${location.origin}${menu.url}`).then((ok) => { if (ok) { setCopied(menu.id); window.setTimeout(() => setCopied(''), 1200); } }); }}>
+              {copied === menu.id ? 'Copied' : 'Copy link'}
+            </button>
+            <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14, color: 'rgb(255,103,100)' }} onClick={() => { const id = menu.id; setMenu(null); void store.removeFile(id); }}>
+              Delete
+            </button>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

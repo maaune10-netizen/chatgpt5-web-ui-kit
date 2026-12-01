@@ -35,6 +35,7 @@ Cloudflare and is not counted as tested.
 | Voice Escape layering | PASS — Escape closes the orb settings menu first; a second Escape leaves voice mode |
 | Notification preferences | PASS — Personalized tips Push/Email → Email; Email remains selected after reload |
 | Images / My images | PASS — 6 stored images render; first opens the viewer with Download; Escape closes |
+| My images actions | PASS — menu shows Download/Copy/Delete; ArrowDown focuses Download; Escape closes; Delete removed the test image from the server |
 | Shared links management | PASS — Manage lists active tokens; dialog Delete removed one and API list shrank; no console errors |
 | Images/share responsive | PASS — My images (6 cards); Shared links with 2 links at 390: 366×800, bottom 822 < 844; 768/1280; overflow 0 |
 | Route/console sweep | PASS — 8 routes × 7 widths (360–1920): 0 horizontal overflow, 0 console/page errors |
