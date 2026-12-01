@@ -52,6 +52,7 @@ Latest target run: 2026-12-01.
 | SHARE-002 | Shared route | Open `/s/:token` | Read-only conversation | Title + 2 messages; no composer | PASS |
 | SHARE-003 | Share token | Revoke then GET | Not available | HTTP 404 | PASS |
 | SHARE-004 | Share modal | Revoke active link | Confirm and disable copy | `Link revoked` shown; button removed | PASS |
+| SHARE-005 | Data controls | Manage shared links | List active links and revoke | 2 links listed; Delete removed one in the dialog and on the server | PASS |
 | SYNC-001 | App tab | Regain focus | Refresh persisted state | External conversation appears after focus | PASS |
 | SCHED-004 | Scheduled | Delete custom task | Remove and persist | Count 0 after delete and after reload | PASS |
 | TEMP-001 | Temporary chat | Attach and send | File stays in temporary thread | Card shown; temp badge remains | PASS |

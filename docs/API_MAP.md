@@ -40,6 +40,7 @@ without adding real authentication and per-user isolation.
 | PATCH | `/api/conversations/:id` | Update `title`, `projectId`, `pinned`, `archived`, `temporary`, `model` |
 | DELETE | `/api/conversations/:id` | Delete conversation and cascade messages |
 | POST | `/api/conversations/:id/share` | Create a revocable share token |
+| GET | `/api/shares` | List active share links with conversation titles |
 | GET | `/api/shares/:token` | Read-only shared conversation |
 | DELETE | `/api/shares/:token` | Revoke a share link |
 | POST | `/api/conversations/:id/messages` | Create message (`role`, `content`, `reasoning?`, `citations?`, `image?`, `files?`, `model?`) |

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Modal, ModalButton } from './Modal';
 import { Button, Link, Row, Toggle } from './ui';
@@ -38,6 +38,35 @@ function LinkRow({ title, hint, onClick }: { title: string; hint: string; onClic
 export default function DataControls({ view = null, onView }: { view?: string | null; onView?: (v: string | null) => void } = {}) {
   const [modal, setModal] = useState<null | 'shared' | 'archive' | 'delete' | 'cookie'>(null);
   const [locOn, setLocOn] = useState(false);
+  const [shares, setShares] = useState<Array<{ token: string; createdAt: number; conversationId: string; title: string }>>([]);
+  const [sharesLoading, setSharesLoading] = useState(false);
+  const [sharesError, setSharesError] = useState('');
+  const [copied, setCopied] = useState('');
+  const loadShares = async () => {
+    setSharesLoading(true);
+    setSharesError('');
+    try {
+      const r = await fetch('/api/shares');
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      setShares(await r.json());
+    } catch (e) {
+      setSharesError((e as Error).message);
+    } finally {
+      setSharesLoading(false);
+    }
+  };
+  const revoke = async (token: string) => {
+    try {
+      const r = await fetch(`/api/shares/${token}`, { method: 'DELETE' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      setShares((prev) => prev.filter((x) => x.token !== token));
+    } catch (e) {
+      setSharesError((e as Error).message);
+    }
+  };
+  useEffect(() => {
+    if (modal === 'shared') void loadShares();
+  }, [modal]);
   const [adsDelete, setAdsDelete] = useState(false);
   if (view) {
     const back = () => onView?.(null);
@@ -157,7 +186,32 @@ export default function DataControls({ view = null, onView }: { view?: string | 
       {modal === 'shared' ? (
         <Modal title="Shared links" width={680} height={800} onClose={() => setModal(null)}>
           <p style={{ fontSize: 14, lineHeight: '20px' }}>Anyone with a shared link can view the shared image, message, chat, or scheduled task. Deleting a shared link stops others from viewing that shared content. It does not delete your original content. <Link>Learn more</Link></p>
-          <p style={{ marginTop: 16, fontSize: 14, color: 'var(--c-muted)' }}>You haven’t created any shared links yet.</p>
+          {sharesLoading ? (
+            <p style={{ marginTop: 16, fontSize: 14, color: 'var(--c-muted)' }}>Loading…</p>
+          ) : sharesError ? (
+            <p role="status" style={{ marginTop: 16, fontSize: 14, color: '#ff9e9e' }}>{sharesError}</p>
+          ) : shares.length === 0 ? (
+            <p style={{ marginTop: 16, fontSize: 14, color: 'var(--c-muted)' }}>You haven’t created any shared links yet.</p>
+          ) : (
+            <div style={{ marginTop: 16 }}>
+              {shares.map((link) => {
+                const url = `${location.origin}/s/${link.token}`;
+                return (
+                  <div key={link.token} className="flex items-center gap-3" style={{ paddingBlock: 12, borderTop: '1px solid var(--c-line)' }}>
+                    <div className="min-w-0 flex-1">
+                      <p style={{ fontSize: 14, lineHeight: '20px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{link.title}</p>
+                      <p style={{ fontSize: 13, lineHeight: '18px', color: 'var(--c-muted)' }}>Shared {new Date(link.createdAt).toLocaleDateString()}</p>
+                    </div>
+                    <button type="button" onClick={() => { void navigator.clipboard.writeText(url).then(() => { setCopied(link.token); window.setTimeout(() => setCopied(''), 1500); }); }} style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: '1px solid var(--c-line)', background: 'transparent', color: 'var(--c-text)', fontSize: 13 }}>
+                      {copied === link.token ? 'Copied' : 'Copy link'}
+                    </button>
+                    <a href={url} target="_blank" rel="noopener" style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: '1px solid var(--c-line)', display: 'inline-flex', alignItems: 'center', fontSize: 13 }}>Open</a>
+                    <button type="button" onClick={() => void revoke(link.token)} style={{ height: 32, paddingInline: 12, borderRadius: 9999, border: 'none', background: 'color(srgb 0.98 0.26 0.24 / 0.16)', color: 'rgb(255,103,100)', fontSize: 13 }}>Delete</button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </Modal>
       ) : null}
       {modal === 'archive' ? (

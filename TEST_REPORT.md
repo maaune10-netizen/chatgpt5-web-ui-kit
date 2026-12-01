@@ -35,6 +35,7 @@ Cloudflare and is not counted as tested.
 | Voice Escape layering | PASS — Escape closes the orb settings menu first; a second Escape leaves voice mode |
 | Notification preferences | PASS — Personalized tips Push/Email → Email; Email remains selected after reload |
 | Images / My images | PASS — 6 stored images render; first opens the viewer with Download; Escape closes |
+| Shared links management | PASS — Manage lists active tokens; dialog Delete removed one and API list shrank; no console errors |
 | Route/console sweep | PASS — 8 routes × 7 widths (360–1920): 0 horizontal overflow, 0 console/page errors |
 | Project attachment | PASS — file listed under project FILES |
 | Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |

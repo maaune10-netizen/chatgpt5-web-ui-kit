@@ -501,6 +501,14 @@ const server = createServer(async (req, res) => {
 
     /* ===== الملفات ===== */
     /* ===== الروابط المشتركة ===== */
+    if (seg[1] === 'shares' && !seg[2] && req.method === 'GET') {
+      const rows = db.prepare(
+        `SELECT s.token, s.created_at AS createdAt, c.id AS conversationId, c.title
+         FROM shared_links s JOIN conversations c ON c.id = s.conversation_id
+         ORDER BY s.created_at DESC`,
+      ).all();
+      return send(res, 200, rows);
+    }
     if (seg[1] === 'shares' && seg[2]) {
       const link = db.prepare('SELECT * FROM shared_links WHERE token = ?').get(seg[2]);
       if (!link) return fail(res, 404, 'الرابط غير موجود');
