@@ -18,7 +18,7 @@ Cloudflare and is not counted as tested.
 | UI file-only send (mock SSE) | PASS — chip, send, message card, reload persistence |
 | Temporary chat attachment | PASS — card shown, chat absent after reload |
 | Home layout (1280/950/390) | PASS — aside 340/240/259 drawer; composer 768×52, 640×52, 348; Free offer present; no console errors |
-| URL hash | PASS — `/`, `/c/:id`, `/settings/general` stay clean; `#app` is removed; `#design` is preserved |
+| URL hash | PASS — `/`, `/c/:id`, `/settings/general` stay clean; `#app`/`#design`/`#flow` removed on entering app; dev hashes preserved while open |
 | Think suggestions | PASS — 3 suggestions before and after enabling Think |
 | Dictation over HTTP | PASS — shows "Microphone needs a secure page (HTTPS)" and an Open secure page link |
 | Dictation over HTTPS | PASS — `isSecureContext`, `webkitSpeechRecognition` present, composer enters listening state |

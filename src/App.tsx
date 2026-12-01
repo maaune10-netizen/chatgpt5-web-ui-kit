@@ -99,7 +99,11 @@ export default function App() {
      * (بما فيها `/c/:id`) بلا فائدة. والهاش يبقى لأوضاع العرض فقط.
      */
     if (mode === 'app') {
-      if (location.hash === '#app') history.replaceState(null, '', path);
+      /*
+       * العودة من #design/#flow/#openui يجب أن تمحو الهاش كلّه، لا #app وحده.
+       * وإلا بقي #design في العنوان بينما التطبيق ظاهر، وعاد المتصفّح إليه.
+       */
+      if (location.hash) history.replaceState(null, '', path);
       return;
     }
     history.replaceState(null, '', `${path}#${mode}`);
