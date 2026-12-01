@@ -28,7 +28,7 @@ export function LibraryPicker({
 
   return (
     <div className="fixed inset-0 z-[200] grid place-items-center" style={{ background: 'rgba(0,0,0,0.55)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label="Add from library" className="flex w-[min(680px,92vw)] flex-col overflow-hidden rounded-2xl" style={{ height: 520, background: 'var(--c-raised)', border: '1px solid var(--c-line)', boxShadow: '0 10px 40px rgba(0,0,0,0.55)' }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label="Add from library" className="flex w-[min(680px,92vw)] flex-col overflow-hidden rounded-2xl" style={{ height: 'min(520px, calc(100dvh - 32px))', background: 'var(--c-raised)', border: '1px solid var(--c-line)', boxShadow: '0 10px 40px rgba(0,0,0,0.55)' }}>
         <div className="flex items-center gap-3 px-4" style={{ height: 56 }}>
           <p className="flex-1" style={{ fontSize: 16, fontWeight: 600 }}>Add from library</p>
           <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/10" aria-label="Close library picker">×</button>
