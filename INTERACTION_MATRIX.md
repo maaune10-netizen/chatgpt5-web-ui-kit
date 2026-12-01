@@ -64,6 +64,7 @@ Latest target run: 2026-12-01.
 | AUTH-001 | Login modal | Type email, Continue | Validate and persist the email | Invalid click blocked by native validation; valid email wrote `gpt5.email`; reload signed in | PASS |
 | AUTH-002 | `/auth/login` | Try it first / email Continue | Stay signed out / sign in | Try it first → `/` signed out; valid email → `/` signed in with `gpt5.email` | PASS |
 | ACCT-001 | Settings → Account | Type y, Delete account | Confirm and wipe the local account | Guard 400 without header; API counts + empty state; UI cleared keys and redirected `/` | PASS |
+| SIDEBAR-001 | Sidebar → Recents ⋯ | Open at mobile | Menu stays on screen and closes with Escape | 192×370 inside 390/360/1280; Escape removed it | PASS |
 | IMG-001 | Images → My images | Open tab | Show generated images only | 8 generated cards; uploaded sketch absent | PASS |
 | IMG-002 | Image card menu | Open chat | Jump to the image's conversation | URL `/c/c_mx4r78nc_gxmafz` | PASS |
 | IMG-003 | Image card menu | Regenerate | Create a new image from the saved prompt | Status shown; card count 8→9 with a mocked provider | PASS |

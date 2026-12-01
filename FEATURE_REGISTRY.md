@@ -125,13 +125,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-132 | Account | Local account deletion | PASS | 2026-12-01: `DELETE /api/account` wipes projects, chats, messages, files, shares, events; guarded by header; UI clears `gpt5.*`/`settings:*`, signs out, reloads; dialog fits 360/390 |
 | F-133 | Auth | Full `/auth/login` page | PASS | 2026-12-01: logo, 392px form, 52px social buttons, email/Continue, Try it first, footer; light/dark 0 axe at 1280/390/360; Try it first stays signed out, valid email signs in |
 | F-134 | Shell | Per-route document title | PASS | 2026-12-01: `/` → ChatGPT; images/scheduled/library/plugins/explore/codex/settings/login and `/c/:id` titles verified |
+| F-135 | Sidebar | Recents section menu | PASS | 2026-12-01: menu flips above when space is short, fits 360/390/1280, and Escape closes it |
 
 ## Counts
 
-- PASS: 104
+- PASS: 105
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 116
+- Total registered: 117
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

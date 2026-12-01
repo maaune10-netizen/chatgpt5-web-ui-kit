@@ -4,6 +4,7 @@ import { Icon } from './Icon';
 import { LiveIcon } from './LiveIcon';
 import { Tip, SiteIcon } from './ui';
 import { useAccount } from '../lib/accountStore';
+import { useDismiss } from '../lib/useDismiss';
 import { C, ITEM, MENU_SHADOW } from '../lib/tokens';
 import { CHATGPT_WORDMARK } from '../lib/wordmark';
 import type { Store, Conversation } from './store';
@@ -363,6 +364,8 @@ export function Sidebar({
   const [archiveOpen, setArchiveOpen] = useState(false);
   /** قائمة القسم (⋯) — للمشاريع وRecents */
   const [sectionMenu, setSectionMenu] = useState<{ kind: 'projects' | 'recents'; at: DOMRect | null } | null>(null);
+  const sectionMenuRef = useRef<HTMLDivElement>(null);
+  useDismiss(Boolean(sectionMenu), () => setSectionMenu(null), sectionMenuRef);
   const accountRef = useRef<HTMLButtonElement>(null);
   const dragging = useRef(false);
 
@@ -826,10 +829,14 @@ export function Sidebar({
         <>
           <div className="fixed inset-0 z-[70]" onClick={() => setSectionMenu(null)} />
           <div
-            className="fixed z-[71] w-48 overflow-hidden rounded-xl py-1"
+            ref={sectionMenuRef}
+            className="fixed z-[71] w-48 overflow-y-auto rounded-xl py-1"
             style={{
-              top: sectionMenu.at.bottom + 4,
+              top: sectionMenu.at.bottom + 4 + 376 <= window.innerHeight
+                ? sectionMenu.at.bottom + 4
+                : Math.max(8, sectionMenu.at.top - 380),
               left: Math.max(8, sectionMenu.at.right - 192),
+              maxHeight: 'calc(100dvh - 16px)',
               background: C.menu,
               border: `1px solid ${C.line}`,
               boxShadow: MENU_SHADOW,
