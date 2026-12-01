@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { Icon } from './Icon';
+import { useDialogFocus } from '../lib/useDialogFocus';
 import type { Project } from './store';
 
 /*
@@ -19,15 +19,11 @@ export function ProjectPicker({
   onNew: () => void;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const ref = useDialogFocus(onClose);
 
   return (
     <div className="fixed inset-0 z-[200] grid place-items-center" style={{ background: 'rgba(0,0,0,0.55)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label={moving ? 'Move to project' : 'Choose a project'} className="w-[min(520px,92vw)] overflow-hidden rounded-2xl" style={{ background: 'var(--c-raised)', border: '1px solid var(--c-line)', boxShadow: '0 10px 40px rgba(0,0,0,0.55)' }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={moving ? 'Move to project' : 'Choose a project'} className="w-[min(520px,92vw)] overflow-hidden rounded-2xl" style={{ background: 'var(--c-raised)', border: '1px solid var(--c-line)', boxShadow: '0 10px 40px rgba(0,0,0,0.55)' }}>
         <div className="flex items-center gap-3 px-4" style={{ height: 56 }}>
           <p className="flex-1" style={{ fontSize: 16, fontWeight: 600 }}>{moving ? 'Move to project' : 'Choose a project'}</p>
           <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/10" aria-label="Close project picker">×</button>

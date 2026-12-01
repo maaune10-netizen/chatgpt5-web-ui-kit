@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useDialogFocus } from '../lib/useDialogFocus';
 
 /*
  * لوحة رسم بسيطة تُغذّي نفس مسار المرفقات.
@@ -12,16 +13,14 @@ export function SketchPad({ onClose, onAttach }: { onClose: () => void; onAttach
   const [color, setColor] = useState('#111111');
   const [size, setSize] = useState(4);
 
+  const ref = useDialogFocus(onClose);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
     const c = canvasRef.current;
     if (c) {
       const ctx = c.getContext('2d');
       if (ctx) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
     }
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, []);
 
   const point = (e: PointerEvent<HTMLCanvasElement>) => {
     const c = canvasRef.current!;
@@ -71,7 +70,7 @@ export function SketchPad({ onClose, onAttach }: { onClose: () => void; onAttach
 
   return (
     <div className="fixed inset-0 z-[200] grid place-items-center" style={{ background: 'rgba(0,0,0,0.55)' }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-label="Sketch" className="w-[min(720px,92vw)] overflow-hidden rounded-2xl" style={{ background: 'var(--c-raised)', border: '1px solid var(--c-line)', boxShadow: '0 10px 40px rgba(0,0,0,0.55)' }}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label="Sketch" className="w-[min(720px,92vw)] overflow-hidden rounded-2xl" style={{ background: 'var(--c-raised)', border: '1px solid var(--c-line)', boxShadow: '0 10px 40px rgba(0,0,0,0.55)' }}>
         <div className="flex items-center gap-3 px-4" style={{ height: 56 }}>
           <p className="flex-1" style={{ fontSize: 16, fontWeight: 600 }}>Sketch</p>
           <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/10" aria-label="Close sketch">×</button>

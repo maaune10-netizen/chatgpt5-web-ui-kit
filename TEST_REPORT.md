@@ -167,6 +167,7 @@ run.
 | Markdown image | PASS — seeded markdown image rendered with alt `paper boat` |
 | Arabic web search | PASS — «ما هي عاصمة اليابان؟» answered Tokyo with Arabic Wikipedia sources |
 | API smoke suite | PASS — `npm run smoke:api` checks health, models, search, CRUD, and feedback; temp conversation deleted |
+| Tool dialog focus | PASS — Library, Project, and Sketch each focused an inner button and closed on Escape |
 
 ## Not tested / blocked
 
