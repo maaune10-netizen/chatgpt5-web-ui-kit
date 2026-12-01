@@ -205,6 +205,21 @@ export function useStore() {
     void load();
   }, [load]);
 
+  /*
+   * عند العودة إلى التبويب، أعد جلب الحالة.
+   * التبويبات لا تتشارك الذاكرة، لكن الخادم هو المصدر؛ فالتبويب الآخر
+   * يرى ما أُنشئ أو حُذف في مكان آخر دون بناء ناقل أحداث منفصل.
+   */
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') void load(); };
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [load]);
+
   const active = useMemo(() => {
     if (state.tempConv) return state.tempConv;
     return state.conversations.find((c) => c.id === state.activeId) ?? null;
