@@ -39,6 +39,7 @@ Latest target run: 2026-12-01.
 | ERR-002 | Attachment upload | Real upload | Attach the file | `note.txt` chip appeared, no alert | PASS |
 | ERR-003 | Composer → Web search | Search 503 | Explain failure, clear the tool | Error card read `Web search failed: search down`; chip count 0 | PASS |
 | ERR-004 | Composer → Create image | Image API 503 | Show the provider message | Error card read `image down`; no `[object Object]` | PASS |
+| ATT-001 | Composer → text file | Upload, ask for its code | Read the file into context | Model replied only `BANANA-42` | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

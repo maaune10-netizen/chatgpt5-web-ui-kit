@@ -79,7 +79,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-086 | Voice | Realtime conversation and TTS | PARTIAL | Web Speech STT + `speechSynthesis` TTS; authorized realtime provider still missing |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
 | F-088 | API | Live model response | PASS | Authorized opencode-go key returned a live chat completion through `/api/chat` and the UI |
-| F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
+| F-089 | API | Attachment context | PASS | Text files are read and injected (BANANA-42 answer); binary/images still contribute names only |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
 | F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls; 0 serious/critical axe findings on 9 routes; manual screen-reader pass pending |
 | F-092 | Tools | Web search from the composer | PASS | 2026-12-01: Wikipedia search results injected as system context; live answer cited two Wikipedia URLs; Sources row rendered |
@@ -93,13 +93,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-100 | Errors | Upload failure feedback | PASS | 2026-12-01: mocked 500 surfaced the server message in a toast, dropped the optimistic file; a real text upload still attached |
 | F-101 | Errors | Search failure feedback | PASS | 2026-12-01: mocked 503 produced an assistant error card with `Web search failed: search down` and cleared the tool chip |
 | F-102 | Errors | Image failure feedback | PASS | 2026-12-01: mocked 503 rendered `image down` instead of `[object Object]` |
+| F-103 | Attachments | Text contents reach the model | PASS | 2026-12-01: uploaded `secret.txt`; the model answered only `BANANA-42` |
 
 ## Counts
 
-- PASS: 72
+- PASS: 73
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 84
+- Total registered: 85
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

@@ -401,6 +401,22 @@ export function ChatApp({
       const docs = pendingFiles;
       if (!body && !img && docs.length === 0) return;
       /*
+       * الملفّات النصّية تُقرأ فعليًا، لا يُرسل اسمها فقط.
+       * الصور لا تُرسل كبايتات بعد؛ يُذكر اسمها كي لا يُدّعى أنها قُرئت.
+       */
+      let docContext = '';
+      for (const f of docs) {
+        if (f.kind !== 'file' || (f.mime && !f.mime.startsWith('text/'))) continue;
+        try {
+          const r = await fetch(f.url);
+          if (!r.ok) continue;
+          const t = (await r.text()).trim();
+          if (!t) continue;
+          docContext += `\n\n--- ${f.name} ---\n${t.slice(0, 20000)}`;
+          if (docContext.length > 40000) break;
+        } catch { /* يُتجاهل الملف غير المقروء */ }
+      }
+      /*
        * ابدأ تحميل حزمة العرض الآن، لا حين تصل الواجهة.
        * النموذج يفكّر ٥ ثوانٍ، والحزمة ١٢ ميجابايت في التطوير — فتحميلها
        * في هذه الثواني يجعلها جاهزة وقت الحاجة بدل أن تنتظر بعد الجواب.
@@ -451,6 +467,14 @@ export function ChatApp({
         return;
       }
       let webContext: Message[] = [];
+      if (docContext) {
+        webContext.push({
+          id: 'tmp-docs',
+          role: 'system',
+          content: `Attached document contents:${docContext}\n\nUse these documents as the primary source for the answer.`,
+          createdAt: Date.now(),
+        });
+      }
       if (tool === 'search' || tool === 'deep') {
         try {
           const r = await fetch('/api/search?q=' + encodeURIComponent(body));
