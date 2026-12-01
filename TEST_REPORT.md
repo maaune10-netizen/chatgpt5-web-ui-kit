@@ -77,6 +77,7 @@ run.
 | Plugin Popular heading | Click toggles `aria-expanded` and hides Gmail rows |
 | Scheduled Advanced | Click expands time zone row |
 | Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |
+| Search message body | PASS — query `HBM` finds the parity conversation; nonsense query shows the empty state |
 
 ## Not tested / blocked
 

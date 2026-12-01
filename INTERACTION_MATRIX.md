@@ -58,6 +58,7 @@ Latest target run: 2026-12-01.
 | SET-001 | Settings routes | Direct `/settings/account` | Open section | Route loads | PASS |
 | SET-002 | Settings | Change theme | Apply and persist | Prior pass | PASS |
 | SEARCH-001 | Search modal | Ctrl+K | Open, focus input, arrow navigation | Prior pass | PASS |
+| SEARCH-002 | Search modal | Query message text | Match conversation content | `HBM` finds `Parity test`; nonsense shows empty state | PASS |
 | A11Y-001 | Dialogs | Tab | Trap focus, restore on close | Prior pass | PASS |
 | A11Y-002 | Icon buttons | Screen reader | Accessible name | Most labelled; static icon buttons reviewed | PARTIAL |
 
