@@ -47,6 +47,7 @@ Latest target run: 2026-12-01.
 | AUTH-001 | Private routes | Signed out + `/c/:id` or `/settings/general` | Hide private content | Log in gate; 0 thread messages, no App language row | PASS |
 | AUTH-002 | Account settings | Delete account with y | No silent success | Explicit “not available” notice; dialog stays; data count unchanged | PASS |
 | NET-001 | App shell | `/api/state` 503 | Surface error and recover | Alert with server message; Retry reloads and clears the banner | PASS |
+| SYNC-001 | Two tabs | Send in tab A | Tab B updates | B chat rows 13→14 and shows the new title in 1.2s without focus | PASS |
 | DATA-001 | Data controls | Export | Download account data | 16 conversations, 1 project, 9 files, settings and archive in JSON | PASS |
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
 | PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |

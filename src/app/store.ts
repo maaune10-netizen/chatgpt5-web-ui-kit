@@ -117,6 +117,10 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     const msg = (data as { error?: { message?: string } })?.error?.message || `HTTP ${r.status}`;
     throw new Error(msg);
   }
+  /* علامة للتبويبات الأخرى: تغيّرت البيانات، فأعد الجلب بدل انتظار التركيز. */
+  if (method !== 'GET') {
+    try { localStorage.setItem('gpt5.sync', String(Date.now())); } catch {}
+  }
   return data as T;
 }
 
@@ -218,6 +222,21 @@ export function useStore() {
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('focus', refresh);
     };
+  }, [load]);
+
+  /*
+   * مزامنة التبويبات: كل طلب كتابة يضع علامة `gpt5.sync`، والتبويبات
+   * الأخرى تسمع حدث `storage` وتعيد الجلب بعد مهلة قصيرة.
+   */
+  useEffect(() => {
+    let timer = 0;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'gpt5.sync') return;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void load(), 200);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => { window.clearTimeout(timer); window.removeEventListener('storage', onStorage); };
   }, [load]);
 
   const active = useMemo(() => {

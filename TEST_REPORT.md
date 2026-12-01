@@ -100,6 +100,7 @@ run.
 | Plugin OAuth guard | PASS — stored fake Connected state cleared; Gmail Connect disabled with explicit notice |
 | Signed-out private routes | PASS — `/c/:id` and `/settings/general` show Log in gate; no thread/settings content; guest `/` still renders |
 | Logout from thread | PASS — account menu Log out opens login modal; Escape leaves the gate with 0 messages and no answer text |
+| Cross-tab sync | PASS — tab A send created a chat; tab B grew 13→14 rows and showed “cross tab check” within 1.2s without refocus |
 | Offline banner | PASS — `/api/state` 503 shows “Can’t reach the server. offline test”; Retry after recovery removes it |
 | Data export | PASS — `chatgpt-export.json` has exportedAt/settings/conversations/archived/projects/files (16 chats, 1 project, 9 files) |
 | Account deletion guard | PASS — typing y and clicking Delete account shows “not available… data was not deleted”; dialog stays; chats 16→16 |
