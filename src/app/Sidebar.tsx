@@ -1093,15 +1093,15 @@ function ExploreMenu({ compact, store }: { compact?: boolean; store: Store }) {
   const anchor = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
 
+  useDismiss(open, () => setOpen(false), anchor);
   useEffect(() => {
     if (!open) return;
     const r = anchor.current?.getBoundingClientRect();
-    if (r) setPos({ left: Math.round(r.right) + 5, top: Math.round(r.top) - 11 });
-    const onDoc = (e: MouseEvent) => {
-      if (!anchor.current?.contains(e.target as Node)) setOpen(false);
-    };
-    window.addEventListener('mousedown', onDoc);
-    return () => window.removeEventListener('mousedown', onDoc);
+    if (r) {
+      const left = Math.min(Math.round(r.right) + 5, Math.max(8, window.innerWidth - 180));
+      const top = Math.min(Math.max(8, Math.round(r.top) - 11), Math.max(8, window.innerHeight - 64));
+      setPos({ left, top });
+    }
   }, [open]);
 
   return (
@@ -1110,6 +1110,7 @@ function ExploreMenu({ compact, store }: { compact?: boolean; store: Store }) {
       {open && pos && (
         <div
           role="menu"
+          aria-label="Explore"
           style={{
             position: 'fixed',
             left: pos.left,
