@@ -127,6 +127,9 @@ export function SettingsPage({
   onConfig,
   theme,
   onTheme,
+  archived = [],
+  onRestore,
+  onDelete,
 }: {
   section: string;
   onSection: (slug: string) => void;
@@ -135,6 +138,9 @@ export function SettingsPage({
   onConfig: (c: Config) => void;
   theme: 'dark' | 'light' | 'auto';
   onTheme: (t: 'dark' | 'light' | 'auto') => void;
+  archived?: Array<{ id: string; title: string; updatedAt: number }>;
+  onRestore?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const navIcons: Record<string, string> = NAV_ICONS;
@@ -328,7 +334,7 @@ export function SettingsPage({
             ) : key === 'chatgpt-storage' ? (
               <Storage />
             ) : key === 'archived-chats' ? (
-              <ArchivedChats />
+              <ArchivedChats items={archived} onRestore={onRestore} onDelete={onDelete} />
             ) : key === 'plugins' ? (
               <Plugins />
             ) : key === 'passwords' ? (

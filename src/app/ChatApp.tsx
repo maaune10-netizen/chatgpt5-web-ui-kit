@@ -547,6 +547,9 @@ export function ChatApp({
         onConfig={setCfg}
         theme={theme}
         onTheme={onTheme}
+        archived={state.archived}
+        onRestore={(id) => void store.archiveChat(id, false)}
+        onDelete={(id) => void store.deleteChat(id)}
       />
     );
   }

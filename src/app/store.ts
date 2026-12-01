@@ -185,9 +185,11 @@ export function useStore() {
         files: LibraryItem[];
         model: string;
       }>('GET', '/state');
+      const archived = await req<Conversation[]>('GET', '/archived').catch(() => []);
       patch((prev) => ({
         ...prev,
         conversations: (s.conversations || []).map((c) => ({ ...c, messages: c.messages ?? [] })),
+        archived: (archived || []).map((c) => ({ ...c, messages: c.messages ?? [] })),
         projects: s.projects || [],
         files: s.files || [],
         model: s.model || prev.model,
