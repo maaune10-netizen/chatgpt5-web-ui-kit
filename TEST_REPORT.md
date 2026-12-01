@@ -166,7 +166,7 @@ run.
 | LaTeX rendering | PASS — `$$x^2 + y^2 = z^2$$` produced one KaTeX block, no errors |
 | Markdown image | PASS — seeded markdown image rendered with alt `paper boat` |
 | Arabic web search | PASS — «ما هي عاصمة اليابان؟» answered Tokyo with Arabic Wikipedia sources |
-| API smoke suite | PASS — `npm run smoke:api` checks health, models, search, CRUD, feedback, and variants; temp conversation deleted |
+| API smoke suite | PASS — 8 checks: health, models, search, account-delete guard, CRUD, feedback, variants; temp conversation deleted |
 | Tool dialog focus | PASS — Library, Project, and Sketch each focused an inner button and closed on Escape |
 | Markdown URL safety | PASS — `javascript:` link became `#`; HTTPS link remained; image sources are protocol-filtered |
 | Cross-width sweep | PASS — 8 routes at 390 and 1280: 0 page errors, 0 horizontal overflow |

@@ -40,6 +40,10 @@ try {
     if (!Array.isArray(d.results) || d.results.length === 0) throw new Error('empty results');
     if (!d.results[0].url?.startsWith('https://')) throw new Error('missing source URL');
   });
+  await check('account delete guard', async () => {
+    const r = await fetch(`${BASE}/api/account`, { method: 'DELETE' });
+    if (r.status !== 400) throw new Error(`HTTP ${r.status}, wanted 400 without confirmation`);
+  });
   await check('conversation create', async () => {
     await ok(await fetch(`${BASE}/api/conversations`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
