@@ -10,11 +10,13 @@ function Overlay({
   children,
   width = 448,
   align = 'center',
+  label,
 }: {
   onClose: () => void;
   children: React.ReactNode;
   width?: number;
   align?: 'center' | 'top';
+  label: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,6 +46,7 @@ function Overlay({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
+      aria-label={label}
     >
       <div
         ref={ref}
@@ -64,7 +67,7 @@ function Overlay({
  */
 export function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin: (email?: string) => void }) {
   return (
-    <Overlay onClose={onClose} width={448}>
+    <Overlay onClose={onClose} width={448} label="Log in or sign up">
       <div className="relative py-9">
         <button
           type="button"
@@ -123,7 +126,7 @@ export function ShareModal({ onClose, title, body, onCreate, onRevoke }: { onClo
   ];
 
   return (
-    <Overlay onClose={onClose} width={646}>
+    <Overlay onClose={onClose} width={646} label="Share">
       <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: `1px solid ${C.line}` }}>
         <h2 style={{ fontSize: 18, fontWeight: 600 }}>Share</h2>
         <button type="button" onClick={onClose} className="grid h-8 w-8 place-items-center rounded-lg hover:bg-white/10" aria-label="Close">
@@ -288,7 +291,7 @@ export function UpgradeModal({ onClose }: { onClose: () => void }) {
     ['chatgpt', 'ChatGPT', 'Great for everyday tasks', ''],
   ];
   return (
-    <Overlay onClose={onClose} width={420}>
+    <Overlay onClose={onClose} width={420} label="Upgrade your plan">
       <div className="p-5">
         <h2 style={{ fontSize: 18, fontWeight: 600 }}>Upgrade your plan</h2>
         <p className="mt-1" style={{ fontSize: 13, color: C.muted }}>

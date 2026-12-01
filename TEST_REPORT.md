@@ -194,6 +194,7 @@ run.
 | Temporary-chat modal responsive | PASS — 331×407 at 360, 359×407 at 390, 481×407 at 1280; top adjusted on short viewports |
 | Library picker responsive | PASS — 331×448 at 360×480, 331×520 at 360×640, 359×520 at 390, 680×520 at 1280 |
 | Login modal scrolling | PASS — at 360×480 the inner panel is 406px tall with 478px content; Continue scrolls into view, no horizontal overflow |
+| Dialog accessible names | PASS — axe serious/critical 0 on the delete dialog and login overlay after adding `aria-labelledby`/`aria-label` |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |
