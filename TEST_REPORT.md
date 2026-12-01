@@ -81,6 +81,7 @@ run.
 | Archived chats | PASS — archived conversation appears in Settings, Restore returns it to `/api/state` |
 | Conversation menu | PASS — Pin, Rename and Archive update the API and UI |
 | Plugins loading | PASS — delayed `/api/state` shows `aria-busy` skeleton, then content |
+| Think suggestions | PASS — off: 1 suggestion block; on: 0; off again: 1 |
 
 ## Not tested / blocked
 

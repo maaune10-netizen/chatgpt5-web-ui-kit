@@ -62,6 +62,7 @@ Latest target run: 2026-12-01.
 | ARCH-001 | Settings → Archived chats | Restore | Move conversation back to Recents | Row disappears from archived; `/api/state` contains it | PASS |
 | MENU-003 | Sidebar chat row | Pin / Rename / Archive | Update API and UI | pinned=true, title updated, archived=true | PASS |
 | LOAD-001 | Plugins | Open while state loads | Show skeleton, then directory | `aria-busy` visible at 500ms; content at 2.3s | PASS |
+| HOME-001 | Home | Toggle Think | Suggestions hide/show | off: 1 block; on: 0; off again: 1 | PASS |
 | A11Y-001 | Dialogs | Tab | Trap focus, restore on close | Prior pass | PASS |
 | A11Y-002 | Icon buttons | Screen reader | Accessible name | Most labelled; static icon buttons reviewed | PARTIAL |
 
