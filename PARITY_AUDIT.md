@@ -19,7 +19,6 @@ checks below are direct browser measurements.
 | 07 | Borders | PASS | Captured row separators and focus outlines |
 | 08 | Shadows | PASS | Menu/modal shadow tokens |
 | 09 | Assets | PASS | Trending WebP, pet PNGs, plugin SVGs, sprite icons, captured app icons |
-| 11 | Breakpoints | PASS | 360, 390, 768, 950, 1024, 1280, 1440, 1920 route test: 0 horizontal overflow |
 | 10 | Layout and grid | PASS | 340 rail at 1280, 240 at 950; 768/640 content column; 660 profile column; 5-column images; 2-column scheduled/library |
 | 11 | Breakpoints | PASS | Sidebar 240 below 1024, 340 from 1024; 360, 390, 768, 950, 1024, 1280, 1440, 1920 route test: 0 horizontal overflow |
 | 12 | Responsive and zoom | PASS | Prior 125%/150% equivalents; current 360–1920 direct-route test |
