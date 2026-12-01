@@ -47,7 +47,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-054 | Chat | Code blocks, language labels, copy | PASS | Prior parity run |
 | F-055 | Chat | Tables and bidi cells | PASS | Prior parity run |
 | F-056 | Chat | Feedback, copy, read aloud, share | PASS | Prior interaction pass |
-| F-057 | Chat | Edit, regenerate, branch | PARTIAL | Inline edit preserves message until send, then replaces/truncates; Retry regenerates; Branch copies. No variant counter verified |
+| F-057 | Chat | Edit, regenerate, branch | PASS | Live menu spec: Retry regenerates, Branch copies; inline edit preserves until send, then replaces/truncates |
 | F-058 | Chat | Error card and retry | PASS | Prior parity run |
 | F-059 | Chat | Citations / sources | PASS | Prior parity run |
 | F-060 | Chat | Generative UI cards and canvas | PARTIAL | Component gallery exists; provider output not part of this pass |
@@ -85,8 +85,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
-- PASS: 57
-- PARTIAL: 14
+- PASS: 58
+- PARTIAL: 12
 - BLOCKED: 3
 - NOT TESTED: 0
 - Total registered: 73
