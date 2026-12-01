@@ -747,19 +747,18 @@ export function ChatApp({
                       <Icon name="share" size={20} />
                     </button>
                   </>
-                ) : (
-                  <Tip label="Temporary chat" align="end">
-                    <button
-                      type="button"
-                      onClick={() => setTempPromptOpen(true)}
-                      aria-label="Temporary chat"
-                      className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
-                      style={{ color: C.muted }}
-                    >
-                      <LiveIcon name="incognito" size={16} />
-                    </button>
-                  </Tip>
-                )}
+                ) : null}
+                <Tip label="Temporary chat" align="end">
+                  <button
+                    type="button"
+                    onClick={() => setTempPromptOpen(true)}
+                    aria-label="Temporary chat"
+                    className="grid h-9 w-9 place-items-center rounded-lg hover:bg-white/10"
+                    style={{ color: C.muted }}
+                  >
+                    <LiveIcon name="incognito" size={16} />
+                  </button>
+                </Tip>
               </>
             ) : (
               /* الوضع غير المسجَّل: زرّا الدخول في الترويسة — من New Chat - Logged Out */

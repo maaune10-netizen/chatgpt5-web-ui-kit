@@ -11,7 +11,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 |---|---|---|---|---|
 | F-001 | Shell | Three-column app shell | PASS | `ui-parity/home.md`; sidebar 240, header 52, thread 640 |
 | F-002 | Shell | Sidebar collapse to 52 | PASS | Prior parity run |
-| F-003 | Shell | Sidebar drag resize 240–480 | PARTIAL | Implemented; only 240/52 re-measured |
+| F-003 | Shell | Sidebar drag resize 240–480 | PASS | Drag to 420 persisted; 600 clamps to 480; dragging below 240 collapses to 52 |
 | F-004 | Shell | Header actions and title | PASS | Prior parity run |
 | F-005 | Shell | Mobile sidebar drawer | PASS | 390×844 captures |
 | F-006 | Shell | Deep links `/library`, `/images`, `/scheduled`, `/plugins` | PASS | 2026-12-01 route test; all five widths |
@@ -23,7 +23,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-012 | Sidebar | Recents and chat rows | PASS | Prior parity run |
 | F-013 | Sidebar | Pinned and Projects sections | PASS | Prior parity run |
 | F-014 | Sidebar | Account menu | PASS | 224×316 capture |
-| F-015 | Sidebar | Temporary chat entry and modal | PASS | 2026-12-01; tooltip clipping fixed, captured bubble-check icon |
+| F-015 | Sidebar | Temporary chat entry and modal | PASS | Ghost icon stays visible inside threads; modal 481×407; sent message excluded from API and cleared on reload |
 | F-016 | Sidebar | Explore menu | PARTIAL | Menu exists; only the observed Maps item is covered |
 | F-020 | Menus | Conversation three-dot menu | PASS | Rebuilt from live capture |
 | F-021 | Menus | Message actions menu | PASS | Prior parity run |
@@ -36,7 +36,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-034 | Composer | Image upload, paste, drag/drop | PASS | Prior parity run |
 | F-035 | Composer | Document attachments | PASS | 2026-12-01: chips, file-only send, reload, project, temporary |
 | F-036 | Composer | Long-paste attachment | PASS | Prior flow test |
-| F-037 | Composer | Dictation controls and streaming transcript | PASS | Live capture reviewed; mock recognition test |
+| F-037 | Composer | Dictation controls and streaming transcript | PASS | Tailnet HTTP redirects to HTTPS; listening state and Cancel dictation verified over secure context |
 | F-038 | Composer | Voice mode / orb | PARTIAL | Browser STT/TTS wired; typed/speech turn stays open and speaks; realtime provider not verified |
 | F-039 | Composer | Think toggle | PASS | Live computed style: `rgb(44,103,197)` at 10% |
 | F-040 | Composer | Model picker | PARTIAL | UI menu exists; no live provider comparison |
@@ -86,8 +86,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
-- PASS: 56
-- PARTIAL: 15
+- PASS: 57
+- PARTIAL: 14
 - BLOCKED: 3
 - NOT TESTED: 0
 - Total registered: 74

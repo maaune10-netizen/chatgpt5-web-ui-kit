@@ -25,6 +25,17 @@
     <link rel="preload" as="image" href="/pets/stacky.png" />
     <link rel="preload" as="image" href="/pets/bsod.png" />
     <link rel="preload" as="image" href="/pets/null-signal.png" />
+    <script>
+      /* Tailscale HTTP → HTTPS: Web Speech needs a secure context. */
+      (function () {
+        try {
+          var h = location.hostname;
+          if (location.protocol === 'http:' && location.port === '5180' && /\.ts\.net$/.test(h)) {
+            location.replace('https://' + h + ':8446' + location.pathname + location.search + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>ChatGPT 5 — Web UI Kit</title>
   </head>
   <body>
