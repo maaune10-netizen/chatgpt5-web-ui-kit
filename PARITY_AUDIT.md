@@ -1,0 +1,68 @@
+# Parity Audit — 40 Dimensions
+
+Reference: `chatgpt.com`, authorized free account, dark theme.
+Target: `http://100.80.248.51:5180`.
+Baseline captures: 2026-11-30. Latest target checks: 2026-12-01.
+
+Live reference access on 2026-12-01 was blocked by a Cloudflare “Just a moment…” challenge in the
+CDP-controlled browser. Measurements therefore use the stored 2026-11-30 captures; the new target
+checks below are direct browser measurements.
+
+| ID | Dimension | Status | Current evidence |
+|---|---|---|---|
+| 01 | Typography | PASS | 24/28.8 headings, 16/26 body, 16/26 messages from captured computed styles |
+| 02 | Colors | PASS | Dark/light tokens; measured muted, border, active, and user-bubble colors |
+| 03 | Icons | PASS | Captured SVG assets; sidebar 16/18/20; temporary-chat icon replaced from capture |
+| 04 | Spacing | PASS | Profile and gallery anchors within 1–2 CSS px |
+| 05 | Dimensions | PASS | Sidebar 240, composer 640×52 desktop, 348×86–87 mobile, cards 316×153 |
+| 06 | Radius | PASS | Composer 26, cards 24, menus 16, pills 9999 |
+| 07 | Borders | PASS | Captured row separators and focus outlines |
+| 08 | Shadows | PASS | Menu/modal shadow tokens |
+| 09 | Assets | PASS | Trending WebP, pet PNGs, plugin SVGs, sprite icons, captured app icons |
+| 10 | Layout and grid | PASS | 240 rail, 660 profile column, 5-column images, 2-column scheduled/library |
+| 11 | Breakpoints | PASS | 360, 390, 768, 950, 1280 route test: 0 horizontal overflow |
+| 12 | Responsive and zoom | PASS | Prior 125%/150% equivalents; current 360–1280 direct-route test |
+| 13 | Dynamic sizing | PASS | Composer grows to 200px; thread column remains responsive |
+| 14 | Overflow | PASS | 0 horizontal overflow on all tested routes and widths |
+| 15 | Positioning | PASS | Sticky sidebar/header, fixed composer, overlay stacking |
+| 16 | Hover states | PASS | Rows, messages, menus, profile actions; temporary-chat tooltip no longer clipped |
+| 17 | Active/pressed | PASS | New chat, Plugins, Think, tabs, view toggles |
+| 18 | Focus states | PASS | Search/settings/dialog Tab handling and focus restoration |
+| 19 | Animations | PASS | Dialog 150ms, typing, orb, copy feedback; reduced motion honored |
+| 20 | Transitions | PASS | Menu/tab/dialog transitions measured from prior pass |
+| 21 | Micro-interactions | PASS | Copy confirmation, share toast, attachment removal, Think toggle |
+| 22 | Scrolling | PASS | Thread auto-scroll and independent page scroll |
+| 23 | Gestures | PASS | Drag/drop, paste, file picker, removals |
+| 24 | Keyboard shortcuts | PASS | Ctrl+K, Ctrl+Shift+O/S, search arrows, send-mode key handling |
+| 25 | Cursor behavior | PASS | Pointer/not-allowed/text states |
+| 26 | Component anatomy | PASS | Composer, message, menu, modal, settings rows measured |
+| 27 | Variants | PASS | Plugin directory, menus, modals, rows, tabs, attachment cards |
+| 28 | Loading states | PARTIAL | Library skeleton implemented; plugin loading skeleton not reproduced from a capture |
+| 29 | Empty states | PASS | Library tabs, profile plugins, search, archived, personal plugins |
+| 30 | Error states | PASS | Message error card, archived retry, form validation |
+| 31 | Disabled states | PASS | Send disabled on empty input/streaming; locked controls |
+| 32 | Overlays | PASS | Account menu 224×316; search 720×460; settings modals; temporary-chat modal 481×407 |
+| 33 | Theming | PASS | Dark/light/system; custom colors scoped to dark; persisted |
+| 34 | Business logic | PARTIAL | Attachments now persist; full live provider/model comparison unavailable |
+| 35 | State management | PASS | Store, optimistic messages, drafts, pending attachments, theme |
+| 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
+| 37 | API and data flow | BLOCKED | Mock SSE verified; live model/reference request comparison not available |
+| 38 | Persistence | PASS | Conversations, messages, message files, projects, library, drafts, settings |
+
+## Summary
+
+- BLOCKED: 1
+- FAIL: 0
+- NOT TESTED: 0
+
+No percentage score is claimed here. The previous weighted score in `ui-parity/matrix.md` is a
+lower-bound estimate and is not a pixel-similarity metric. The current table records only what was
+re-verified or explicitly carried forward from the 2026-11-30 evidence.
+
+## Remaining high-impact work
+
+1. Capture the live Plugins loading skeleton when reference access is available.
+2. Re-test streaming and generation against an authorized live provider.
+3. Verify OAuth plugin connection and shared-link pages end to end.
+4. Complete the inert `Advanced` disclosure on Scheduled and category-heading controls on Plugins.
+5. Add automated multi-tab persistence and cross-tab state assertions.

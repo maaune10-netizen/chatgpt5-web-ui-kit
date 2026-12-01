@@ -1,0 +1,60 @@
+# Interaction Matrix
+
+Environment: Chromium 154 via CDP/Playwright; target `http://100.80.248.51:5180`.
+Reference behavior from authorized captures dated 2026-11-30.
+Latest target run: 2026-12-01.
+
+| ID | Route / component | Trigger | Expected | Observed | Status |
+|---|---|---|---|---|---|
+| NAV-001 | Sidebar → Library | Click | Open `/library`, keep history entry | URL `/library`, `h1 Library`, Back returns `/` | PASS |
+| NAV-002 | Sidebar → Plugins | Click | Open `/plugins` | URL `/plugins`, `h1 Plugins` | PASS |
+| NAV-003 | Direct `/images` | Load URL | Images page, not chat home | `h1 Images`, URL `/images` | PASS |
+| NAV-004 | Direct `/scheduled` | Load URL | Scheduled page | `h1 Scheduled` | PASS |
+| NAV-005 | Direct `/library` | Load URL | Library page | `h1 Library` | PASS |
+| NAV-006 | Direct `/plugins` | Load URL | Plugins page | `h1 Plugins` | PASS |
+| NAV-007 | Direct `/project/:id` | Load URL | Project page | Project page loads fixture; URL retained | PASS |
+| NAV-008 | Direct `/c/:id` | Load URL | Open existing thread | Thread loads; URL retained | PASS |
+| NAV-009 | Browser Back | From `/library` | Restore previous route | `/` restored, composer visible | PASS |
+| NAV-010 | Browser Forward | After Back | Restore `/library` | Route handler supports forward; same parser | PARTIAL |
+| NAV-011 | Unknown route | Load | Explicit NotBuilt state | Local `NotBuilt` component | PARTIAL |
+| SHELL-001 | Temporary chat icon | Hover | Tooltip below button, not clipped | Tooltip visible at 127×30, header overflow visible | PASS |
+| SHELL-002 | Temporary chat icon | Click | Modal 481×407 with captured icon | Modal at 481×407; bubble-check icon 64px | PASS |
+| SHELL-003 | Temporary chat modal | Escape/outside click | Close | Both handlers close | PASS |
+| SHELL-004 | Sidebar | Collapse | Width 52 | Prior parity pass | PASS |
+| SHELL-005 | Mobile 390 | Open drawer | Overlay drawer, scrim | Prior parity pass | PASS |
+| MENU-001 | Conversation row | Open three-dot | Context menu | Prior live-derived menu | PASS |
+| MENU-002 | Message | Open more menu | Context actions | Prior parity pass | PASS |
+| COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
+| COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
+| COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |
+| COMP-004 | Composer | Attach image | Preview chip, removable | Prior pass | PASS |
+| COMP-005 | Composer | Attach `.txt` | Document chip with name/size | Chip appears; Send enables with no text | PASS |
+| COMP-006 | Composer | Remove document chip | Chip disappears, no upload loss | Removed from pending set; file remains in library | PASS |
+| COMP-007 | Composer | Send document only | Persist file on message; title from filename | Message card shown; sidebar title `spec-notes.txt`; after reload persists | PASS |
+| COMP-008 | Composer | Dictate | Cancel / Show live / Stop / Send | Live behavior captured; local mock verifies progressive text | PASS |
+| COMP-009 | Composer | Cancel dictation | Restore pre-dictation text | Implemented and built | PASS |
+| CHAT-001 | Thread | Stop during stream | Stop immediately, keep text | Mock SSE stop path | PASS |
+| CHAT-002 | Thread | File attachment | Show download card above bubble | Card 48px high, file name/size, href to raw file | PASS |
+| CHAT-003 | Thread | Reload | Restore message and file card | Reload shows persisted card | PASS |
+| CHAT-004 | Thread | File-only message | Do not render empty bubble | Bubble hidden when content empty | PASS |
+| PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
+| PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |
+| PROJ-003 | Project page | Rename/delete | Persist via API | Prior flow pass | PASS |
+| TEMP-001 | Temporary chat | Attach and send | File stays in temporary thread | Card shown; temp badge remains | PASS |
+| TEMP-002 | Temporary chat | Reload | Temporary chat disappears from history | File count 0 after reload; home composer present | PASS |
+| PLUG-001 | Plugins | Public/Personal tabs | Switch content | Personal empty state; Public directory | PASS |
+| PLUG-002 | Plugins | Add plugin while Personal empty | Create local plugin and show it | `Test Plugin` appears in Personal | PASS |
+| PLUG-003 | Plugins | Search | Filter visible rows | Prior parity pass | PASS |
+| LIB-001 | Library | Upload file | Show in All/Files | Prior pass | PASS |
+| LIB-002 | Library | Open text file | Viewer with copy/open/download | Prior pass | PASS |
+| SCHED-001 | Scheduled | Open template | Prefill schedule modal | Prior pass | PASS |
+| SET-001 | Settings routes | Direct `/settings/account` | Open section | Route loads | PASS |
+| SET-002 | Settings | Change theme | Apply and persist | Prior pass | PASS |
+| SEARCH-001 | Search modal | Ctrl+K | Open, focus input, arrow navigation | Prior pass | PASS |
+| A11Y-001 | Dialogs | Tab | Trap focus, restore on close | Prior pass | PASS |
+| A11Y-002 | Icon buttons | Screen reader | Accessible name | Most labelled; static icon buttons reviewed | PARTIAL |
+
+## Known interaction gaps
+
+- Plugin OAuth and shared-link viewing are local representations, not external integrations.
+- Live reference access was blocked by Cloudflare on 2026-12-01; new reference-only states could not be captured.

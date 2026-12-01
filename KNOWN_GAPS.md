@@ -1,0 +1,37 @@
+# Known Gaps
+
+Last reviewed: 2026-12-01.
+
+## External / blocked
+
+| ID | Gap | Why it is blocked | Current behavior |
+|---|---|---|---|
+| GAP-001 | Live reference comparison | CDP-controlled browser met Cloudflare “Just a moment…” on 2026-12-01 | Uses stored 2026-11-30 captures; no new live measurements claimed |
+| GAP-002 | Live model streaming | No successful live provider comparison this pass | Client SSE path tested with a controlled stream |
+| GAP-003 | Image generation | No authorized image provider | Gallery and viewer work; generation is not claimed |
+| GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice UI exist; realtime audio is not claimed |
+| GAP-005 | Plugin OAuth | No provider authorization flow | Public directory and local Connected state only |
+| GAP-006 | Shared conversation page | No authorized public-share endpoint comparison | Link copy is local; public page not claimed |
+
+## Unfinished / partial
+
+| ID | Gap | Current state | Next action |
+|---|---|---|---|
+| GAP-010 | Plugins loading skeleton | Library skeleton exists; live Plugins skeleton not captured | Capture the reference loading state, then reproduce |
+| GAP-011 | Settings controls | 23 settings pages captured; some controls are visual or local-only | Audit each section against the capture and wire or disable explicitly |
+| GAP-012 | Project instructions/context | Project data model has no instructions field feeding the model | Add project instructions and include them in request context |
+| GAP-013 | Cross-tab synchronization | No automated test | Add storage/API synchronization assertions |
+| GAP-014 | Branching / regenerate | Edit path exists; full branch navigation is not exhaustively tested | Add fixtures and assertions for branches |
+| GAP-015 | File previews | Text, image, PDF, audio, video, unknown fallback exist | Re-check uncommon MIME types and large files |
+| GAP-016 | Voice settings | Some advanced voice settings are local | Verify against captured states or label limitations |
+| GAP-017 | Accessibility | Native labels and focus traps verified in prior pass | Run a full keyboard/screen-reader audit |
+| GAP-018 | Work panel | `WorkDialog` has no live reference capture | Capture the live panel before claiming parity |
+| GAP-019 | Plugin section disclosure | Now expands/collapses; exact live transition unknown | Compare timing and chevron behavior when reference is available |
+| GAP-020 | Scheduled Advanced | Now expands time zone/notification rows; values are local | Verify live options and bring them into task creation |
+
+## Deliberate limitations
+
+- Account-specific conversation titles and profile data differ by design.
+- Local authentication is not a real identity provider.
+- The application never claims to be ChatGPT or OpenAI.
+- No private tokens, cookies, conversation content, or credentials are stored in this repository.

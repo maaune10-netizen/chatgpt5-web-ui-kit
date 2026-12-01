@@ -30,6 +30,7 @@ export function Scheduled() {
   const [draft, setDraft] = useState('');
   const [filterOpen, setFilterOpen] = useState(false);
   const [freq, setFreq] = useState<'all' | 'daily' | 'weekly'>('all');
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFilterOpen(false);
     window.addEventListener('keydown', onKey);
@@ -156,9 +157,22 @@ export function Scheduled() {
               <span style={{ fontSize: 14 }}>{value} ›</span>
             </div>
           ))}
-          <button type="button" className="mt-3 flex items-center gap-1" style={{ fontSize: 14, color: 'var(--c-blue)' }}>
-            Advanced <span aria-hidden>›</span>
+          <button
+            type="button"
+            onClick={() => setAdvancedOpen((v) => !v)}
+            aria-expanded={advancedOpen}
+            className="mt-3 flex items-center gap-1"
+            style={{ fontSize: 14, color: 'var(--c-blue)' }}
+          >
+            Advanced
+            <span aria-hidden style={{ display: 'inline-block', transform: advancedOpen ? 'rotate(90deg)' : 'none' }}>›</span>
           </button>
+          {advancedOpen && (
+            <div style={{ marginTop: 8, padding: 12, borderRadius: 12, background: 'rgba(255,255,255,0.05)', fontSize: 13, lineHeight: '20px' }}>
+              <div className="flex justify-between gap-4"><span style={{ color: 'var(--c-muted)' }}>Time zone</span><span>{Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local'}</span></div>
+              <div className="flex justify-between gap-4" style={{ marginTop: 6 }}><span style={{ color: 'var(--c-muted)' }}>Notifications</span><span>On</span></div>
+            </div>
+          )}
         </Modal>
       )}
     </div>

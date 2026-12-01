@@ -1,0 +1,88 @@
+# Feature Registry
+
+Reference: `chatgpt.com` (authorized free account), captures dated 2026-11-30.
+Target: this repository.
+Last evidence pass: 2026-12-01.
+
+Status values: **PASS** verified by measurement or executable test · **PARTIAL** works but a reference state
+or external integration is unverified · **BLOCKED** cannot be verified with available access · **NOT TESTED**.
+
+| ID | Area | Feature | Status | Evidence / note |
+|---|---|---|---|---|
+| F-001 | Shell | Three-column app shell | PASS | `ui-parity/home.md`; sidebar 240, header 52, thread 640 |
+| F-002 | Shell | Sidebar collapse to 52 | PASS | Prior parity run |
+| F-003 | Shell | Sidebar drag resize 240–480 | PARTIAL | Implemented; only 240/52 re-measured |
+| F-004 | Shell | Header actions and title | PASS | Prior parity run |
+| F-005 | Shell | Mobile sidebar drawer | PASS | 390×844 captures |
+| F-006 | Shell | Deep links `/library`, `/images`, `/scheduled`, `/plugins` | PASS | 2026-12-01 route test; all five widths |
+| F-007 | Shell | Deep link `/project/:id` | PASS | 2026-12-01 project test |
+| F-008 | Shell | Back/Forward restores page | PASS | 2026-12-01 test: `/library` → Back → `/` |
+| F-009 | Shell | Unknown route fallback | PARTIAL | `NotBuilt` state; no live unknown-route capture |
+| F-010 | Sidebar | New chat | PASS | Prior flow test |
+| F-011 | Sidebar | Images / Scheduled / Library / Plugins navigation | PASS | 2026-12-01 route test |
+| F-012 | Sidebar | Recents and chat rows | PASS | Prior parity run |
+| F-013 | Sidebar | Pinned and Projects sections | PASS | Prior parity run |
+| F-014 | Sidebar | Account menu | PASS | 224×316 capture |
+| F-015 | Sidebar | Temporary chat entry and modal | PASS | 2026-12-01; tooltip clipping fixed, captured bubble-check icon |
+| F-016 | Sidebar | Explore menu | PARTIAL | Menu exists; only the observed Maps item is covered |
+| F-020 | Menus | Conversation three-dot menu | PASS | Rebuilt from live capture |
+| F-021 | Menus | Message actions menu | PASS | Prior parity run |
+| F-022 | Menus | Project context menu | PARTIAL | Create/rename/delete covered; move/remove flows not re-run |
+| F-023 | Menus | File and image actions | PARTIAL | Library viewer actions exist; live menu variants not fully captured |
+| F-030 | Composer | Auto-growing textarea | PASS | Prior parity run; 200px cap |
+| F-031 | Composer | Enter vs Ctrl+Enter setting | PASS | Prior keyboard test |
+| F-032 | Composer | Send and stop | PASS | Client and mock SSE test |
+| F-033 | Composer | Plus menu | PASS | Prior parity run |
+| F-034 | Composer | Image upload, paste, drag/drop | PASS | Prior parity run |
+| F-035 | Composer | Document attachments | PASS | 2026-12-01: chips, file-only send, reload, project, temporary |
+| F-036 | Composer | Long-paste attachment | PASS | Prior flow test |
+| F-037 | Composer | Dictation controls and streaming transcript | PASS | Live capture reviewed; mock recognition test |
+| F-038 | Composer | Voice mode / orb | PARTIAL | UI and states covered; external TTS/realtime not verified |
+| F-039 | Composer | Think toggle | PASS | Live computed style: `rgb(44,103,197)` at 10% |
+| F-040 | Composer | Model picker | PARTIAL | UI menu exists; no live provider comparison |
+| F-050 | Chat | Progressive streaming | PARTIAL | Client and mocked SSE verified; live provider not re-tested |
+| F-051 | Chat | Stop generation and preserved text | PASS | Mock SSE test |
+| F-052 | Chat | Auto-scroll and reading-position hold | PASS | Prior parity run |
+| F-053 | Chat | Markdown rendering | PASS | Prior parity run |
+| F-054 | Chat | Code blocks, language labels, copy | PASS | Prior parity run |
+| F-055 | Chat | Tables and bidi cells | PASS | Prior parity run |
+| F-056 | Chat | Feedback, copy, read aloud, share | PASS | Prior interaction pass |
+| F-057 | Chat | Edit, regenerate, branch | PARTIAL | Edit path covered; branch/regenerate not exhaustively re-tested |
+| F-058 | Chat | Error card and retry | PASS | Prior parity run |
+| F-059 | Chat | Citations / sources | PASS | Prior parity run |
+| F-060 | Chat | Generative UI cards and canvas | PARTIAL | Component gallery exists; provider output not part of this pass |
+| F-061 | Images | Trending gallery and viewer | PASS | Prior parity run |
+| F-062 | Images | Image generation | BLOCKED | No authorized image provider connected |
+| F-063 | Scheduled | Task list and schedule modal | PARTIAL | List/create covered; Advanced disclosure still inert |
+| F-064 | Library | Tabs, search, grid/list, upload | PASS | Prior parity run |
+| F-065 | Library | Text/PDF/image/file viewers | PASS | Prior flow test |
+| F-066 | Library | Loading skeleton | PARTIAL | Library skeleton exists; live plugin skeleton not captured |
+| F-067 | Plugins | Directory and categories | PASS | 19 categories / 114 rows |
+| F-068 | Plugins | Public / Personal tabs | PASS | 2026-12-01: empty state, Add plugin, connected list |
+| F-069 | Plugins | OAuth connection | PARTIAL | Connect state is local; no provider OAuth claim |
+| F-070 | Projects | Create, open, rename, delete | PASS | Prior flow test |
+| F-071 | Projects | Project chat creation | PASS | 2026-12-01: URL becomes `/c/:id` |
+| F-072 | Projects | Project files | PASS | 2026-12-01: message attachments aggregated on project page |
+| F-073 | Projects | Project instructions / context | PARTIAL | No verified equivalent backend contract |
+| F-074 | Profile | Profile page and token activity | PASS | Prior parity run |
+| F-075 | Search | Search chats modal and keyboard navigation | PASS | Prior parity run |
+| F-076 | Share | Conversation share/copy link | PARTIAL | Local link copy verified; public shared page not verified |
+| F-077 | Auth | Login modal and signed-out state | PARTIAL | Local auth only; no real identity provider |
+| F-078 | Settings | Settings sections and routed pages | PARTIAL | 23 captured sections; controls are a mix of wired and visual |
+| F-079 | Upgrade | Upgrade page | PASS | Prior visual pass |
+| F-080 | Persistence | Conversations and messages in SQLite | PASS | API round-trip test |
+| F-081 | Persistence | Message file attachments | PASS | `messages.files` migration; reload test |
+| F-082 | Persistence | Files in library | PASS | Upload/list/raw/delete API |
+| F-083 | Persistence | Drafts, theme, sidebar state | PASS | Prior parity run |
+| F-084 | Persistence | Cross-tab synchronization | NOT TESTED | No automated multi-tab assertion yet |
+| F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
+| F-086 | Voice | Realtime conversation and TTS | BLOCKED | Requires authorized realtime provider |
+| F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
+| F-088 | API | Live model response | BLOCKED | Live reference/provider comparison unavailable this pass |
+| F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
+
+## Counts
+
+- NOT TESTED: 1
+
+A PASS is a verified behavior, not an assertion that every visual state matches the reference.

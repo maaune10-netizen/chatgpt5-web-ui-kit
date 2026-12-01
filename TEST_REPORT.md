@@ -1,0 +1,87 @@
+# Test Report
+
+Date: 2026-12-01.
+Target: `http://100.80.248.51:5180`.
+Browser: Chromium 154 through Playwright/CDP.
+Reference: authorized ChatGPT captures dated 2026-11-30. New live reference access was blocked by
+Cloudflare and is not counted as tested.
+
+## Commands run
+
+| Command | Result |
+|---|---|
+| `npm run build` | PASS — `tsc -b && vite build` completed |
+| `npm run lint` | PASS with warnings only — no new errors in changed files |
+| Route matrix (Playwright) | PASS — 25 routes/viewport combinations, 0 horizontal overflow |
+| Console sweep (6 routes) | PASS — no page errors or console errors |
+| API attachment round-trip (`curl`) | PASS — file JSON stored on message, title from filename |
+| UI file-only send (mock SSE) | PASS — chip, send, message card, reload persistence |
+| Temporary chat attachment | PASS — card shown, chat absent after reload |
+| Project attachment | PASS — file listed under project FILES |
+| Plugin Personal tab | PASS — empty state, add custom plugin, appears in list |
+| Plugin section disclosure | PASS — `aria-expanded` true/false, rows hide/show |
+| Scheduled Advanced disclosure | PASS — expands time zone and notification rows |
+
+## Route / overflow matrix
+
+Widths: 360, 390, 768, 950, 1280.
+Routes: `/`, `/library`, `/images`, `/scheduled`, `/plugins`.
+
+| Width | Result |
+|---|---|
+| 360 | PASS — all routes render correct `h1`, overflow 0 |
+| 390 | PASS — all routes render correct `h1`, overflow 0 |
+| 768 | PASS — all routes render correct `h1`, overflow 0 |
+| 950 | PASS — all routes render correct `h1`, overflow 0 |
+| 1280 | PASS — all routes render correct `h1`, overflow 0 |
+
+Deep-link checks:
+
+- `/library` → `h1 Library`
+- `/images` → `h1 Images`
+- `/scheduled` → `h1 Scheduled`
+- `/plugins` → `h1 Plugins`
+- `/project/:id` → project page
+- `/c/:id` → existing thread
+- Click Library → URL `/library`
+- Back → URL `/`, composer visible
+
+## Attachment tests
+
+| Test | Steps | Result |
+|---|---|---|
+| Chip | Attach `spec-notes.txt` from home composer | Chip with name and size appears; Send enabled |
+| File-only send | Click Send with no text | Conversation opens; file card above empty-bubble area; title `spec-notes.txt` |
+| Reload | Reload `/c/:id` | File card still rendered from `messages.files` |
+| Temporary | Temporary chat → attach → send | File card shown; after reload file count 0 |
+| Project | Project → New chat → attach → send → open project | File listed under FILES with size and raw link |
+| API | POST message with `files` JSON | GET conversation returns `files` array; title uses filename |
+
+Test data (`spec-notes.txt`, `project-note.txt`, test conversation/project/file) was deleted after the
+run.
+
+## Interaction tests
+
+| Test | Result |
+|---|---|
+| Temporary-chat tooltip at 200% delay | Visible 127×30 below button; header overflow computed `visible` |
+| Temporary-chat modal | 481×407 at 950×955; capture-derived bubble-check icon |
+| Public/Personal plugins | Personal empty state → Add plugin → custom plugin visible |
+| Plugin Popular heading | Click toggles `aria-expanded` and hides Gmail rows |
+| Scheduled Advanced | Click expands time zone row |
+| Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |
+
+## Not tested / blocked
+
+- Live ChatGPT page loading on 2026-12-01: blocked by Cloudflare “Just a moment…” in the
+  CDP-controlled browser.
+- Live model streaming against the upstream provider: not re-run; the UI test used a controlled SSE
+  response.
+- Image generation: no authorized image provider.
+- OAuth plugin authorization: local connected state only.
+- Realtime voice/TTS: external provider not connected.
+- Automated multi-tab persistence.
+- Full accessibility audit.
+
+No claim is made that the 40-dimension matrix is fully PASS. See `PARITY_AUDIT.md` and
+`KNOWN_GAPS.md`.
