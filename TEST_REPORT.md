@@ -79,6 +79,8 @@ run.
 | Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |
 | Search message body | PASS — query `HBM` finds the parity conversation; nonsense query shows the empty state |
 | Archived chats | PASS — archived conversation appears in Settings, Restore returns it to `/api/state` |
+| Conversation menu | PASS — Pin, Rename and Archive update the API and UI |
+| Plugins loading | PASS — delayed `/api/state` shows `aria-busy` skeleton, then content |
 
 ## Not tested / blocked
 

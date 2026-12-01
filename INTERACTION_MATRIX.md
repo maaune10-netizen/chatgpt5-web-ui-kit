@@ -60,6 +60,8 @@ Latest target run: 2026-12-01.
 | SEARCH-001 | Search modal | Ctrl+K | Open, focus input, arrow navigation | Prior pass | PASS |
 | SEARCH-002 | Search modal | Query message text | Match conversation content | `HBM` finds `Parity test`; nonsense shows empty state | PASS |
 | ARCH-001 | Settings → Archived chats | Restore | Move conversation back to Recents | Row disappears from archived; `/api/state` contains it | PASS |
+| MENU-003 | Sidebar chat row | Pin / Rename / Archive | Update API and UI | pinned=true, title updated, archived=true | PASS |
+| LOAD-001 | Plugins | Open while state loads | Show skeleton, then directory | `aria-busy` visible at 500ms; content at 2.3s | PASS |
 | A11Y-001 | Dialogs | Tab | Trap focus, restore on close | Prior pass | PASS |
 | A11Y-002 | Icon buttons | Screen reader | Accessible name | Most labelled; static icon buttons reviewed | PARTIAL |
 
