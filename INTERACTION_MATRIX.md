@@ -44,6 +44,7 @@ Latest target run: 2026-12-01.
 | VOICE-002 | Voice mode | Speak | Transcribe and answer by voice | Web Speech STT + speechSynthesis wired; headless cannot capture audio | PARTIAL |
 | VOICE-003 | Voice mode settings | Escape | Close menu first, then voice mode | Menu closes on first Escape; voice mode closes on second | PASS |
 | IMG-001 | My images | Open card menu | Download/Copy/Delete | 180×112 menu; keyboard focus, Escape, server-side delete verified | PASS |
+| AUTH-001 | Private routes | Signed out + `/c/:id` or `/settings/general` | Hide private content | Log in gate; 0 thread messages, no App language row | PASS |
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
 | PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |
 | PROJ-003 | Project page | Rename/delete | Persist via API | Prior flow pass | PASS |

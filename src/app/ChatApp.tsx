@@ -549,6 +549,25 @@ export function ChatApp({
     );
   }
 
+  /*
+   * حماية الصفحات الخاصة: تسجيل الخروج لا يجب أن يترك محتوى المحادثة أو
+   * الإعدادات ظاهرًا. الصفحة المشتركة `/s/:token` عامة عن قصد وتُعالج قبلها.
+   */
+  if (!signedIn && (settingsSection || !!conv)) {
+    return (
+      <div className="grid h-full place-items-center" style={{ background: C.body, color: C.text }}>
+        <div style={{ width: '100%', maxWidth: 420, padding: 24, textAlign: 'center' }}>
+          <p style={{ fontSize: 24, lineHeight: '32px', fontWeight: 600 }}>ChatGPT</p>
+          <h1 style={{ marginTop: 18, fontSize: 20, lineHeight: '28px', fontWeight: 600 }}>Log in to continue</h1>
+          <p style={{ marginTop: 6, fontSize: 14, lineHeight: '20px', color: C.muted }}>This page is private to your account.</p>
+          <button type="button" onClick={() => setLoginOpen(true)} className="rounded-full" style={{ marginTop: 20, height: 40, paddingInline: 24, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 14, fontWeight: 600 }}>Log in</button>
+          <button type="button" onClick={() => { window.location.href = '/'; }} className="rounded-full" style={{ marginTop: 10, display: 'block', width: '100%', height: 36, color: C.muted, fontSize: 13 }}>Back to start</button>
+        </div>
+        {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onLogin={() => { store.signIn(); setLoginOpen(false); }} />}
+      </div>
+    );
+  }
+
   if (settingsSection) {
     return (
       <SettingsPage
