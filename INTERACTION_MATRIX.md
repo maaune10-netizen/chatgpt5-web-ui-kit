@@ -46,6 +46,7 @@ Latest target run: 2026-12-01.
 | SHARE-002 | Shared route | Open `/s/:token` | Read-only conversation | Title + 2 messages; no composer | PASS |
 | SHARE-003 | Share token | Revoke then GET | Not available | HTTP 404 | PASS |
 | SHARE-004 | Share modal | Revoke active link | Confirm and disable copy | `Link revoked` shown; button removed | PASS |
+| SYNC-001 | App tab | Regain focus | Refresh persisted state | External conversation appears after focus | PASS |
 | TEMP-001 | Temporary chat | Attach and send | File stays in temporary thread | Card shown; temp badge remains | PASS |
 | TEMP-002 | Temporary chat | Reload | Temporary chat disappears from history | File count 0 after reload; home composer present | PASS |
 | PLUG-001 | Plugins | Public/Personal tabs | Switch content | Personal empty state; Public directory | PASS |

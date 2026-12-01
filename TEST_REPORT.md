@@ -86,6 +86,7 @@ run.
 | Scheduled persistence | PASS — created task survives reload via localStorage |
 | Move to project | PASS — submenu lists projects; selection writes `projectId` |
 | Share revoke | PASS — modal shows Revoke link, then Link revoked |
+| Tab focus sync | PASS — conversation created in another request appears after focus |
 
 ## Not tested / blocked
 

@@ -74,7 +74,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-081 | Persistence | Message file attachments | PASS | `messages.files` migration; reload test |
 | F-082 | Persistence | Files in library | PASS | Upload/list/raw/delete API |
 | F-083 | Persistence | Drafts, theme, sidebar state | PASS | Prior parity run |
-| F-084 | Persistence | Cross-tab synchronization | NOT TESTED | No automated multi-tab assertion yet |
+| F-084 | Persistence | Cross-tab synchronization | PARTIAL | State reloads on tab focus; no live push channel |
 | F-085 | Voice | Browser STT dictation | PASS | Mock recognition; live control capture |
 | F-086 | Voice | Realtime conversation and TTS | BLOCKED | Requires authorized realtime provider |
 | F-087 | API | Client/SSE protocol | PASS | Mock SSE executes send → stream → stop |
@@ -84,9 +84,9 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 ## Counts
 
 - PASS: 53
-- PARTIAL: 14
+- PARTIAL: 15
 - BLOCKED: 3
-- NOT TESTED: 1
+- NOT TESTED: 0
 - Total registered: 71
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
