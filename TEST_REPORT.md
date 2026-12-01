@@ -99,6 +99,7 @@ run.
 | Public/Personal plugins | Personal empty state → Add plugin → custom plugin visible |
 | Plugin OAuth guard | PASS — stored fake Connected state cleared; Gmail Connect disabled with explicit notice |
 | Signed-out private routes | PASS — `/c/:id` and `/settings/general` show Log in gate; no thread/settings content; guest `/` still renders |
+| Offline banner | PASS — `/api/state` 503 shows “Can’t reach the server. offline test”; Retry after recovery removes it |
 | Plugin Popular heading | Click toggles `aria-expanded` and hides Gmail rows |
 | Scheduled Advanced | Click expands time zone row |
 | Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |

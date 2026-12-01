@@ -593,6 +593,12 @@ export function ChatApp({
      */
     <GenUIContext.Provider value={genuiActions}>
     <div className="flex h-full" style={{ background: C.body, color: C.text }}>
+      {state.offline ? (
+        <div role="alert" className="fixed z-[190] flex items-center gap-3 rounded-xl" style={{ top: 10, left: '50%', transform: 'translateX(-50%)', maxWidth: 'calc(100vw - 24px)', padding: '8px 12px', background: 'var(--c-raised)', border: '1px solid var(--c-danger)', color: 'var(--c-text)', fontSize: 13, boxShadow: '0 8px 24px rgba(0,0,0,0.35)' }}>
+          <span className="truncate">Can’t reach the server. {state.offline}</span>
+          <button type="button" onClick={() => void store.reload()} className="rounded-full" style={{ flex: 'none', height: 26, paddingInline: 10, background: 'var(--c-text)', color: 'var(--c-body)', fontSize: 12, fontWeight: 600 }}>Retry</button>
+        </div>
+      ) : null}
       {/*
        * الشريط يظهر في الوضعين. كنت أخفيه لغير المسجَّل اعتمادًا على شاشة
        * Figma، لكن الموقع الحقيقي يُظهره بسبعة عناصر مختلفة:
