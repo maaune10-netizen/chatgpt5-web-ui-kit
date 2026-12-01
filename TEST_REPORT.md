@@ -101,6 +101,7 @@ run.
 | Signed-out private routes | PASS — `/c/:id` and `/settings/general` show Log in gate; no thread/settings content; guest `/` still renders |
 | Offline banner | PASS — `/api/state` 503 shows “Can’t reach the server. offline test”; Retry after recovery removes it |
 | Data export | PASS — `chatgpt-export.json` has exportedAt/settings/conversations/archived/projects/files (16 chats, 1 project, 9 files) |
+| Account deletion guard | PASS — typing y and clicking Delete account shows “not available… data was not deleted”; dialog stays; chats 16→16 |
 | Plugin Popular heading | Click toggles `aria-expanded` and hides Gmail rows |
 | Scheduled Advanced | Click expands time zone row |
 | Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |

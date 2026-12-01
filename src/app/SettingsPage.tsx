@@ -396,6 +396,7 @@ function AccountDetails() {
   const [delOpen, setDelOpen] = useState(false);
   const [ageOpen, setAgeOpen] = useState(false);
   const [delText, setDelText] = useState('');
+  const [delNotice, setDelNotice] = useState('');
   useEffect(() => {
     document.body.style.overflow = editing || delOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
@@ -437,7 +438,7 @@ function AccountDetails() {
         </div>
         <button
           type="button"
-          onClick={() => { setDelText(''); setDelOpen(true); }}
+          onClick={() => { setDelText(''); setDelNotice(''); setDelOpen(true); }}
           style={{ height: 36, paddingInline: 16, borderRadius: 18, border: 'none', background: 'color(srgb 0.980392 0.258824 0.243137 / 0.16)', color: 'rgb(255,69,58)', fontSize: 14 }}
         >
           Delete
@@ -491,9 +492,10 @@ function AccountDetails() {
               aria-label="Type y to confirm"
               style={{ marginTop: 8, width: '100%', height: 36, borderRadius: 6, border: '1px solid rgba(255,255,255,0.2)', background: 'rgb(48,48,48)', color: 'rgb(237,237,237)', fontSize: 14, padding: '0 10px' }}
             />
+            {delNotice ? <p role="status" style={{ marginTop: 12, fontSize: 13, lineHeight: '19px', color: 'rgb(255, 179, 96)' }}>{delNotice}</p> : null}
             <div className="flex justify-end gap-2" style={{ marginTop: 48 }}>
               <button type="button" onClick={() => setDelOpen(false)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: 'rgba(255,255,255,0.05)', fontSize: 16 }}>Cancel</button>
-              <button type="button" disabled={delText.trim() !== 'y'} onClick={() => setDelOpen(false)} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: delText.trim() === 'y' ? 'rgb(224,46,42)' : 'rgba(255,255,255,0.05)', color: delText.trim() === 'y' ? '#fff' : 'rgb(237,237,237)', fontSize: 16 }}>{delText.trim() === 'y' ? 'Delete account' : 'Locked'}</button>
+              <button type="button" disabled={delText.trim() !== 'y'} onClick={() => setDelNotice('Account deletion is not available in this local build. Your data was not deleted.')} style={{ height: 32, padding: '6px 16px', borderRadius: 9999, background: delText.trim() === 'y' ? 'rgb(224,46,42)' : 'rgba(255,255,255,0.05)', color: delText.trim() === 'y' ? '#fff' : 'rgb(237,237,237)', fontSize: 16 }}>{delText.trim() === 'y' ? 'Delete account' : 'Locked'}</button>
             </div>
           </div>
         </div>

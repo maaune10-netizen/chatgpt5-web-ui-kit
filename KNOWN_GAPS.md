@@ -23,6 +23,7 @@ Last reviewed: 2026-12-01.
 | GAP-015 | File previews | Text, image, PDF, audio, video, unknown fallback exist | Re-check uncommon MIME types and large files |
 | GAP-016 | Voice settings | Some advanced voice settings are local | Verify against captured states or label limitations |
 | GAP-017 | Accessibility | Native labels and focus traps verified in prior pass | Run a full keyboard/screen-reader audit |
+| GAP-018 | Account deletion | No account provider or deletion backend | UI explains the limitation and leaves data intact | Implement an authorized account-deletion flow |
 | GAP-018 | Work panel | `WorkDialog` has no live reference capture | Capture the live panel before claiming parity |
 | GAP-019 | Plugin section disclosure | Now expands/collapses; exact live transition unknown | Compare timing and chevron behavior when reference is available |
 | GAP-020 | Scheduled Advanced | Now expands time zone/notification rows; values are local | Verify live options and bring them into task creation |

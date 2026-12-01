@@ -45,6 +45,7 @@ Latest target run: 2026-12-01.
 | VOICE-003 | Voice mode settings | Escape | Close menu first, then voice mode | Menu closes on first Escape; voice mode closes on second | PASS |
 | IMG-001 | My images | Open card menu | Download/Copy/Delete | 180×112 menu; keyboard focus, Escape, server-side delete verified | PASS |
 | AUTH-001 | Private routes | Signed out + `/c/:id` or `/settings/general` | Hide private content | Log in gate; 0 thread messages, no App language row | PASS |
+| AUTH-002 | Account settings | Delete account with y | No silent success | Explicit “not available” notice; dialog stays; data count unchanged | PASS |
 | NET-001 | App shell | `/api/state` 503 | Surface error and recover | Alert with server message; Retry reloads and clears the banner | PASS |
 | DATA-001 | Data controls | Export | Download account data | 16 conversations, 1 project, 9 files, settings and archive in JSON | PASS |
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
