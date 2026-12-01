@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { useDismiss } from '../../lib/useDismiss';
 
 export function Toggle({ label, initial = false }: { label: string; initial?: boolean }) {
   const key = 'settings:toggle:' + label;
@@ -48,8 +49,10 @@ export function SelectPill({ label, initial, options, selected = false, chevron 
   const key = 'settings:select:' + label;
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState(() => { try { return localStorage.getItem(key) || initial; } catch { return initial; } });
+  const boxRef = useRef<HTMLDivElement>(null);
+  useDismiss(open, () => setOpen(false), boxRef);
   return (
-    <div style={{ position: 'relative' }}>
+    <div ref={boxRef} style={{ position: 'relative' }}>
       <button type="button" aria-haspopup="listbox" aria-expanded={open} aria-label={label}
         onClick={() => setOpen((v) => !v)}
         style={{ height: 36, paddingInline: 14, borderRadius: 9999, background: selected ? 'rgb(48,48,48)' : 'rgba(255,255,255,0.05)', fontSize: 14, whiteSpace: 'nowrap' }}>

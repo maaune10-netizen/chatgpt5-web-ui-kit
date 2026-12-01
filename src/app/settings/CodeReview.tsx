@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useDismiss } from '../../lib/useDismiss';
 import { ChevronDown, Search } from 'lucide-react';
 import { Row, SectionTitle, SelectPill, Toggle } from './ui';
 
 export default function CodeReview() {
   const [provider, setProvider] = useState(() => { try { return localStorage.getItem('settings:gitProvider') || 'GitHub'; } catch { return 'GitHub'; } });
   const [open, setOpen] = useState(false);
+  const providerRef = useRef<HTMLDivElement>(null);
+  useDismiss(open, () => setOpen(false), providerRef);
   const pick = (v: string) => { setProvider(v); setOpen(false); try { localStorage.setItem('settings:gitProvider', v); } catch {} };
   return (
     <section>
       <div className="flex items-center justify-between gap-4">
         <SectionTitle>Repositories</SectionTitle>
-        <div style={{ position: 'relative', flex: 'none' }}>
+        <div ref={providerRef} style={{ position: 'relative', flex: 'none' }}>
           <button type="button" aria-label="Git provider" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}
             style={{ height: 36, paddingInline: 16, borderRadius: 9999, background: 'rgb(48,48,48)', fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
             {provider} <ChevronDown size={14} />
