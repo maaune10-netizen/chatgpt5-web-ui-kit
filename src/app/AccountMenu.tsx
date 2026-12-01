@@ -19,6 +19,7 @@ export function AccountMenu({
   onProfile,
   onHelp,
   onPersonalization,
+  onTemporary,
 
   email,
 }: {
@@ -115,6 +116,7 @@ export function AccountMenu({
           ومقيس: Settings ينتهي 754 وHelp يبدأ 787 ← 53 تحتوي الخطّ. */}
       <Divider />
 
+      <Item icon="temporaryChat" label="Temporary chat" onClick={onTemporary} />
       <Item icon="help" label="Help" onClick={onHelp} />
       <Item icon="logout" label="Log out" onClick={onLogout} />
     </div>

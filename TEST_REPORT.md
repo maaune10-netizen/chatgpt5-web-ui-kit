@@ -36,7 +36,7 @@ Cloudflare and is not counted as tested.
 | Sidebar reference | PASS — 240px default; no Codex row or visible section chevrons, matching live 950/1440 captures |
 | Mobile header | PASS — at 390px, Free offer sits at x=243 with the temporary-chat icon at x=346, matching live-mobile.png |
 | Sidebar resize | PASS — drag 240→420, stored in localStorage; 600 clamps at 480; drag below 240 collapses to 52 |
-| Temporary chat entry | PASS — ghost icon remains in threads; Continue shows ghost + “Temporary chat” in the header; API omitted sent message and reload cleared it |
+| Temporary chat entry | PASS — ghost icon on the empty home; inside threads the account menu carries Temporary chat; active mode shows ghost + title; API omitted sent message |
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |

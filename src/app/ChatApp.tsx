@@ -719,7 +719,7 @@ export function ChatApp({
                     </button>
                   </>
                 ) : null}
-                <Tip label="Temporary chat" align="end">
+                {isEmpty && <Tip label="Temporary chat" align="end">
                   <button
                     type="button"
                     onClick={() => setTempPromptOpen(true)}
@@ -729,7 +729,7 @@ export function ChatApp({
                   >
                     <LiveIcon name="incognito" size={16} />
                   </button>
-                </Tip>
+                </Tip>}
               </>
             ) : (
               /* الوضع غير المسجَّل: زرّا الدخول في الترويسة — من New Chat - Logged Out */
