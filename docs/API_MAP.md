@@ -31,8 +31,8 @@ without adding real authentication and per-user isolation.
 | GET | `/api/models` | Upstream model list |
 | POST | `/api/chat` | SSE proxy to the model |
 | GET | `/api/projects` | List projects |
-| POST | `/api/projects` | Create a project (`id?`, `name`) |
-| PATCH | `/api/projects/:id` | Rename a project |
+| POST | `/api/projects` | Create a project (`id?`, `name`, `instructions?`) |
+| PATCH | `/api/projects/:id` | Rename a project or update `instructions` |
 | DELETE | `/api/projects/:id` | Delete a project; its conversations keep `projectId = null` |
 | GET | `/api/conversations` | List conversations |
 | POST | `/api/conversations` | Create conversation (`id?`, `title?`, `projectId?`, `temporary?`, `model?`) |
@@ -73,12 +73,12 @@ without adding real authentication and per-user isolation.
 
 - Conversations carry `projectId`; project pages read from `/api/state`.
 - Project files are derived from message `files` in the project's conversations.
-- Project instructions are not yet part of the server contract (see `KNOWN_GAPS.md`).
+- Project instructions are stored on the project and sent as a separate system message on every chat in that project.
 
 ## Data model
 
 ```text
-projects(id, name, created_at, updated_at)
+projects(id, name, instructions, created_at, updated_at)
 conversations(id, title, project_id, pinned, temporary, archived, sort_order, model, created_at, updated_at)
 messages(id, conversation_id, role, content, reasoning, usage, citations, error, stopped, image, files, model, created_at)
 files(id, name, mime, size, path, kind, created_at)

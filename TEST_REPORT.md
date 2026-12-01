@@ -18,6 +18,7 @@ Cloudflare and is not counted as tested.
 | UI file-only send (mock SSE) | PASS — chip, send, message card, reload persistence |
 | Temporary chat attachment | PASS — card shown, chat absent after reload |
 | Project attachment | PASS — file listed under project FILES |
+| Project instructions | PASS — save/reload in project page; mock request includes a system message with the instructions |
 | Plugin Personal tab | PASS — empty state, add custom plugin, appears in list |
 | Plugin section disclosure | PASS — `aria-expanded` true/false, rows hide/show |
 | Scheduled Advanced disclosure | PASS — expands time zone and notification rows |

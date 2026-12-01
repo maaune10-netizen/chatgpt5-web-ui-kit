@@ -63,7 +63,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-070 | Projects | Create, open, rename, delete | PASS | Prior flow test |
 | F-071 | Projects | Project chat creation | PASS | 2026-12-01: URL becomes `/c/:id` |
 | F-072 | Projects | Project files | PASS | 2026-12-01: message attachments aggregated on project page |
-| F-073 | Projects | Project instructions / context | PARTIAL | No verified equivalent backend contract |
+| F-073 | Projects | Project instructions / context | PASS | Stored in SQLite; saved from project page; injected as a system message; mock request verified |
 | F-074 | Profile | Profile page and token activity | PASS | Prior parity run |
 | F-075 | Search | Search chats modal and keyboard navigation | PASS | Prior parity run |
 | F-076 | Share | Conversation share/copy link | PARTIAL | Local link copy verified; public shared page not verified |
@@ -83,8 +83,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
-- PASS: 50
-- PARTIAL: 17
+- PASS: 51
+- PARTIAL: 16
 - BLOCKED: 3
 - NOT TESTED: 1
 - Total registered: 71

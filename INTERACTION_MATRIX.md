@@ -40,6 +40,8 @@ Latest target run: 2026-12-01.
 | PROJ-001 | Project page | New chat | Create project chat and open `/c/:id` | URL changed to `/c/c_…` | PASS |
 | PROJ-002 | Project page | Attach in project chat | File listed under project FILES | `project-note.txt` shown with size and link | PASS |
 | PROJ-003 | Project page | Rename/delete | Persist via API | Prior flow pass | PASS |
+| PROJ-004 | Project page | Save instructions | Persist and reload | Saved label; value survives reload | PASS |
+| PROJ-005 | Project chat | Send with instructions | Model request carries instructions | Captured system message: `Project instructions: …` | PASS |
 | TEMP-001 | Temporary chat | Attach and send | File stays in temporary thread | Card shown; temp badge remains | PASS |
 | TEMP-002 | Temporary chat | Reload | Temporary chat disappears from history | File count 0 after reload; home composer present | PASS |
 | PLUG-001 | Plugins | Public/Personal tabs | Switch content | Personal empty state; Public directory | PASS |

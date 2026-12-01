@@ -19,7 +19,6 @@ Last reviewed: 2026-12-01.
 |---|---|---|---|
 | GAP-010 | Plugins loading skeleton | Library skeleton exists; live Plugins skeleton not captured | Capture the reference loading state, then reproduce |
 | GAP-011 | Settings controls | 23 settings pages captured; some controls are visual or local-only | Audit each section against the capture and wire or disable explicitly |
-| GAP-012 | Project instructions/context | Project data model has no instructions field feeding the model | Add project instructions and include them in request context |
 | GAP-013 | Cross-tab synchronization | No automated test | Add storage/API synchronization assertions |
 | GAP-014 | Branching / regenerate | Edit path exists; full branch navigation is not exhaustively tested | Add fixtures and assertions for branches |
 | GAP-015 | File previews | Text, image, PDF, audio, video, unknown fallback exist | Re-check uncommon MIME types and large files |

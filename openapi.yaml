@@ -144,6 +144,7 @@ paths:
               properties:
                 id: { type: string }
                 name: { type: string }
+                instructions: { type: string }
               required: [name]
       responses:
         '201':
@@ -166,6 +167,7 @@ paths:
               type: object
               properties:
                 name: { type: string }
+                instructions: { type: string }
       responses:
         '200':
           description: Updated
@@ -507,6 +509,7 @@ components:
       properties:
         id: { type: string }
         name: { type: string }
+        instructions: { type: string, nullable: true }
         createdAt: { type: integer, format: int64 }
 
     Conversation:
