@@ -164,6 +164,7 @@ export function ChatApp({
     if (signedIn && authPage) window.location.replace('/');
   }, [signedIn, authPage]);
 
+
   useEffect(() => {
     const onPop = () => {
       setSettingsSection(settingsSectionFromPath());
@@ -246,6 +247,23 @@ export function ChatApp({
   }, []);
 
   const conv = store.active;
+
+  useEffect(() => {
+    const brand = 'ChatGPT';
+    let title = brand;
+    if (authPage) title = `Log in | ${brand}`;
+    else if (settingsSection) title = `Settings | ${brand}`;
+    else if (shared) title = `${shared.title} | ${brand}`;
+    else if (profileOpen) title = `${account.name} | ${brand}`;
+    else if (state.view === 'images') title = `Images | ${brand}`;
+    else if (state.view === 'scheduled') title = `Scheduled | ${brand}`;
+    else if (state.view === 'library') title = `Library | ${brand}`;
+    else if (state.view === 'plugins') title = `Plugins | ${brand}`;
+    else if (state.view === 'explore') title = `Explore | ${brand}`;
+    else if (state.view === 'codex') title = `Codex | ${brand}`;
+    else if (conv) title = `${conv.title} | ${brand}`;
+    document.title = title;
+  }, [authPage, settingsSection, shared, profileOpen, state.view, conv, account.name]);
   const isEmpty = !conv || conv.messages.length === 0;
   const draftId = conv?.id ?? null;
   useEffect(() => {
