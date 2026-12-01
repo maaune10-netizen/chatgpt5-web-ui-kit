@@ -106,6 +106,7 @@ export function AuthForm({
         <input
           type="email"
           autoComplete="email"
+          data-autofocus={variant === 'modal' ? true : undefined}
           ref={emailRef}
           required
           placeholder="Email address"
