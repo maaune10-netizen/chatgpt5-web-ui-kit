@@ -33,6 +33,7 @@ Cloudflare and is not counted as tested.
 | Dialog focus | PASS — temporary chat, image viewer, file viewer, and work dialog use aria-modal, focus inside, wrap Tab, Escape, and restore focus |
 | File preview edges | PASS — 250 KB text renders with 200,000-char truncation notice; application/octet-stream shows explicit no-preview + Download |
 | Chat/Work switch | PASS — 179×38 tablist at 768/1024/1280; Work opens aria-modal 520×440; Escape resets to Chat; Unlock with Plus opens Upgrade |
+| Sidebar reference | PASS — 240px at 1530, Codex row restored, Pinned/Projects/Recents chevrons visible and collapsible |
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |

@@ -12,6 +12,7 @@ const RAW = ICONS as Record<string, string>;
 /** رموز لم تُلتقط كـSVG كامل، فتُرسم من sprite الموقع المحلّي */
 const SYMBOLS = {
   gift: 'codex-icon-gift-regular-20',
+  codex: 'codex-icon-agent-light-20',
 } as const;
 
 export function LiveIcon({

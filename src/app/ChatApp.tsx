@@ -110,12 +110,8 @@ export function ChatApp({
    */
   const [sidebarW, setSidebarW] = useState(() => {
     const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem('gpt5.sidebar.width')) : 0;
-    /*
-     * الافتراضي يتغيّر مع عرض النافذة: 340 على سطح المكتب (مقيس عند 1280)،
-     * و240 على الضيّق (مقيس عند 950). والعرض المسحوب من المستخدم يتقدّمه.
-     */
-    const fallback = window.innerWidth >= 1024 ? 340 : 240;
-    return v >= 240 && v <= 480 ? v : fallback;
+    /* العرض المرجعي 240 (مقيس من 950 و1530) — والسحب يتقدّمه */
+    return v >= 240 && v <= 480 ? v : 240;
   });
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {

@@ -14,13 +14,13 @@ checks below are direct browser measurements.
 | 02 | Colors | PASS | Dark/light tokens; measured muted, border, active, and user-bubble colors |
 | 03 | Icons | PASS | Captured SVG assets; sidebar 16/18/20; temporary-chat icon replaced from capture |
 | 04 | Spacing | PASS | Profile and gallery anchors within 1–2 CSS px; settings nav rows 35px, group rhythm matches capture (General y=557 vs 556); composer controls 8px inset |
-| 05 | Dimensions | PASS | Sidebar 340 (1280) / 240 (950), composer 768×52 (1280) / 640×52 (950) / 348 mobile, cards 316×153 |
+| 05 | Dimensions | PASS | Sidebar 240 (950/1280/1530), composer 768×52 (1280/1530) / 640×52 (950) / 348 mobile, cards 316×153 |
 | 06 | Radius | PASS | Composer 26, cards 24, menus 16, pills 9999 |
 | 07 | Borders | PASS | Captured row separators and focus outlines |
 | 08 | Shadows | PASS | Menu/modal shadow tokens |
 | 09 | Assets | PASS | Trending WebP, pet PNGs, plugin SVGs, sprite icons, captured app icons |
-| 10 | Layout and grid | PASS | 340 rail at 1280, 240 at 950; 768/640 content column; 660 profile column; 5-column images; 2-column scheduled/library |
-| 11 | Breakpoints | PASS | Sidebar 240 below 1024, 340 from 1024; 360, 390, 768, 950, 1024, 1280, 1440, 1920 route test: 0 horizontal overflow |
+| 10 | Layout and grid | PASS | 240 rail at 950–1530; 768/640 content column; 660 profile column; 5-column images; 2-column scheduled/library |
+| 11 | Breakpoints | PASS | Sidebar 240 desktop, 259 drawer below 768; 360, 390, 768, 950, 1024, 1280, 1440, 1530, 1920 route test: 0 horizontal overflow |
 | 12 | Responsive and zoom | PASS | Prior 125%/150% equivalents; current 360–1920 direct-route test |
 | 13 | Dynamic sizing | PASS | Composer grows to 200px; thread column remains responsive |
 | 14 | Overflow | PASS | 0 horizontal overflow on all tested routes and widths |
