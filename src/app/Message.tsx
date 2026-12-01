@@ -264,7 +264,7 @@ export function MessageRow({
       )}
 
       {m.stopped && (
-        <div className="mt-1 flex items-center gap-2" style={{ fontSize: 12, color: C.dim }}>
+        <div className="mt-1 flex items-center gap-2" style={{ fontSize: 12, color: 'var(--c-muted)' }}>
           <span>Stopped</span>
           {onContinue && m.content.trim() ? (
             <button type="button" onClick={onContinue} className="rounded-full px-2 py-0.5 hover:bg-white/10" style={{ fontSize: 12, color: 'var(--c-link)' }}>
