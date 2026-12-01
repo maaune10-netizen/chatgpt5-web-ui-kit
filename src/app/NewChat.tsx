@@ -1,4 +1,5 @@
 import { Icon } from './Icon';
+import type { ComposerTool } from '../lib/toolRegistry';
 import { Composer } from './Composer';
 import { useState } from 'react';
 import { C } from '../lib/tokens';
@@ -92,8 +93,8 @@ export function NewChat({
   onClearFile?: (id: string) => void;
   thinking?: 'auto' | 'off' | 'low' | 'high' | 'max';
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
-  tool?: 'image' | 'search' | 'deep' | null;
-  onTool?: (v: 'image' | 'search' | 'deep' | null) => void;
+  tool?: ComposerTool | null;
+  onTool?: (v: ComposerTool | null) => void;
   onSketch?: () => void;
 }) {
   const [title] = useState(pickTitle);

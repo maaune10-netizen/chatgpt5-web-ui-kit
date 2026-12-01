@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComposerTool } from '../lib/toolRegistry';
 import { Images } from './Images';
 import { Scheduled } from './Scheduled';
 import { PluginsPage } from './Plugins';
@@ -141,7 +142,7 @@ export function ChatApp({
   const [libraryPickerOpen, setLibraryPickerOpen] = useState(false);
   const [projectPickerOpen, setProjectPickerOpen] = useState(false);
   const [errorToast, setErrorToast] = useState('');
-  const [tool, setTool] = useState<'image' | 'search' | 'deep' | null>(null);
+  const [tool, setTool] = useState<ComposerTool | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
   const [profileOpen, setProfileOpen] = useState(() => typeof location !== 'undefined' && /^\/(?:u\/|profile)/.test(location.pathname));
