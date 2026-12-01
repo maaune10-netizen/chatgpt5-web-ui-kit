@@ -117,13 +117,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-124 | Attachments | Upload progress | PASS | 2026-12-01: XHR status appeared while the request was delayed, then cleared; success attached and a 500 toast removed the chip |
 | F-125 | Chat | Continue after stop | PASS | 2026-12-01: seeded stopped "Once upon a time"; Continue appended " there was a fox." into the same row and cleared Stopped |
 | F-126 | Settings | Usage analytics from real messages | PASS | 2026-12-01: Analytics showed 33 replies · 106,163 tokens (91,772 input / 14,391 output), grouped by model |
+| F-127 | Settings | Tool activity from real turns | PASS | 2026-12-01: Analytics showed Web search 1 run and Image generation 3 runs from stored messages |
 
 ## Counts
 
-- PASS: 96
+- PASS: 97
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 108
+- Total registered: 109
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

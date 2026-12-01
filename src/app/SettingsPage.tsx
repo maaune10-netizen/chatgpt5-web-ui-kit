@@ -125,6 +125,7 @@ export type UsageSummary = {
   completionTokens: number;
   totalTokens: number;
   byModel: Array<{ model: string; count: number; tokens: number }>;
+  tools: { search: number; deep: number; image: number };
 };
 
 export function SettingsPage({
@@ -1177,9 +1178,20 @@ function UsagePage({ usage }: { usage?: UsageSummary }) {
           ))}
 
           <h2 style={{ marginTop: 28, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Tool activity</h2>
-          <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>See which plugins and skills were used over time. Updated Nov 30, 2:32 AM UTC</p>
+          <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>See which plugins and skills were used over time.</p>
           <div className="mt-2 flex justify-end gap-2" style={{ fontSize: 12, color: 'var(--c-dim)' }}><span>7d</span><span>30d</span></div>
-          <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>No plugin calls or skills used during this period</p>
+          {usage && (usage.tools.search + usage.tools.deep + usage.tools.image) > 0 ? (
+            <div style={{ marginTop: 12 }}>
+              {([['Web search', usage.tools.search], ['Deep research', usage.tools.deep], ['Image generation', usage.tools.image]] as const).map(([label, count]) => (
+                <div key={label} className="flex items-center justify-between" style={{ borderTop: '1px solid var(--c-line)', paddingBlock: 10, fontSize: 14 }}>
+                  <span>{label}</span>
+                  <span style={{ color: 'var(--c-muted)' }}>{count} run{count === 1 ? '' : 's'}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ marginTop: 12, fontSize: 14, color: 'var(--c-muted)' }}>No plugin calls or skills used during this period</p>
+          )}
 
           <h2 style={{ marginTop: 28, fontSize: 16, lineHeight: '24px', fontWeight: 500 }}>Messages</h2>
           <p style={{ marginTop: 4, fontSize: 14, color: 'var(--c-muted)' }}>Track the number of messages sent over time</p>

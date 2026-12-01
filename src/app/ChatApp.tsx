@@ -711,8 +711,14 @@ export function ChatApp({
   const usageSummary = useMemo(() => {
     let messages = 0, promptTokens = 0, completionTokens = 0, totalTokens = 0;
     const byModel = new Map<string, { count: number; tokens: number }>();
+    const tools = { search: 0, deep: 0, image: 0 };
     for (const c of state.conversations) {
       for (const m of c.messages) {
+        if (m.role === 'user' && m.context?.includes('Web search results')) {
+          if (m.context.includes('well-structured research report')) tools.deep++;
+          else tools.search++;
+        }
+        if (m.role === 'assistant' && m.image) tools.image++;
         if (m.role !== 'assistant' || !m.usage) continue;
         messages++;
         const prompt = m.usage.prompt_tokens || 0;
@@ -732,6 +738,7 @@ export function ChatApp({
       completionTokens,
       totalTokens,
       byModel: [...byModel.entries()].map(([model, v]) => ({ model, ...v })).sort((a, b) => b.tokens - a.tokens),
+      tools,
     };
   }, [state.conversations, config.model]);
 

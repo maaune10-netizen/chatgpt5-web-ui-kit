@@ -186,6 +186,7 @@ run.
 | Upload progress | PASS — delayed upload showed the status/indeterminate bar, then attached; a 500 toast removed the chip |
 | Continue after stop | PASS — seeded stopped row; continuation appended into the same message and cleared Stopped |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
+| Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 
 ## Not tested / blocked
 
