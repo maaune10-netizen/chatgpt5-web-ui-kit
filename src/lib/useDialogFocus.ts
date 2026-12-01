@@ -8,6 +8,8 @@ import { useEffect, useRef } from 'react';
  */
 export function useDialogFocus(onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
 
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -23,7 +25,7 @@ export function useDialogFocus(onClose: () => void) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        close.current();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -46,7 +48,7 @@ export function useDialogFocus(onClose: () => void) {
       window.removeEventListener('keydown', onKey);
       prev?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   return ref;
 }
