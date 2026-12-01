@@ -59,6 +59,7 @@ Latest target run: 2026-12-01.
 | SET-002 | Settings | Change theme | Apply and persist | Prior pass | PASS |
 | SEARCH-001 | Search modal | Ctrl+K | Open, focus input, arrow navigation | Prior pass | PASS |
 | SEARCH-002 | Search modal | Query message text | Match conversation content | `HBM` finds `Parity test`; nonsense shows empty state | PASS |
+| ARCH-001 | Settings → Archived chats | Restore | Move conversation back to Recents | Row disappears from archived; `/api/state` contains it | PASS |
 | A11Y-001 | Dialogs | Tab | Trap focus, restore on close | Prior pass | PASS |
 | A11Y-002 | Icon buttons | Screen reader | Accessible name | Most labelled; static icon buttons reviewed | PARTIAL |
 

@@ -78,6 +78,7 @@ run.
 | Scheduled Advanced | Click expands time zone row |
 | Console errors | `[]` across `/`, `/library`, `/images`, `/scheduled`, `/plugins`, `/settings/account` |
 | Search message body | PASS — query `HBM` finds the parity conversation; nonsense query shows the empty state |
+| Archived chats | PASS — archived conversation appears in Settings, Restore returns it to `/api/state` |
 
 ## Not tested / blocked
 
