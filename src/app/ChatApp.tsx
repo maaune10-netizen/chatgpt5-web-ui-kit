@@ -13,7 +13,6 @@ import { Sidebar, ChatMenu } from './Sidebar';
 import { Composer } from './Composer';
 import { NewChat } from './NewChat';
 import { Tip } from './ui';
-import { WorkDialog } from './WorkDialog';
 import { MessageRow } from './Message';
 import { AccountMenu } from './AccountMenu';
 import { SettingsPage } from './SettingsPage';
@@ -82,8 +81,7 @@ export function ChatApp({
   const [projectMoveId, setProjectMoveId] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [workOpen, setWorkOpen] = useState(false);
-  const [chatMode, setChatMode] = useState<'chat' | 'work'>('chat');
+
   /*
    * الشاشات الضيّقة: الشريط يصير درجًا منسدلًا لا عمودًا.
    * وكان يبقى 260 مثبّتًا فيضغط المحتوى ويُظهر تمريرًا أفقيًا.
@@ -687,36 +685,6 @@ export function ChatApp({
             */}
           </div>
 
-          {signedIn && !narrow && state.view === 'chat' && !profileOpen && (
-            <div
-              role="tablist"
-              aria-label="Chat mode"
-              className="absolute left-1/2 flex -translate-x-1/2 items-center"
-              style={{ height: 38, padding: 4, borderRadius: 9999, background: 'var(--c-raised)', border: '1px solid var(--c-line)' }}
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={chatMode === 'chat'}
-                onClick={() => setChatMode('chat')}
-                style={{ width: 100, height: 30, borderRadius: 9999, background: chatMode === 'chat' ? 'var(--c-active)' : 'transparent', color: chatMode === 'chat' ? C.text : C.muted, fontSize: 14, fontWeight: 500 }}
-              >
-                Chat
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={chatMode === 'work'}
-                onClick={() => { setChatMode('work'); setWorkOpen(true); }}
-                className="flex items-center justify-center gap-1.5"
-                style={{ width: 112, height: 30, borderRadius: 9999, background: chatMode === 'work' ? 'var(--c-active)' : 'transparent', color: chatMode === 'work' ? C.text : C.muted, fontSize: 14, fontWeight: 500 }}
-              >
-                <svg width={14} height={14} viewBox="0 0 20 20" fill="currentColor" aria-hidden><path d="M10 1.5l1.5 5.2L16.7 8l-5.2 1.5L10 14.7 8.5 9.5 3.3 8l5.2-1.3z" /></svg>
-                Work
-              </button>
-            </div>
-          )}
-
           <div className="flex shrink-0 items-center gap-2">
             {signedIn ? (
               <>
@@ -1040,7 +1008,6 @@ export function ChatApp({
           <GenUIPanel code={canvas} onClose={() => setCanvas(null)} />
         </Suspense>
       )}
-      {workOpen && <WorkDialog onClose={() => { setWorkOpen(false); setChatMode('chat'); }} onUpgrade={() => setUpgradeOpen(true)} />}
       {voiceOpen && <VoiceMode
         onClose={() => setVoiceOpen(false)}
         onSend={(t) => void send(t)}

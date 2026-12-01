@@ -33,9 +33,7 @@ Cloudflare and is not counted as tested.
 | Dialog focus | PASS — temporary chat, image viewer, file viewer, and work dialog use aria-modal, focus inside, wrap Tab, Escape, and restore focus |
 | File preview edges | PASS — 250 KB text renders with 200,000-char truncation notice; application/octet-stream shows explicit no-preview + Download |
 | Secure dictation | PASS — tailnet HTTP :5180 redirects to HTTPS :8457; Dictate replaces the field with a 140-bar waveform + X/stop/send controls |
-| Home header match | PASS — 222×38 Chat/Work tablist at x=774; Free offer, temporary-chat icon, and Claim offer remain per live capture |
-| Chat/Work switch | PASS — 179×38 tablist at 768/1024/1280; Work opens aria-modal 520×440; Escape resets to Chat; Unlock with Plus opens Upgrade |
-| Sidebar reference | PASS — 240px at 1530, Codex row restored, Pinned/Projects/Recents chevrons visible and collapsible |
+| Sidebar reference | PASS — 240px default; no Codex row or visible section chevrons, matching live 950/1440 captures |
 | Sidebar resize | PASS — drag 240→420, stored in localStorage; 600 clamps at 480; drag below 240 collapses to 52 |
 | Temporary chat entry | PASS — ghost icon remains in threads; Continue shows ghost + “Temporary chat” in the header; API omitted sent message and reload cleared it |
 | Cross-tab custom settings | PASS — custom instructions, pet, keyboard remap, and app sidebar width propagate to a second tab |

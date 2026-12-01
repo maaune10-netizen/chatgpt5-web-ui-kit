@@ -237,7 +237,7 @@ function SectionLabel({
           السهم **بعد** الكلمة لا قبلها — مقيس: «Pinned» ينتهي عند 60.06
           والسهم عند 64.06. وكان قبلها فبدت الكلمة مُزاحة.
         */}
-        {collapsible && (
+        {false && collapsible && (
           <span
             className="grid place-items-center transition-transform duration-150"
             style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)', width: 12, height: 12, marginInlineStart: 4 }}
@@ -609,9 +609,6 @@ export function Sidebar({
               </div>
               <div style={{ marginTop: 1 }}>
                 <Row live="plugins" icon="connectedApps" label="Plugins" compact={compact} onClick={() => store.go('plugins')} />
-              </div>
-              <div style={{ marginTop: 1 }}>
-                <Row live="codex" icon="codexAgentUpgraded" label="Codex" compact={compact} onClick={() => store.go('codex')} />
               </div>
               <div style={{ marginTop: 1 }}>
                 {/* «Explore» يفتح **قائمة** لا صفحة — مقيس: role=menu 172×56 ببند واحد «Maps» */}
