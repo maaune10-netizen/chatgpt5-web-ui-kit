@@ -85,6 +85,7 @@ run.
 | Conversation delete | PASS — Delete asks for confirm, then API returns 404 |
 | Scheduled persistence | PASS — created task survives reload via localStorage |
 | Move to project | PASS — submenu lists projects; selection writes `projectId` |
+| Share revoke | PASS — modal shows Revoke link, then Link revoked |
 
 ## Not tested / blocked
 
