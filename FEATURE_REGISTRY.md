@@ -82,13 +82,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
 | F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls across 9 routes; custom dialogs trap focus and restore it; full screen-reader audit pending |
+| F-092 | Shell | Chat/Work mode switch | PASS | 179×38 tablist at 768/1024/1280; Work opens 520×440 dialog; Escape and Unlock with Plus wired |
 
 ## Counts
 
-- PASS: 55
+- PASS: 56
 - PARTIAL: 15
 - BLOCKED: 3
 - NOT TESTED: 0
-- Total registered: 73
+- Total registered: 74
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

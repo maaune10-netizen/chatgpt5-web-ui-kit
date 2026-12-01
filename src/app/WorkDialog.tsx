@@ -15,7 +15,7 @@ import { Icon } from './Icon';
  *
  * والنصّ حرفيًّا من الملفّ، لا مصاغًا من عندي.
  */
-export function WorkDialog({ onClose }: { onClose: () => void }) {
+export function WorkDialog({ onClose, onUpgrade }: { onClose: () => void; onUpgrade: () => void }) {
   const ref = useDialogFocus(onClose);
   return (
     <>
@@ -77,6 +77,7 @@ export function WorkDialog({ onClose }: { onClose: () => void }) {
           <div className="mt-auto flex justify-center" style={{ paddingBottom: 32 }}>
             <button
               type="button"
+              onClick={() => { onClose(); onUpgrade(); }}
               className="flex items-center justify-center transition-opacity hover:opacity-90"
               style={{
                 width: 149.6,
