@@ -53,7 +53,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-060 | Chat | Generative UI cards and canvas | PARTIAL | Component gallery exists; provider output not part of this pass |
 | F-061 | Images | Trending gallery and viewer | PASS | Prior parity run |
 | F-062 | Images | Image generation | BLOCKED | No authorized image provider connected |
-| F-063 | Scheduled | Task list and schedule modal | PARTIAL | List/create covered; Advanced disclosure still inert |
+| F-063 | Scheduled | Task list and schedule modal | PASS | List/create, persist, filter and Advanced disclosure verified |
 | F-064 | Library | Tabs, search, grid/list, upload | PASS | Prior parity run |
 | F-065 | Library | Text/PDF/image/file viewers | PASS | Prior flow test |
 | F-066 | Library | Loading skeleton | PARTIAL | Library skeleton exists; live plugin skeleton not captured |
@@ -83,8 +83,8 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
-- PASS: 52
-- PARTIAL: 15
+- PASS: 53
+- PARTIAL: 14
 - BLOCKED: 3
 - NOT TESTED: 1
 - Total registered: 71
