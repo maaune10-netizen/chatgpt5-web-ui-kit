@@ -29,6 +29,7 @@ export function NewProjectModal({ onClose, onCreate }: { onClose: () => void; on
         </span>
         <input
           ref={ref}
+          data-autofocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && submit()}

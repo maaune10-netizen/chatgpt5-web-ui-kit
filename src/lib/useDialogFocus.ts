@@ -20,7 +20,10 @@ export function useDialogFocus(onClose: () => void) {
         ) ?? [],
       ).filter((el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0);
 
-    const raf = requestAnimationFrame(() => items()[0]?.focus());
+    const raf = requestAnimationFrame(() => {
+      const target = ref.current?.querySelector<HTMLElement>('[data-autofocus]') || items()[0];
+      target?.focus();
+    });
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

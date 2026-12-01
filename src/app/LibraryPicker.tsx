@@ -36,6 +36,7 @@ export function LibraryPicker({
         <div className="px-4 pb-3">
           <input
             value={q}
+            data-autofocus
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search files"
             aria-label="Search library"

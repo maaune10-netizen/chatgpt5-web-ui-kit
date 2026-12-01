@@ -211,6 +211,7 @@ run.
 | Nested settings a11y | PASS — security views (sessions/passkeys/PIN/history/sign-in/password), data-controls views, profile/billing/pets/parental/trusted/keyboard/personalization modals: axe 0 in light+dark |
 | Account edit modal responsive | PASS — 328px at 360, 358 at 390, 520 at 768/1280; all inside |
 | Dialog focus | PASS — account delete opens on the confirmation input and returns to Delete; account edit returns to Edit name; shared settings modal returns to Share profile |
+| Initial dialog focus | PASS — New project focuses “Project name” and returns to New project; Add from library focuses “Search library” |
 | Public pages responsive | PASS — `/u/:handle`, `/s/:token`, `/project/:id` at 360/390/768/1280: no horizontal overflow; each exposed one h1 |
 | Nested views at 360 | PASS — Active sessions, passkeys, PIN, security history, sign-in, Manage, app access, Ads controls: no horizontal overflow |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
