@@ -476,7 +476,8 @@ export function ChatApp({
         const pdfLike = f.mime === 'application/pdf';
         const docxLike = f.mime === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
         const sheetLike = f.mime === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || f.mime === 'application/vnd.ms-excel';
-        if (!textLike && !pdfLike && !docxLike && !sheetLike) continue;
+        const slidesLike = f.mime === 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+        if (!textLike && !pdfLike && !docxLike && !sheetLike && !slidesLike) continue;
         try {
           const r = await fetch(f.url);
           if (!r.ok) continue;
@@ -486,7 +487,9 @@ export function ChatApp({
               ? await (await import('../lib/docx')).docxText(await r.arrayBuffer())
               : sheetLike
                 ? await (await import('../lib/xlsx')).xlsxText(await r.arrayBuffer())
-                : (await r.text()).trim();
+                : slidesLike
+                  ? await (await import('../lib/pptx')).pptxText(await r.arrayBuffer())
+                  : (await r.text()).trim();
           if (!t) continue;
           docContext += `\n\n--- ${f.name} ---\n${t.slice(0, 20000)}`;
           if (docContext.length > 40000) break;

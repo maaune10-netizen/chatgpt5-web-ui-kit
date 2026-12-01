@@ -181,6 +181,7 @@ run.
 | PDF extraction | PASS — generated PDF stored 59 chars of context; model answered `PDF-777` |
 | DOCX extraction | PASS — generated DOCX reached the model; answer `DOCX-888` |
 | XLSX extraction | PASS — generated workbook reached the model; answer `XLSX-999` |
+| PPTX extraction | PASS — generated deck reached the model; answer `PPTX-321` |
 
 ## Not tested / blocked
 

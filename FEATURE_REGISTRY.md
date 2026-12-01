@@ -112,13 +112,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-119 | Attachments | PDF text extraction | PASS | 2026-12-01: uploaded a generated PDF; `pdfjs-dist` extracted 59 chars and the model answered `PDF-777` |
 | F-120 | Attachments | DOCX text extraction | PASS | 2026-12-01: generated DOCX reached the model through `mammoth`; answer `DOCX-888` |
 | F-121 | Attachments | XLSX text extraction | PASS | 2026-12-01: generated workbook reached the model through SheetJS; answer `XLSX-999` with 65 chars of context |
+| F-122 | Attachments | PPTX text extraction | PASS | 2026-12-01: generated 2-slide deck reached the model through JSZip; answer `PPTX-321` with 110 chars of context |
 
 ## Counts
 
-- PASS: 91
+- PASS: 92
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 103
+- Total registered: 104
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

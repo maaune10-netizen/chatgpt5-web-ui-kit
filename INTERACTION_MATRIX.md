@@ -52,6 +52,7 @@ Latest target run: 2026-12-01.
 | ATT-004 | Composer → PDF | Upload, ask for its code | Extract PDF text into the turn | 59 chars stored; answer `PDF-777` | PASS |
 | ATT-005 | Composer → DOCX | Upload, ask for its code | Extract DOCX text into the turn | Answer `DOCX-888` | PASS |
 | ATT-006 | Composer → XLSX | Upload, ask for its code | Extract sheet rows into the turn | 65 chars; answer `XLSX-999` | PASS |
+| ATT-007 | Composer → PPTX | Upload, ask for its code | Extract slide text into the turn | 110 chars; answer `PPTX-321` | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |
