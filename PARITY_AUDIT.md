@@ -43,13 +43,13 @@ checks below are direct browser measurements.
 | 31 | Disabled states | PASS | Send disabled on empty input/streaming; locked controls |
 | 32 | Overlays | PASS | Account menu 224×316; search 720×460; settings modals; temporary-chat modal 481×407 |
 | 33 | Theming | PASS | Dark/light/system; custom colors scoped to dark; persisted |
-| 34 | Business logic | PARTIAL | Attachments persist; live model, Wikipedia search, and image generation run end to end; full provider/model comparison unavailable |
+| 34 | Business logic | PARTIAL | Attachments persist with extracted text; retries keep context and build variants; live model, Wikipedia search, and image generation run end to end |
 | 35 | State management | PASS | Store, optimistic messages, drafts, pending attachments, theme |
 | 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
 | 37 | API and data flow | PASS | Live `deepseek-v4.1-flash` stream returned `LIVE-CHECK-42` through `/api/chat` and the UI |
 | 38 | Persistence | PASS | Conversations, messages, message files, projects, library, drafts, settings |
-| 39 | User flows | PARTIAL | Core routes, attachments, image generation, search, and deep research covered; OAuth and realtime voice remain external |
-| 40 | Edge cases | PARTIAL | File-only sends, reloads, temporary chats, image abort, and provider 429/503 covered; remaining provider failure modes unmeasured |
+| 39 | User flows | PARTIAL | Core routes, attachments, variants, image generation, search, and deep research covered; OAuth and realtime voice remain external |
+| 40 | Edge cases | PARTIAL | File-only sends, context retry, variants, reloads, temporary chats, image abort, and provider 429/503 covered |
 
 ## Summary
 
