@@ -211,7 +211,7 @@ export function SearchModal({
 
   const needle = q.toLowerCase();
   const hits = conversations
-    .filter((c) => c.title !== 'New chat' && c.title !== 'Temporary chat')
+    .filter((c) => c.title.trim() && c.title !== 'New chat' && c.title !== 'Temporary chat')
     .filter((c) => c.title.toLowerCase().includes(needle) || (c.messages || []).some((m) => m.content.toLowerCase().includes(needle)))
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .slice(0, 12);
