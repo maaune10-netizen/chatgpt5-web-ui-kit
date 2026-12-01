@@ -133,6 +133,8 @@ export function ChatApp({
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [pendingFiles, setPendingFiles] = useState<LibraryItem[]>([]);
   const [streaming, setStreaming] = useState(false);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [tool, setTool] = useState<'image' | 'search' | 'deep' | null>(null);
   const [accountAt, setAccountAt] = useState<DOMRect | null>(null);
   const [settingsSection, setSettingsSection] = useState<string | null>(settingsSectionFromPath);
   const [profileOpen, setProfileOpen] = useState(() => typeof location !== 'undefined' && /^\/(?:u\/|profile)/.test(location.pathname));
@@ -200,6 +202,7 @@ export function ChatApp({
   const [canvas, setCanvas] = useState<string | null>(null);
   const [config, setConfig] = useState<Config>(loadConfig);
   const streamRef = useRef<ChatStream | null>(null);
+  const imageAbortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [stick, setStick] = useState(true);
@@ -414,9 +417,52 @@ export function ChatApp({
       setInput('');
       try { localStorage.removeItem(draftKey(conv?.id)); } catch {}
       setStick(true);
-      void run(convId, [...base, { id: 'tmp', role: 'user', content: body, createdAt: Date.now() }]);
+      const userMsg: Message = { id: 'tmp', role: 'user', content: body, createdAt: Date.now() };
+      if (tool === 'image') {
+        setTool(null);
+        const assistantId = await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
+        const ac = new AbortController();
+        imageAbortRef.current = ac;
+        setImageBusy(true);
+        try {
+          const saved = await store.generateImage(body, ac.signal);
+          store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, image: saved.url }));
+          void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', image: saved.url, createdAt: Date.now() });
+        } catch (e) {
+          const aborted = (e as Error).name === 'AbortError' || ac.signal.aborted;
+          store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, stopped: aborted, error: aborted ? undefined : (e as Error).message }));
+          void store.flushMessage(convId, assistantId, { id: assistantId, role: 'assistant', content: '', stopped: aborted, error: aborted ? undefined : (e as Error).message, createdAt: Date.now() });
+        } finally {
+          if (imageAbortRef.current === ac) imageAbortRef.current = null;
+          setImageBusy(false);
+        }
+        return;
+      }
+      let webContext: Message[] = [];
+      if (tool === 'search' || tool === 'deep') {
+        try {
+          const r = await fetch('/api/search?q=' + encodeURIComponent(body));
+          const data = (await r.json()) as { results?: Array<{ title: string; url: string; snippet: string }>; error?: string };
+          if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+          const results = (data.results || []).filter((x) => x.title && x.url);
+          if (!results.length) throw new Error('لم تُرجع خدمة البحث نتائج');
+          const lines = results.map((x, i) => `${i + 1}. ${x.title}\n${x.url}\n${x.snippet}`).join('\n\n');
+          webContext = [{
+            id: 'tmp-web',
+            role: 'system',
+            content: `Search results for "${body}" from Wikipedia (${new Date().toISOString().slice(0, 10)}):\n\n${lines}\n\nUse these results as the factual basis of the answer and cite the source URLs. If the results do not answer the question, say so instead of inventing facts.${tool === 'deep' ? ' Write a detailed, well-structured research report with sections and a short list of sources.' : ''}`,
+            createdAt: Date.now(),
+          }];
+        } catch (e) {
+          setTool(null);
+          await store.addMessage(convId, { role: 'assistant', content: '', error: `Web search failed: ${(e as Error).message}`, model: config.model });
+          return;
+        }
+      }
+      setTool(null);
+      void run(convId, [...base, userMsg, ...webContext]);
     },
-    [conv, input, pendingImage, pendingFiles, run, signedIn, store],
+    [conv, input, pendingImage, pendingFiles, run, signedIn, store, tool, config.model],
   );
 
   const onAttach = async (files: File[]) => {
@@ -530,8 +576,10 @@ export function ChatApp({
       value={input}
       onChange={setInput}
       onSend={(t) => void send(t)}
-      onStop={() => streamRef.current?.stop()}
-      streaming={streaming}
+      onStop={() => { imageAbortRef.current?.abort(); streamRef.current?.stop(); }}
+      streaming={streaming || imageBusy}
+      tool={tool}
+      onTool={setTool}
       onAttach={(f) => void onAttach(f)}
       onAttachText={(t) => void attachText(t)}
       onPasteImage={pasteImage}
@@ -829,13 +877,15 @@ export function ChatApp({
               value={input}
               onChange={updateInput}
               onSend={(t) => void send(t)}
-              onStop={() => streamRef.current?.stop()}
-              streaming={streaming}
+              onStop={() => { imageAbortRef.current?.abort(); streamRef.current?.stop(); }}
+              streaming={streaming || imageBusy}
               /*
                * النقر على اقتراح **يُعبّئ الحقل ولا يُرسل**: الموقع يكبّر
                * الصندوق في مكانه، ولا يُنزل الشريط بفتح محادثة.
                */
               onSuggestion={(t) => updateInput(t)}
+              tool={tool}
+              onTool={setTool}
               onAttach={(f) => void onAttach(f)}
               onAttachText={(t) => void attachText(t)}
               onPasteImage={pasteImage}

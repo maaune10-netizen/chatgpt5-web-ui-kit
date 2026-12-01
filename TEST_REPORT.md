@@ -150,6 +150,8 @@ run.
 | Inline message edit | PASS — Edit opens a 576px textarea without deleting; Cancel/Escape preserves; Enter replaces content and truncates later messages via `?after=` (DB verified) |
 | Retry / branch | PASS — Retry streams again; Branch opens `/c/:id` with copied messages |
 | Image generation | PASS — typed prompt → status + Stop → 201 JPEG card in My images; abort cleared status; mocked 502 showed `provider down` and Try again |
+| Web search tool | PASS — chip → prompt → Wikipedia context → answer cited `Removal of Sam Altman from OpenAI` and `OpenAI`; Sources row rendered |
+| Create image tool | PASS — chip → prompt → 768x768 assistant image; DB kept `image`; reload rendered it; Stop cleared busy without error |
 
 ## Not tested / blocked
 

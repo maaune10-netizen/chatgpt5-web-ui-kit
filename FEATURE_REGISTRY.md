@@ -82,13 +82,15 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-089 | API | Attachment filenames in model history | PASS | File-only message sends attachment names |
 | F-090 | Data controls | Export account data | PASS | JSON includes settings, conversations, archived, projects, and files |
 | F-091 | Accessibility | Names and dialog focus | PARTIAL | 0 unnamed controls; 0 serious/critical axe findings on 9 routes; manual screen-reader pass pending |
+| F-092 | Tools | Web search from the composer | PASS | 2026-12-01: Wikipedia search results injected as system context; live answer cited two Wikipedia URLs; Sources row rendered |
+| F-093 | Tools | Create image from the composer | PASS | 2026-12-01: chip, busy state, JPEG generation, assistant image persisted through reload and opened in the viewer |
 
 ## Counts
 
-- PASS: 60
+- PASS: 63
 - PARTIAL: 11
-- BLOCKED: 2
+- BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 73
+- Total registered: 75
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.

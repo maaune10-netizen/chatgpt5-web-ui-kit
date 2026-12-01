@@ -7,9 +7,10 @@ Last reviewed: 2026-12-01.
 | ID | Gap | Why it is blocked | Current behavior |
 |---|---|---|---|
 | GAP-001 | Live reference comparison | CDP-controlled browser met Cloudflare “Just a moment…” on 2026-12-01 | Uses stored 2026-11-30 captures; no new live measurements claimed |
-| GAP-003 | Image generation | Uses the public Pollinations endpoint by default; no key or SLA | Gallery, generation, Stop, and retry work; output carries a small provider watermark. Override `VITE_IMAGE_API_URL` / `VITE_IMAGE_API_KEY` for a different provider |
+| GAP-003 | Image generation | Uses the public Pollinations endpoint by default; free tier allows one image per 45 s and output carries a watermark | Gallery, chat tool, Stop, and retry work. A 402/503 is shown in the error card; override `VITE_IMAGE_API_URL` / `VITE_IMAGE_API_KEY` for another provider |
 | GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice mode send/TTS are wired in a secure context; tailnet HTTP :5180 auto-redirects to HTTPS :8457. Realtime audio is still not claimed |
 | GAP-005 | Plugin OAuth | No provider authorization flow | Public directory works; Connect is disabled with an OAuth-not-configured notice, and legacy local Connected flags are discarded |
+| GAP-021 | General web search | Bing RSS returned unrelated cached results when probed; DDG/Brave blocked automated access | Web search uses the Wikipedia API, so current-events and non-encyclopedic queries are limited; the answer cites real Wikipedia URLs |
 
 ## Unfinished / partial
 

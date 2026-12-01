@@ -72,6 +72,8 @@ export function NewChat({
   onClearFile,
   thinking,
   onThinking,
+  tool,
+  onTool,
 }: {
   signedIn: boolean;
   value: string;
@@ -89,6 +91,8 @@ export function NewChat({
   onClearFile?: (id: string) => void;
   thinking?: 'auto' | 'off' | 'low' | 'high' | 'max';
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
+  tool?: 'image' | 'search' | 'deep' | null;
+  onTool?: (v: 'image' | 'search' | 'deep' | null) => void;
 }) {
   const [title] = useState(pickTitle);
   return (
@@ -159,6 +163,8 @@ export function NewChat({
               /* `Think` للمسجَّل فقط — الزائر لا يراه في اللقطة */
               thinking={signedIn ? thinking : undefined}
               onThinking={signedIn ? onThinking : undefined}
+              tool={tool}
+              onTool={onTool}
             />
           </div>
 

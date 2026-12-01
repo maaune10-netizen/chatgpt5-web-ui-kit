@@ -122,12 +122,19 @@ export function MessageRow({
       {m.error ? (
         <div className="my-2 rounded-xl px-4 py-3" style={{ background: 'color-mix(in srgb, var(--c-danger) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--c-danger) 30%, transparent)' }} title={m.error}>
           <p style={{ fontSize: 14, lineHeight: '20px', color: 'var(--c-text)' }}>Something went wrong while generating a response.</p>
-          <p style={{ marginTop: 2, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)' }}>The model could not be reached. Try sending the message again.</p>
+          <p style={{ marginTop: 2, fontSize: 12, lineHeight: '16px', color: 'var(--c-muted)', overflowWrap: 'anywhere' }}>{m.error}</p>
         </div>
-      ) : m.streaming && !m.content ? (
-        <Typing />
       ) : (
-        <div dir={rtl ? 'rtl' : 'auto'} style={{ textAlign: rtl ? 'right' : undefined }}><Markdown text={m.content} /></div>
+        <>
+          {m.streaming && !m.content ? <Typing /> : m.content ? (
+            <div dir={rtl ? 'rtl' : 'auto'} style={{ textAlign: rtl ? 'right' : undefined }}><Markdown text={m.content} /></div>
+          ) : null}
+          {m.image && (
+            <button type="button" onClick={() => onOpenImage?.(m.image!)} className="my-2 block overflow-hidden rounded-2xl" aria-label="Open generated image">
+              <img src={m.image} alt="Generated image" style={{ maxWidth: 320, maxHeight: 320, objectFit: 'cover', display: 'block' }} />
+            </button>
+          )}
+        </>
       )}
 
       {m.citations && m.citations.length > 0 && (

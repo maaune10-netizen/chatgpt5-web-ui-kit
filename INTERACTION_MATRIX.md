@@ -26,6 +26,9 @@ Latest target run: 2026-12-01.
 | MENU-002 | Message | Open more menu | Context actions | Prior parity pass | PASS |
 | MENU-003 | Any `role=menu` / `role=listbox` | ArrowUp/Down, Home/End, Enter | Move focus and activate | Account, Plus, chat-row menus and App-language/thinking listboxes; Enter selects and closes | PASS |
 | MENU-004 | Settings menus | Outside click / Escape | Close the open menu | Notifications, App language, Appearance preset, Git provider all close both ways | PASS |
+| TOOL-001 | Composer → Web search | Select, send, wait | Attach results as context and answer with sources | Chip appeared; answer named Sam Altman and linked two Wikipedia articles; Sources row shown | PASS |
+| TOOL-002 | Composer → Create image | Select, send, wait, reload | Generate a real image and keep it in the thread | 768x768 JPEG rendered as an assistant image; DB row kept `image` and reload restored it | PASS |
+| TOOL-003 | Composer → Create image | Stop | Cancel the request and clear busy state | Abort cleared the status with no error card | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

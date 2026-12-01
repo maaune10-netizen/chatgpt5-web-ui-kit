@@ -40,6 +40,8 @@ export function Composer({
   thinking,
   onThinking,
   variant = 'thread',
+  tool = null,
+  onTool,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -66,6 +68,8 @@ export function Composer({
   thinking?: 'auto' | 'off' | 'low' | 'high' | 'max';
   onThinking?: (v: 'auto' | 'off' | 'low' | 'high' | 'max') => void;
   variant?: 'home' | 'thread';
+  tool?: 'image' | 'search' | 'deep' | null;
+  onTool?: (v: 'image' | 'search' | 'deep' | null) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -350,6 +354,17 @@ export function Composer({
           </div>
         ) : null}
 
+        {tool ? (
+          <div className="flex pb-1.5 pt-0.5">
+            <span className="flex items-center gap-1.5 rounded-full px-2.5" style={{ height: 28, background: 'var(--c-active)', fontSize: 13, color: C.text }}>
+              <Icon name={tool === 'image' ? 'image' : tool === 'search' ? 'globe' : 'research'} size={15} />
+              {tool === 'image' ? 'Create image' : tool === 'search' ? 'Web search' : 'Deep research'}
+              <button type="button" aria-label={`Remove ${tool === 'image' ? 'Create image' : tool === 'search' ? 'Web search' : 'Deep research'} tool`} onClick={() => onTool?.(null)} className="grid h-4 w-4 place-items-center rounded-full hover:bg-white/15">
+                <Icon name="close" size={12} />
+              </button>
+            </span>
+          </div>
+        ) : null}
         <div className="composer-row flex items-end gap-2">
         {!dictating && <button
           type="button"
@@ -382,10 +397,10 @@ export function Composer({
               {[
                 ['photo', 'Add photos & files', 'Upload from computer', () => fileRef.current?.click()],
                 ['folder', 'Add from library', 'Browse and search your files', () => window.dispatchEvent(new CustomEvent('gpt5:library'))],
-                ['image', 'Create image', 'Visualize anything', () => onChange('Create an image of ')],
-                ['globe', 'Web search', 'Find real-time news and info', () => onChange('Search the web for ')],
+                ['image', 'Create image', 'Visualize anything', () => (onTool ? onTool('image') : onChange('Create an image of '))],
+                ['globe', 'Web search', 'Find real-time news and info', () => (onTool ? onTool('search') : onChange('Search the web for '))],
                 ['folderOpen', 'Work in a project', 'Start a chat in a project', () => window.dispatchEvent(new CustomEvent('gpt5:project'))],
-                ['research', 'Deep research', 'Get a detailed report', () => onChange('Do deep research on ')],
+                ['research', 'Deep research', 'Get a detailed report', () => (onTool ? onTool('deep') : onChange('Do deep research on '))],
                 ['sketch', 'Sketch', 'Draw and attach an image', () => onChange('Draw ')],
                 ['brain2', 'Thinking', thinking === 'high' || thinking === 'max' ? 'Selected' : 'Get a smarter answer', () => onThinking?.(thinking === 'high' || thinking === 'max' ? 'auto' : 'high')],
                 ['plugins', 'OpenAI Platform', 'Manage OpenAI API keys and view organization billing and API usage.', () => window.open('https://platform.openai.com', '_blank', 'noopener')],

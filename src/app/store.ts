@@ -458,6 +458,7 @@ export function useStore() {
             stopped: !!m.stopped,
             citations: m.citations ?? null,
             usage: m.usage ?? null,
+            image: m.image ?? null,
           });
         } catch (e) {
           errors.current?.((e as Error).message);

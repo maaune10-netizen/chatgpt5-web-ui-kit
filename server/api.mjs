@@ -433,7 +433,7 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const sets = [];
             const vals = [];
-            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error']]) {
+            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['image', 'image']]) {
               if (k in b) { sets.push(`${col} = ?`); vals.push(b[k] ?? null); }
             }
             if ('stopped' in b) { sets.push('stopped = ?'); vals.push(b.stopped ? 1 : 0); }
@@ -622,6 +622,52 @@ const server = createServer(async (req, res) => {
       const text = await r.text();
       res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
       return res.end(text);
+    }
+
+    /* ===== البحث على الويب (Wikipedia API) ===== */
+    if (path === '/api/search' && req.method === 'GET') {
+      const q = String(url.searchParams.get('q') || '').trim().slice(0, 300);
+      if (!q) return fail(res, 400, 'عبارة البحث مطلوبة');
+      const lang = /[\u0600-\u06FF]/.test(q) ? 'ar' : 'en';
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 20000);
+      res.on('close', () => { if (!res.writableEnded) ac.abort(); });
+      try {
+        const api = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=6&format=json&utf8=1&origin=*`;
+        const r = await fetch(api, { signal: ac.signal });
+        if (!r.ok) return fail(res, 502, `HTTP ${r.status} من Wikipedia`);
+        const data = await r.json();
+        const hits = (data?.query?.search || []).filter((x) => x && x.title);
+        const clean = (x) => String(x || '')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+          .replace(/\s+/g, ' ').trim();
+        let items = hits.map((x) => ({
+          title: x.title,
+          url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(String(x.title).replace(/ /g, '_'))}`,
+          snippet: clean(x.snippet).slice(0, 500),
+        }));
+        if (items.length) {
+          const titles = items.map((x) => x.title).join('|');
+          const exApi = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exlimit=6&titles=${encodeURIComponent(titles)}&format=json&utf8=1&origin=*`;
+          const ex = await fetch(exApi, { signal: ac.signal }).then((x) => x.json()).catch(() => null);
+          const pages = ex?.query?.pages || {};
+          const byTitle = new Map(Object.values(pages).map((pg) => [String(pg.title || '').trim().toLowerCase(), String(pg.extract || '')]));
+          items = items.map((x) => {
+            const ext = byTitle.get(x.title.trim().toLowerCase()) || '';
+            return ext ? { ...x, snippet: (clean(ext).slice(0, 700) || x.snippet) } : x;
+          });
+        }
+        log('web.search', { q, lang, results: items.length });
+        return send(res, 200, { query: q, source: 'Wikipedia', results: items });
+      } catch (e) {
+        if (e.name === 'AbortError') return fail(res, 504, 'انتهت مهلة البحث');
+        log('web.error', { message: e.message });
+        return fail(res, 502, e.message || 'تعذّر البحث');
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     /* ===== توليد الصور ===== */
