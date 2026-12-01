@@ -303,6 +303,7 @@ aside[data-collapsed='true'] .side-section {
 /* اللوح فقط: منتقي النموذج + إرسال بدل Think/الوضع الصوتي */
 .composer-model { display: none; }
 .composer-send-empty { display: none; }
+.composer-voice, .composer-orb, .composer-send, .composer-send-empty, .composer-dict-controls { margin-inline-start: -4px; }
 .composer-dict-controls { display: none; }
 .composer-root[data-dictating='true'] .composer-plus,
 .composer-root[data-dictating='true'] .composer-model,

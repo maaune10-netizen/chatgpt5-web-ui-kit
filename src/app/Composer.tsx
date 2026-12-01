@@ -277,7 +277,7 @@ export function Composer({
         </div>
       ) : null}
       <div
-        className="composer-box flex flex-col px-3 transition-shadow"
+        className="composer-box flex flex-col px-2 transition-shadow"
         style={{
           background: C.input,
           borderRadius: L.inputRadius,
@@ -541,7 +541,7 @@ export function Composer({
             type="button"
             aria-pressed={thinking !== 'off'}
             onClick={() => onThinking(thinking === 'off' ? 'high' : 'off')}
-            className="composer-think flex shrink-0 items-center gap-1.5 rounded-full ps-3 pe-3.5 transition-colors"
+            className="composer-think flex shrink-0 items-center gap-1.5 rounded-full ps-3 pe-3 transition-colors"
             style={{
               height: 36,
               fontSize: 16,
