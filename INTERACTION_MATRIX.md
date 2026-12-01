@@ -29,6 +29,7 @@ Latest target run: 2026-12-01.
 | TOOL-001 | Composer → Web search | Select, send, wait | Attach results as context and answer with sources | Chip appeared; answer named Sam Altman and linked two Wikipedia articles; Sources row shown | PASS |
 | TOOL-002 | Composer → Create image | Select, send, wait, reload | Generate a real image and keep it in the thread | 768x768 JPEG rendered as an assistant image; DB row kept `image` and reload restored it | PASS |
 | TOOL-003 | Composer → Create image | Stop | Cancel the request and clear busy state | Abort cleared the status with no error card | PASS |
+| TOOL-004 | Composer → Deep research | Select, send, wait | Search, then return a structured report with sources | 3328-char report, 4 source links, chip removed, no errors | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |
