@@ -19,6 +19,7 @@ import { AccountMenu } from './AccountMenu';
 import { SettingsPage } from './SettingsPage';
 import { ProfilePage } from './ProfilePage';
 import { SharedPage } from './SharedPage';
+import { copyText } from '../lib/clipboard';
 import { LoginModal, SearchModal, ShareModal } from './Modals';
 import { UpgradePage } from './Upgrade';
 import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
@@ -191,8 +192,8 @@ export function ChatApp({
   const shareLink = useCallback(async (id: string) => {
     const token = await store.createShare(id);
     if (!token) return;
-    try { await navigator.clipboard.writeText(`${location.origin}/s/${token}`); } catch {}
-    setShareToast(true);
+    const ok = await copyText(`${location.origin}/s/${token}`);
+    if (ok) setShareToast(true); else setShareFor(id);
   }, [store]);
 
   useEffect(() => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
 import { C, FONT, MENU_SHADOW } from '../lib/tokens';
 import { AuthForm } from './Auth';
+import { copyText } from '../lib/clipboard';
 
 /* ————— غلاف النافذة ————— */
 function Overlay({
@@ -96,9 +97,10 @@ export function ShareModal({ onClose, title, body, onCreate }: { onClose: () => 
       icon: 'link',
       label: 'Copy link',
       act: () => {
-        void navigator.clipboard.writeText(link);
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1500);
+        void copyText(link).then((ok) => {
+          setCopied(ok);
+          if (ok) window.setTimeout(() => setCopied(false), 1500);
+        });
       },
     },
     { icon: 'linkExternal', label: 'X', act: () => window.open('https://x.com/intent/post?text=' + encodeURIComponent(title), '_blank') },
