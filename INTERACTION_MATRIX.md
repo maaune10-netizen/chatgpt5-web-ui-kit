@@ -45,9 +45,11 @@ Latest target run: 2026-12-01.
 | PLUG-001 | Plugins | Public/Personal tabs | Switch content | Personal empty state; Public directory | PASS |
 | PLUG-002 | Plugins | Add plugin while Personal empty | Create local plugin and show it | `Test Plugin` appears in Personal | PASS |
 | PLUG-003 | Plugins | Search | Filter visible rows | Prior parity pass | PASS |
+| PLUG-004 | Plugins | Section heading | Disclose or navigate | Click toggles `aria-expanded` and hides rows | PASS |
 | LIB-001 | Library | Upload file | Show in All/Files | Prior pass | PASS |
 | LIB-002 | Library | Open text file | Viewer with copy/open/download | Prior pass | PASS |
 | SCHED-001 | Scheduled | Open template | Prefill schedule modal | Prior pass | PASS |
+| SCHED-002 | Scheduled | Advanced | Disclose advanced options | Expands time zone and notification rows | PASS |
 | SET-001 | Settings routes | Direct `/settings/account` | Open section | Route loads | PASS |
 | SET-002 | Settings | Change theme | Apply and persist | Prior pass | PASS |
 | SEARCH-001 | Search modal | Ctrl+K | Open, focus input, arrow navigation | Prior pass | PASS |
@@ -58,3 +60,4 @@ Latest target run: 2026-12-01.
 
 - Plugin OAuth and shared-link viewing are local representations, not external integrations.
 - Live reference access was blocked by Cloudflare on 2026-12-01; new reference-only states could not be captured.
+- The Work panel has no live capture to compare against.

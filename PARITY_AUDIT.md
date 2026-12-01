@@ -48,9 +48,13 @@ checks below are direct browser measurements.
 | 36 | Navigation and routing | PASS | Deep links and Back/Forward fixed and tested 2026-12-01 |
 | 37 | API and data flow | BLOCKED | Mock SSE verified; live model/reference request comparison not available |
 | 38 | Persistence | PASS | Conversations, messages, message files, projects, library, drafts, settings |
+| 39 | User flows | PARTIAL | Core routes and attachments covered; image generation, OAuth, realtime voice remain external |
+| 40 | Edge cases | PARTIAL | File-only sends, reloads and temporary chats covered; cross-tab and provider failures remain |
 
 ## Summary
 
+- PASS: 35
+- PARTIAL: 4
 - BLOCKED: 1
 - FAIL: 0
 - NOT TESTED: 0
@@ -64,5 +68,5 @@ re-verified or explicitly carried forward from the 2026-11-30 evidence.
 1. Capture the live Plugins loading skeleton when reference access is available.
 2. Re-test streaming and generation against an authorized live provider.
 3. Verify OAuth plugin connection and shared-link pages end to end.
-4. Complete the inert `Advanced` disclosure on Scheduled and category-heading controls on Plugins.
+4. Re-check the new Scheduled Advanced and Plugins section disclosures against live behavior.
 5. Add automated multi-tab persistence and cross-tab state assertions.

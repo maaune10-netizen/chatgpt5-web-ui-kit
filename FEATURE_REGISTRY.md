@@ -83,6 +83,10 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 
 ## Counts
 
+- PASS: 50
+- PARTIAL: 17
+- BLOCKED: 3
 - NOT TESTED: 1
+- Total registered: 71
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
