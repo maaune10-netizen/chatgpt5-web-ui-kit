@@ -170,6 +170,8 @@ run.
 | Tool dialog focus | PASS — Library, Project, and Sketch each focused an inner button and closed on Escape |
 | Markdown URL safety | PASS — `javascript:` link became `#`; HTTPS link remained; image sources are protocol-filtered |
 | Cross-width sweep | PASS — 8 routes at 390 and 1280: 0 page errors, 0 horizontal overflow |
+| Response variants | PASS — Retry produced 2 variants; Previous showed the old answer; reload kept 2/2 |
+| Attachment retry context | PASS — text-file context persisted and a retry still answered `BANANA-42` |
 
 ## Not tested / blocked
 

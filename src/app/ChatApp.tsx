@@ -28,7 +28,7 @@ import { UpgradePage } from './Upgrade';
 import { Library, ImageViewer, FileViewer, ProjectPage } from './Library';
 import { GenUIContext, GenUIPanel, preloadGenUI } from './genui-shared';
 import { NotBuilt } from './NotBuilt';
-import { useStore, routeFromPath, type Citation, type LibraryItem, type Message } from './store';
+import { useStore, routeFromPath, type Citation, type LibraryItem, type Message, type MessageVariant } from './store';
 import { useAccount } from '../lib/accountStore';
 import { C, L } from '../lib/tokens';
 import { ChatStream, loadConfig, saveConfig, isConfigured, type Config, type ChatMessage } from '../lib/llm';
@@ -272,9 +272,12 @@ export function ChatApp({
             : m.image
               ? 'Attached image'
               : `Attached file${m.files && m.files.length > 1 ? 's' : ''}: ${(m.files || []).map((f) => f.name).join(', ')}`;
-          const content = m.role === 'user' && m.image
-            ? [{ type: 'text' as const, text }, { type: 'image_url' as const, image_url: { url: m.image } }]
+          const withContext = m.role === 'user' && m.context
+            ? `${text}\n\nAttached document contents:\n${m.context}`
             : text;
+          const content = m.role === 'user' && m.image
+            ? [{ type: 'text' as const, text: withContext }, { type: 'image_url' as const, image_url: { url: m.image } }]
+            : withContext;
           return m.role === 'assistant' && m.reasoning
             ? { role: m.role, content, reasoning_content: m.reasoning }
             : { role: m.role, content };
@@ -283,12 +286,26 @@ export function ChatApp({
   );
 
   const run = useCallback(
-    async (convId: string, msgs: Message[]) => {
+    async (convId: string, msgs: Message[], target?: { id: string; variants: MessageVariant[] }) => {
       if (!isConfigured(config)) {
         openSettings('developer');
         return;
       }
-      const assistantId = await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
+      const assistantId = target
+        ? target.id
+        : await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
+      if (target) {
+        store.patchMessage(convId, assistantId, (m) => ({
+          ...m,
+          content: '',
+          reasoning: '',
+          streaming: true,
+          error: undefined,
+          stopped: false,
+          citations: undefined,
+          usage: undefined,
+        }));
+      }
       const stream = new ChatStream();
       streamRef.current = stream;
       setStreaming(true);
@@ -312,6 +329,8 @@ export function ChatApp({
        * منه ولا يصل الخادم أبدًا — رغم أنّ الردّ يحمله.
        */
       let finalUsage: Message['usage'];
+      let finalVariants: MessageVariant[] | undefined;
+      let finalVariantIndex: number | undefined;
       let flushTimer: number | null = null;
 
       const flush = () => {
@@ -328,6 +347,8 @@ export function ChatApp({
           citations: final?.citations,
           stopped: final?.stopped,
           usage: finalUsage,
+          variants: finalVariants,
+          variantIndex: finalVariantIndex,
         } as Message);
       };
 
@@ -371,23 +392,53 @@ export function ChatApp({
                     ? ''
                     : 'No response.');
             final = { content, citations: citationsFrom(content), stopped: finish === 'stopped' };
+            if (target) {
+              finalVariants = [...target.variants, {
+                content,
+                reasoning: accReasoning || undefined,
+                citations: final.citations,
+                usage: usage as Message['usage'],
+                stopped: final.stopped,
+                model: config.model,
+                createdAt: Date.now(),
+              }];
+              finalVariantIndex = finalVariants.length - 1;
+            }
             store.patchMessage(convId, assistantId, (m) => ({
               ...m,
               streaming: false,
               stopped: final!.stopped,
               content,
+              reasoning: accReasoning || undefined,
               citations: final!.citations,
               /*
                * الاستهلاك يُخزَّن مع الرسالة: فيُعرف كم كلّف كل ردّ،
                * وكم منه جاء من الكاش. والكاش أرخص ٥٠ ضعفًا، فهو ليس تفصيلًا.
                */
               usage: usage as Message['usage'],
+              ...(finalVariants ? { variants: finalVariants, variantIndex: finalVariantIndex } : {}),
             }));
             flush();
             resolve();
           },
           onError: (e) => {
-            store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, error: e.message }));
+            if (target) {
+              const last = target.variants[target.variants.length - 1];
+              store.patchMessage(convId, assistantId, (m) => ({
+                ...m,
+                content: last?.content || '',
+                reasoning: last?.reasoning,
+                citations: last?.citations,
+                usage: last?.usage,
+                stopped: last?.stopped,
+                streaming: false,
+                error: e.message,
+                variants: target.variants,
+                variantIndex: target.variants.length - 1,
+              }));
+            } else {
+              store.patchMessage(convId, assistantId, (m) => ({ ...m, streaming: false, error: e.message }));
+            }
             flush();
             resolve();
           },
@@ -441,13 +492,13 @@ export function ChatApp({
        * `addMessage` للمساعد يسبقها أحيانًا في قاعدة البيانات، فيظهر
        * الردّ فوق السؤال بعد إعادة التحميل.
        */
-      await store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined });
+      await store.addMessage(convId, { role: 'user', content: body, image: img, files: docs.length ? docs : undefined, context: docContext || undefined });
       setPendingImage(null);
       setPendingFiles([]);
       setInput('');
       try { localStorage.removeItem(draftKey(conv?.id)); } catch {}
       setStick(true);
-      const userMsg: Message = { id: 'tmp', role: 'user', content: body, image: img, files: docs.length ? docs : undefined, createdAt: Date.now() };
+      const userMsg: Message = { id: 'tmp', role: 'user', content: body, image: img, files: docs.length ? docs : undefined, context: docContext || undefined, createdAt: Date.now() };
       if (tool === 'image') {
         setTool(null);
         const assistantId = await store.addMessage(convId, { role: 'assistant', content: '', streaming: true, model: config.model });
@@ -473,14 +524,6 @@ export function ChatApp({
         return;
       }
       let webContext: Message[] = [];
-      if (docContext) {
-        webContext.push({
-          id: 'tmp-docs',
-          role: 'system',
-          content: `Attached document contents:${docContext}\n\nUse these documents as the primary source for the answer.`,
-          createdAt: Date.now(),
-        });
-      }
       if (tool === 'search' || tool === 'deep') {
         try {
           const r = await fetch('/api/search?q=' + encodeURIComponent(body));
@@ -975,10 +1018,27 @@ export function ChatApp({
                     onCopy={() => {}}
                     onShare={() => shareLink(conv!.id)}
                     onFeedback={(v) => void store.setFeedback(conv!.id, m.id, v)}
+                    onVariant={(index) => void store.setVariant(conv!.id, m.id, index)}
                     onRetry={() => {
                       const before = conv!.messages.slice(0, mi);
-                      store.removeMessagesFrom(conv!.id, m.id);
-                      void run(conv!.id, before);
+                      if (m.role !== 'assistant' || m.error || !m.content.trim()) {
+                        store.removeMessagesFrom(conv!.id, m.id);
+                        void run(conv!.id, before);
+                        return;
+                      }
+                      const current: MessageVariant = {
+                        content: m.content,
+                        reasoning: m.reasoning,
+                        citations: m.citations,
+                        usage: m.usage,
+                        stopped: m.stopped,
+                        model: m.model,
+                        createdAt: m.createdAt,
+                      };
+                      const variants = m.variants?.length ? m.variants : [current];
+                      void store.saveVariants(conv!.id, m.id, variants, m.variantIndex ?? 0).then(() => {
+                        void run(conv!.id, before, { id: m.id, variants });
+                      });
                     }}
                     onBranch={() => {
                       const upto = conv!.messages.slice(0, mi + 1);

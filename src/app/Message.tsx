@@ -23,6 +23,7 @@ export function MessageRow({
   onEditSave,
   onEditCancel,
   onFeedback,
+  onVariant,
 }: {
   m: Message;
   onCopy: () => void;
@@ -35,6 +36,7 @@ export function MessageRow({
   onEditSave?: (text: string) => void;
   onEditCancel?: () => void;
   onFeedback?: (v: 'up' | 'down') => void;
+  onVariant?: (index: number) => void;
 }) {
   const [vote, setVote] = useState<'up' | 'down' | null>(m.feedback ?? null);
   const [copied, setCopied] = useState(false);
@@ -140,6 +142,18 @@ export function MessageRow({
           )}
         </>
       )}
+
+      {m.variants && m.variants.length > 1 ? (
+        <div className="mt-1 flex items-center gap-1" style={{ color: C.muted }} aria-label="Response versions">
+          <button type="button" aria-label="Previous response" disabled={(m.variantIndex ?? 0) <= 0} onClick={() => onVariant?.((m.variantIndex ?? 0) - 1)} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10 disabled:opacity-30">
+            <Icon name="chevronLeft" size={16} />
+          </button>
+          <span style={{ fontSize: 12, minWidth: 30, textAlign: 'center' }}>{(m.variantIndex ?? 0) + 1}/{m.variants.length}</span>
+          <button type="button" aria-label="Next response" disabled={(m.variantIndex ?? 0) >= m.variants.length - 1} onClick={() => onVariant?.((m.variantIndex ?? 0) + 1)} className="grid h-7 w-7 place-items-center rounded-md hover:bg-white/10 disabled:opacity-30">
+            <Icon name="chevronRight" size={16} />
+          </button>
+        </div>
+      ) : null}
 
       {m.citations && m.citations.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2">

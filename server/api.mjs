@@ -205,6 +205,9 @@ function upstreamHeaders(conversationId) {
 /* ترحيل: أعمدة أُضيفت بعد إنشاء الجداول الأولى */
 addColumn('messages', 'usage', 'TEXT');
 addColumn('messages', 'feedback', 'TEXT');
+addColumn('messages', 'variants', 'TEXT');
+addColumn('messages', 'variant_index', 'INTEGER NOT NULL DEFAULT 0');
+addColumn('messages', 'context', 'TEXT');
 
 const log = (kind, detail) => {
   try {
@@ -257,6 +260,9 @@ const msgOut = (r) => {
   error: r.error || undefined,
   stopped: !!r.stopped,
   feedback: r.feedback || undefined,
+  context: r.context || undefined,
+  variants: r.variants ? (() => { try { return JSON.parse(r.variants); } catch { return undefined; } })() : undefined,
+  variantIndex: r.variant_index || 0,
   image: r.image || undefined,
   files: r.files ? JSON.parse(r.files) : undefined,
   model: r.model || undefined,
@@ -428,12 +434,13 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const mid = b.id || uid('m');
             db.prepare(
-              `INSERT INTO messages (id, conversation_id, role, content, reasoning, citations, error, stopped, image, files, model, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT INTO messages (id, conversation_id, role, content, reasoning, citations, error, stopped, image, files, context, model, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             ).run(
               mid, id, b.role || 'user', b.content || '', b.reasoning || null,
               b.citations ? JSON.stringify(b.citations) : null, b.error || null,
-              b.stopped ? 1 : 0, b.image || null, b.files ? JSON.stringify(b.files) : null, b.model || null, now(),
+              b.stopped ? 1 : 0, b.image || null, b.files ? JSON.stringify(b.files) : null,
+              b.context || null, b.model || null, now(),
             );
             const first = db.prepare("SELECT content, files FROM messages WHERE conversation_id = ? AND role = 'user' ORDER BY created_at LIMIT 1").get(id);
             const cur = db.prepare('SELECT title, temporary FROM conversations WHERE id = ?').get(id);
@@ -458,12 +465,14 @@ const server = createServer(async (req, res) => {
             const b = await readJson(req);
             const sets = [];
             const vals = [];
-            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['image', 'image'], ['feedback', 'feedback']]) {
+            for (const [k, col] of [['content', 'content'], ['reasoning', 'reasoning'], ['error', 'error'], ['image', 'image'], ['feedback', 'feedback'], ['context', 'context']]) {
               if (k in b) { sets.push(`${col} = ?`); vals.push(b[k] ?? null); }
             }
             if ('stopped' in b) { sets.push('stopped = ?'); vals.push(b.stopped ? 1 : 0); }
             if ('citations' in b) { sets.push('citations = ?'); vals.push(b.citations ? JSON.stringify(b.citations) : null); }
             if ('usage' in b) { sets.push('usage = ?'); vals.push(b.usage ? JSON.stringify(b.usage) : null); }
+            if ('variants' in b) { sets.push('variants = ?'); vals.push(b.variants ? JSON.stringify(b.variants) : null); }
+            if ('variantIndex' in b) { sets.push('variant_index = ?'); vals.push(Number(b.variantIndex) || 0); }
             if (sets.length) {
               vals.push(seg[4]);
               db.prepare(`UPDATE messages SET ${sets.join(', ')} WHERE id = ?`).run(...vals);

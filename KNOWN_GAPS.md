@@ -11,7 +11,6 @@ Last reviewed: 2026-12-01.
 | GAP-004 | Realtime voice / TTS | No authorized realtime provider | Browser STT dictation and voice mode send/TTS are wired in a secure context; tailnet HTTP :5180 auto-redirects to HTTPS :8457. Realtime audio is still not claimed |
 | GAP-005 | Plugin OAuth | No provider authorization flow | Public directory works; Connect is disabled with an OAuth-not-configured notice, and legacy local Connected flags are discarded |
 | GAP-021 | General web search | Bing RSS returned unrelated cached results when probed; DDG/Brave blocked automated access | Web search uses the Wikipedia API, so current-events and non-encyclopedic queries are limited; the answer cites real Wikipedia URLs |
-| GAP-022 | Response variants | No captured variant control and no branch table | Retry replaces the answer; Branch in new chat copies the thread. In-place 1/2 variant navigation is not claimed |
 | GAP-023 | Multi-user isolation | Local single-account build with no identity provider | SQLite rows are not partitioned by user; local logout only hides the UI |
 | GAP-024 | Image editing / variations | The public provider exposes text-to-image only | Generated images can be opened, downloaded, copied, or deleted; no image-to-image edit is claimed |
 | GAP-025 | PDF/Office text extraction | No local extractor dependency | Text files reach the model; PDF/Office files remain named attachments |

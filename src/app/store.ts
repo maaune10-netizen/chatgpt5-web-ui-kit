@@ -29,6 +29,17 @@ export interface Citation {
   host?: string;
 }
 
+/** نسخة كاملة من ردّ مساعد — للتنقل بين الردود المتولّدة */
+export interface MessageVariant {
+  content: string;
+  reasoning?: string;
+  citations?: Citation[];
+  usage?: MsgUsage;
+  stopped?: boolean;
+  model?: string;
+  createdAt: number;
+}
+
 export interface Message {
   id: string;
   role: Role;
@@ -43,6 +54,11 @@ export interface Message {
   image?: string;
   /** تقييم المستخدم للردّ — يُحفظ على الخادم */
   feedback?: 'up' | 'down';
+  /** الردود البديلة لنفس الدور، وما المعروض منها */
+  variants?: MessageVariant[];
+  variantIndex?: number;
+  /** نصّ الملفّات المرفقة — يُحفظ ليصل النموذج في كل دور */
+  context?: string;
   /** ملفات أُرفقت بالرسالة — تبقى بعد إعادة التحميل */
   files?: LibraryItem[];
   /** استهلاك هذا الردّ من النموذج */
@@ -419,6 +435,7 @@ export function useStore() {
             content: m.content,
             image: m.image,
             files: m.files,
+            context: m.context,
             model: m.model,
           });
           return saved?.id || id;
@@ -461,6 +478,47 @@ export function useStore() {
             citations: m.citations ?? null,
             usage: m.usage ?? null,
             image: m.image ?? null,
+            ...(m.variants !== undefined ? { variants: m.variants, variantIndex: m.variantIndex ?? 0 } : {}),
+          });
+        } catch (e) {
+          errors.current?.((e as Error).message);
+        }
+      },
+
+      async saveVariants(convId: string, msgId: string, variants: MessageVariant[], variantIndex: number) {
+        patchMessage(convId, msgId, (m) => ({ ...m, variants, variantIndex }));
+        try {
+          await req('PATCH', `/conversations/${convId}/messages/${msgId}`, { variants, variantIndex });
+        } catch (e) {
+          errors.current?.((e as Error).message);
+        }
+      },
+
+      async setVariant(convId: string, msgId: string, index: number) {
+        const conv = state.conversations.find((c) => c.id === convId);
+        const msg = conv?.messages.find((m) => m.id === msgId);
+        const v = msg?.variants?.[index];
+        if (!v) return;
+        patchMessage(convId, msgId, (m) => ({
+          ...m,
+          content: v.content,
+          reasoning: v.reasoning,
+          citations: v.citations,
+          usage: v.usage,
+          stopped: v.stopped,
+          error: undefined,
+          variantIndex: index,
+        }));
+        try {
+          await req('PATCH', `/conversations/${convId}/messages/${msgId}`, {
+            content: v.content,
+            reasoning: v.reasoning ?? null,
+            citations: v.citations ?? null,
+            usage: v.usage ?? null,
+            stopped: !!v.stopped,
+            error: null,
+            variants: msg!.variants,
+            variantIndex: index,
           });
         } catch (e) {
           errors.current?.((e as Error).message);

@@ -47,7 +47,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-054 | Chat | Code blocks, language labels, copy | PASS | Prior parity run |
 | F-055 | Chat | Tables and bidi cells | PASS | Prior parity run |
 | F-056 | Chat | Feedback, copy, read aloud, share | PASS | Prior interaction pass |
-| F-057 | Chat | Edit, regenerate, branch | PASS | Live menu spec: Retry regenerates, Branch copies; inline edit preserves until send, then replaces/truncates |
+| F-057 | Chat | Edit, regenerate, branch | PASS | Retry regenerates into a versioned answer; inline edit truncates; Branch copies the thread |
 | F-058 | Chat | Error card and retry | PASS | Prior parity run |
 | F-059 | Chat | Citations / sources | PASS | Prior parity run |
 | F-060 | Chat | Generative UI cards and canvas | PARTIAL | Component gallery exists; provider output not part of this pass |
@@ -102,13 +102,15 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-109 | Accessibility | Focus trap in tool dialogs | PASS | 2026-12-01: Library, Project, and Sketch dialogs moved focus inside and closed on Escape |
 | F-110 | Security | Markdown URL sanitization | PASS | 2026-12-01: `javascript:` link rendered as `#`, HTTPS link kept; unsafe image sources are skipped |
 | F-111 | Testing | Cross-width route sweep | PASS | 2026-12-01: 8 routes at 390 and 1280 had 0 page errors and 0 horizontal overflow |
+| F-112 | Chat | Response variants | PASS | 2026-12-01: Retry produced `2/2`; Previous showed `1/2`; reload kept 2 variants and index 0 after switching |
+| F-113 | Attachments | Context survives retry | PASS | 2026-12-01: `code.txt` context stored on the user row; a retry still answered `BANANA-42` |
 
 ## Counts
 
-- PASS: 81
+- PASS: 83
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 93
+- Total registered: 95
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
