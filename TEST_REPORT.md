@@ -46,6 +46,8 @@ Cloudflare and is not counted as tested.
 | Stop before tokens | PASS — immediate Stop renders only “Stopped”; the old “No response.” text is gone |
 | Model browser | PASS — Settings → Model → Browse lists 32 entries; GLM-5.3-Flash saved and `/api/chat` returned GLM-OK |
 | Voice header | PASS — Free offer appears beside Share/Settings; clicking it closes voice mode and opens Upgrade |
+| Composer autogrow/draft | PASS — six lines grow the textarea to 156px; full draft survives reload |
+| Arabic live reply | PASS — Arabic prompt returned “مرحبا”; assistant wrapper dir=rtl |
 | Light theme | PASS — darker muted/dim/link/danger tokens; axe serious/critical cleared on home, account, and profile |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
