@@ -61,6 +61,8 @@ Latest target run: 2026-12-01.
 | USAGE-001 | Settings → Usage → Analytics | Open tab | Show real workspace usage | 33 replies · 106,163 tokens; per-model row | PASS |
 | USAGE-002 | Settings → Usage → Analytics | Open Tool activity | Count tool runs from stored turns | Web search 1; Image generation 3 | PASS |
 | IMG-001 | Images → My images | Open tab | Show generated images only | 8 generated cards; uploaded sketch absent | PASS |
+| IMG-002 | Image card menu | Open chat | Jump to the image's conversation | URL `/c/c_mx4r78nc_gxmafz` | PASS |
+| IMG-003 | Image card menu | Regenerate | Create a new image from the saved prompt | Status shown; card count 8→9 with a mocked provider | PASS |
 | COMP-001 | Composer | Type multi-line | Grow to 200px then scroll | Prior parity pass | PASS |
 | COMP-002 | Composer | Enter / Ctrl+Enter | Respect setting | Prior keyboard pass | PASS |
 | COMP-003 | Composer | Empty input | Send disabled | Disabled | PASS |

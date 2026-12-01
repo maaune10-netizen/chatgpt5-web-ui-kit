@@ -68,7 +68,7 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
     () => store.state.files.filter((f) => f.kind === 'image' && f.source === 'generated').sort((a, b) => b.createdAt - a.createdAt),
     [store.state.files],
   );
-  const [menu, setMenu] = useState<{ id: string; name: string; url: string; x: number; y: number } | null>(null);
+  const [menu, setMenu] = useState<{ id: string; name: string; url: string; x: number; y: number; chatId: string | null } | null>(null);
   const [copied, setCopied] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -151,8 +151,9 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
                     aria-expanded={menu?.id === f.id}
                     onClick={(e) => {
                       const r = e.currentTarget.getBoundingClientRect();
+                      const owner = store.state.conversations.find((c) => c.messages.some((m) => m.image === f.url));
                       setCopied('');
-                      setMenu({ id: f.id, name: f.name, url: f.url, x: r.right, y: r.top });
+                      setMenu({ id: f.id, name: f.name, url: f.url, x: r.right, y: r.top, chatId: owner?.id ?? null });
                     }}
                     className="absolute end-2 top-2 z-[2] grid h-8 w-8 place-items-center rounded-full opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
                     style={{ background: 'rgba(0,0,0,0.55)', color: '#fff' }}
@@ -226,11 +227,21 @@ export function Images({ store, onOpenImage }: { store: Store; onOpenImage: (src
               boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
             }}
           >
+            {menu.chatId ? (
+              <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }} onClick={() => { const id = menu.chatId!; setMenu(null); store.openChat(id); }}>
+                Open chat
+              </button>
+            ) : null}
+            {!menu.name.startsWith('f_') ? (
+              <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }} onClick={() => { const prompt = menu.name.replace(/\.[^.]+$/, ''); setMenu(null); void generate(prompt); }}>
+                Regenerate
+              </button>
+            ) : null}
             <a href={menu.url} download={menu.name} role="menuitem" className="flex items-center rounded-lg px-2.5 hover:bg-white/10" style={{ height: 34, fontSize: 14 }} onClick={() => setMenu(null)}>Download</a>
             <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14 }} onClick={() => { void copyText(`${location.origin}${menu.url}`).then((ok) => { if (ok) { setCopied(menu.id); window.setTimeout(() => setCopied(''), 1200); } }); }}>
               {copied === menu.id ? 'Copied' : 'Copy link'}
             </button>
-            <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14, color: 'rgb(255,103,100)' }} onClick={() => { const id = menu.id; setMenu(null); void store.removeFile(id); }}>
+            <button type="button" role="menuitem" className="flex w-full items-center rounded-lg px-2.5 text-start hover:bg-white/10" style={{ height: 34, fontSize: 14, color: 'var(--c-danger)' }} onClick={() => { const id = menu.id; setMenu(null); void store.removeFile(id); }}>
               Delete
             </button>
           </div>

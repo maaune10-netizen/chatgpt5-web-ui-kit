@@ -188,6 +188,7 @@ run.
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |
+| Image menu | PASS — Open chat navigated to `/c/:id`; mocked Regenerate showed Creating image and added a card |
 
 ## Not tested / blocked
 

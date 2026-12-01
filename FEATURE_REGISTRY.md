@@ -119,13 +119,14 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-126 | Settings | Usage analytics from real messages | PASS | 2026-12-01: Analytics showed 33 replies · 106,163 tokens (91,772 input / 14,391 output), grouped by model |
 | F-127 | Settings | Tool activity from real turns | PASS | 2026-12-01: Analytics showed Web search 1 run and Image generation 3 runs from stored messages |
 | F-128 | Images | My images excludes uploads | PASS | 2026-12-01: source backfill marked 8 generated / 6 uploaded; My images showed 8 and no `sketch-*` upload |
+| F-129 | Images | Open chat and regenerate | PASS | 2026-12-01: card menu showed Open chat → `/c/:id`; mocked Regenerate showed Creating image and added a card |
 
 ## Counts
 
-- PASS: 98
+- PASS: 99
 - PARTIAL: 11
 - BLOCKED: 1
 - NOT TESTED: 0
-- Total registered: 110
+- Total registered: 111
 
 A PASS is a verified behavior, not an assertion that every visual state matches the reference.
