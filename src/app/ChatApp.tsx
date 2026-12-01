@@ -261,9 +261,13 @@ export function ChatApp({
     else if (state.view === 'plugins') title = `Plugins | ${brand}`;
     else if (state.view === 'explore') title = `Explore | ${brand}`;
     else if (state.view === 'codex') title = `Codex | ${brand}`;
+    else if (state.view === 'project' && state.viewArg) {
+      const project = state.projects.find((p) => p.id === state.viewArg);
+      if (project) title = `${project.name} | ${brand}`;
+    }
     else if (conv) title = `${conv.title} | ${brand}`;
     document.title = title;
-  }, [authPage, settingsSection, shared, profileOpen, state.view, conv, account.name]);
+  }, [authPage, settingsSection, shared, profileOpen, state.view, state.viewArg, state.projects, conv, account.name]);
   const isEmpty = !conv || conv.messages.length === 0;
   const draftId = conv?.id ?? null;
   useEffect(() => {

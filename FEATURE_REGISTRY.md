@@ -60,7 +60,7 @@ or external integration is unverified · **BLOCKED** cannot be verified with ava
 | F-067 | Plugins | Directory and categories | PASS | 19 categories / 114 rows |
 | F-068 | Plugins | Public / Personal tabs | PASS | 2026-12-01: empty state, Add plugin, custom plugin visible |
 | F-069 | Plugins | OAuth connection | BLOCKED | Connect is disabled with an explicit OAuth-not-configured notice; no fake success |
-| F-070 | Projects | Create, open, rename, delete | PASS | Prior flow test |
+| F-070 | Projects | Create, open, rename, delete | PASS | Prior flow test; project page has an h1/name label, documented title, and 0 axe violations |
 | F-071 | Projects | Project chat creation | PASS | 2026-12-01: URL becomes `/c/:id` |
 | F-072 | Projects | Project files | PASS | 2026-12-01: message attachments aggregated on project page |
 | F-073 | Projects | Project instructions / context | PASS | Stored in SQLite; saved from project page; injected as a system message; mock request verified |

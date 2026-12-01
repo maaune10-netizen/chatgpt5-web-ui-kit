@@ -205,6 +205,7 @@ run.
 | Mixed RTL + long content | PASS — Arabic/English, table, 200-char code token, 80 repeated phrases at 360/390/1280/1920: page never overflowed; code block scrolled internally at 360/390 |
 | Slow API / offline / retry | PASS — 2s `/api/state` delay kept the shell usable; abort showed the Retry banner; after unroute, Retry cleared it and loaded Recents |
 | Offline state | PASS — route abort rendered “Can’t reach the server” with a working Retry |
+| Project page a11y | PASS — added a project h1/name label, moved sections to h2, and used muted tokens; axe 0 at 1280 light+dark; title `name | ChatGPT` |
 | Usage analytics | PASS — Settings → Usage → Analytics showed 33 replies, 106,163 tokens, and per-model totals |
 | Tool activity | PASS — Analytics showed Web search 1 run and Image generation 3 runs from stored turns |
 | My images filter | PASS — generated=8, uploaded=6; My images showed 8 and excluded the sketch upload |

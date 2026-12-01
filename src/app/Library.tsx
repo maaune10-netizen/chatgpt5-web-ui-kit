@@ -478,12 +478,14 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
   return (
     <div className="h-full overflow-y-auto px-10 py-8">
       <div className="mx-auto" style={{ maxWidth: 768 }}>
+        <h1 className="sr-only">{project.name}</h1>
         <div className="flex items-center gap-3">
           <span className="grid h-11 w-11 place-items-center rounded-xl" style={{ background: meta.color || C.raised, color: meta.color ? '#fff' : undefined }}>
             <Icon name={meta.icon || 'folder'} size={22} />
           </span>
           <input
             value={name}
+            aria-label="Project name"
             onChange={(e) => setName(e.target.value)}
             onBlur={() => store.renameProject(project.id, name || 'Untitled project')}
             className="flex-1 bg-transparent outline-none"
@@ -501,9 +503,9 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
           </button>
         </div>
 
-        <h3 className="mt-8 mb-2" style={{ fontSize: 13, color: C.dim }}>
+        <h2 className="mt-8 mb-2" style={{ fontSize: 13, color: C.muted }}>
           PROJECT INSTRUCTIONS
-        </h3>
+        </h2>
         <textarea
           value={instructions}
           onChange={(e) => { setInstructions(e.target.value); setSaved(false); }}
@@ -526,9 +528,9 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
           </button>
         </div>
 
-        <h3 className="mt-8 mb-2" style={{ fontSize: 13, color: C.dim }}>
+        <h2 className="mt-8 mb-2" style={{ fontSize: 13, color: C.muted }}>
           CHATS · {chats.length}
-        </h3>
+        </h2>
         <div className="space-y-1">
           {chats.length === 0 ? (
             <p style={{ fontSize: 14, color: C.muted }}>No chats in this project yet.</p>
@@ -544,15 +546,15 @@ export function ProjectPage({ store, projectId, onOpenChat }: { store: Store; pr
                 <span className="flex-1 truncate" style={{ fontSize: 15 }}>
                   {c.title}
                 </span>
-                <span style={{ fontSize: 12, color: C.dim }}>{new Date(c.updatedAt).toLocaleDateString()}</span>
+                <span style={{ fontSize: 12, color: C.muted }}>{new Date(c.updatedAt).toLocaleDateString()}</span>
               </button>
             ))
           )}
         </div>
 
-        <h3 className="mt-8 mb-2" style={{ fontSize: 13, color: C.dim }}>
+        <h2 className="mt-8 mb-2" style={{ fontSize: 13, color: C.muted }}>
           FILES
-        </h3>
+        </h2>
         {projectFiles.length === 0 ? (
           <p style={{ fontSize: 14, color: C.muted }}>Files you add in a project chat show up here.</p>
         ) : (
