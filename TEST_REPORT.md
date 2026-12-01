@@ -26,7 +26,7 @@ Cloudflare and is not counted as tested.
 | Settings sidebar rhythm | PASS — rows 221×35 at x=6; labels 14px above rows; groups 28px; General at y=557 (capture 556) |
 | Settings responsive | PASS — 360/390/768/950/1280; mobile drawer 240; overflow 0; no console errors |
 | Composer control cluster | PASS — 950: Think 736–827, mic 831–867, orb 871–907 (capture 737/831/871), 8px inset; 390/768/1280 no overflow |
-| Menu keyboard | PASS — Account: ArrowDown focuses Try Plus then Personalization, Enter navigates; Plus and chat-row menus move focus; Escape closes |
+| Menu keyboard | PASS — Account/Plus/chat menus move focus; App language selects Bahasa Melayu; thinking menu selects Auto; search stays on its input |
 | Search titles | PASS — blank-title conversations are excluded; results render 12 named chats (empty button is the close control) |
 | Menu dismissal | PASS — Notifications, App language, Appearance preset, and Git provider close on Escape and outside click |
 | Project attachment | PASS — file listed under project FILES |

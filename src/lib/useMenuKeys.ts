@@ -17,7 +17,7 @@ export function useMenuKeys() {
       const active = document.activeElement as HTMLElement | null;
       if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
 
-      const menus = [...document.querySelectorAll<HTMLElement>('[role="menu"]')].filter((m) => {
+      const menus = [...document.querySelectorAll<HTMLElement>('[role="menu"], [role="listbox"]')].filter((m) => {
         const r = m.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && getComputedStyle(m).visibility !== 'hidden';
       });
