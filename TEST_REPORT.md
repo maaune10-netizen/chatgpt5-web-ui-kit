@@ -37,7 +37,10 @@ Routes: `/`, `/library`, `/images`, `/scheduled`, `/plugins`.
 | 390 | PASS — all routes render correct `h1`, overflow 0 |
 | 768 | PASS — all routes render correct `h1`, overflow 0 |
 | 950 | PASS — all routes render correct `h1`, overflow 0 |
+| 1024 | PASS — all routes render correct `h1`, overflow 0 |
 | 1280 | PASS — all routes render correct `h1`, overflow 0 |
+| 1440 | PASS — all routes render correct `h1`, overflow 0 |
+| 1920 | PASS — all routes render correct `h1`, overflow 0 |
 
 Deep-link checks:
 

@@ -20,8 +20,8 @@ checks below are direct browser measurements.
 | 08 | Shadows | PASS | Menu/modal shadow tokens |
 | 09 | Assets | PASS | Trending WebP, pet PNGs, plugin SVGs, sprite icons, captured app icons |
 | 10 | Layout and grid | PASS | 240 rail, 660 profile column, 5-column images, 2-column scheduled/library |
-| 11 | Breakpoints | PASS | 360, 390, 768, 950, 1280 route test: 0 horizontal overflow |
-| 12 | Responsive and zoom | PASS | Prior 125%/150% equivalents; current 360–1280 direct-route test |
+| 11 | Breakpoints | PASS | 360, 390, 768, 950, 1024, 1280, 1440, 1920 route test: 0 horizontal overflow |
+| 12 | Responsive and zoom | PASS | Prior 125%/150% equivalents; current 360–1920 direct-route test |
 | 13 | Dynamic sizing | PASS | Composer grows to 200px; thread column remains responsive |
 | 14 | Overflow | PASS | 0 horizontal overflow on all tested routes and widths |
 | 15 | Positioning | PASS | Sticky sidebar/header, fixed composer, overlay stacking |
